@@ -115,6 +115,7 @@ class SettingsPane(
         item(key = "turbo") { TurboRow() }
         choice(AppSettings.TOUCH_PAD, R.string.set_touch_pad, R.string.set_touch_pad_desc)
         choice(AppSettings.TOUCH_PAD_OPACITY, R.string.set_touch_opacity, R.string.set_touch_opacity_desc)
+        choice(AppSettings.TOUCH_DPAD, R.string.set_touch_dpad, R.string.set_touch_dpad_desc)
         if (inGlobal) {
             choice(AppSettings.TOUCH_STYLE, R.string.set_touch_style, R.string.set_touch_style_desc)
             choice(AppSettings.TOUCH_SIZE, R.string.set_touch_size, R.string.set_touch_size_desc)
@@ -837,6 +838,10 @@ class SettingsPane(
             androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xFF1B1D24)).testTag("pad_editor_dialog")) {
                 com.retroplay.feature.game.touch.VirtualPadEditor(
                     com.retroplay.feature.game.touch.VirtualPadSpecs.forSystem(sys), look, scale, offsets, onChange = { offsets = it },
+                    style = com.retroplay.feature.game.touch.DirectionStyle.resolve(
+                        snap.value(AppSettings.TOUCH_DPAD, systemId, null),
+                        stick = com.retroplay.feature.game.touch.PadSkins.forSystem(systemId)?.stick == true,
+                    ),
                 )
                 androidx.compose.foundation.layout.Column(
                     Modifier.align(androidx.compose.ui.Alignment.Center),
@@ -1042,6 +1047,14 @@ fun optionLabels(def: SettingDef.Choice): Map<String, String> {
         ConsoleSettings.NEOGEO_MODE -> { v -> mapOf("mvs" to R.string.neogeo_mode_mvs, "aes" to R.string.neogeo_mode_aes, "unibios" to R.string.neogeo_mode_unibios)[v] }
         ConsoleSettings.MD_PAD -> { v -> if (v == "3") R.string.md_pad_3 else R.string.md_pad_6 }
         AppSettings.TOUCH_STYLE -> { v -> if (v == "minimal") R.string.touch_style_minimal else R.string.touch_style_classic }
+        AppSettings.TOUCH_DPAD -> { v ->
+            mapOf(
+                "auto" to R.string.dpad_auto, "cross" to R.string.dpad_cross, "cross4" to R.string.dpad_cross4,
+                "arcade" to R.string.dpad_arcade, "analog" to R.string.dpad_analog, "floating" to R.string.dpad_floating,
+                "arrows" to R.string.dpad_arrows, "numpad" to R.string.dpad_numpad, "disc" to R.string.dpad_disc,
+                "swipe" to R.string.dpad_swipe, "tilt" to R.string.dpad_tilt,
+            )[v]
+        }
         AppSettings.TOUCH_PAD -> { v -> mapOf("auto" to R.string.touch_auto, "always" to R.string.touch_always, "never" to R.string.touch_never)[v] }
         ConsoleSettings.MD_REGION -> { v -> mapOf("auto" to R.string.region_auto, "ntsc-u" to R.string.region_ntsc_u, "ntsc-j" to R.string.region_ntsc_j, "pal" to R.string.region_pal)[v] }
         else -> { _ -> null }

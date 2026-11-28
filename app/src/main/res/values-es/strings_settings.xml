@@ -376,4 +376,17 @@
     <string name="set_music_volume_desc">Volumen de la música de fondo.</string>
     <string name="set_haptics">Vibración</string>
     <string name="set_haptics_desc">Vibra el celular, o hace temblar el control, al elegir, al llegar a un borde y al abrir un juego.</string>
+    <string name="set_touch_dpad">Dirección en pantalla</string>
+    <string name="set_touch_dpad_desc">Cómo se mueve el personaje con el control en pantalla: cruceta, palanca arcade, analógico, flechas, deslizar, inclinar el celular…</string>
+    <string name="dpad_auto">El de la consola</string>
+    <string name="dpad_cross">Cruceta (8 direcciones)</string>
+    <string name="dpad_cross4">Cruceta solo 4 direcciones</string>
+    <string name="dpad_arcade">Palanca arcade</string>
+    <string name="dpad_analog">Analógico</string>
+    <string name="dpad_floating">Analógico flotante (donde toques)</string>
+    <string name="dpad_arrows">Flechas separadas</string>
+    <string name="dpad_numpad">8 botones (con diagonales)</string>
+    <string name="dpad_disc">Disco de 8 sectores</string>
+    <string name="dpad_swipe">Deslizar el dedo</string>
+    <string name="dpad_tilt">Inclinar el celular</string>
 </resources>

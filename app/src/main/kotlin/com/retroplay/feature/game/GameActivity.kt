@@ -148,6 +148,7 @@ class GameActivity : ComponentActivity(), GameMenuActions {
     private var padMode = "auto"
     private var padOpacity by mutableFloatStateOf(0.6f)
     private var padSkin by mutableStateOf<com.retroplay.feature.game.touch.PadSkin?>(null)
+    private var padDirection by mutableStateOf(com.retroplay.feature.game.touch.DirectionStyle.CROSS)
     private var padScale by mutableFloatStateOf(1f)
     private var padOffsets by mutableStateOf<Map<String, Pair<Float, Float>>>(emptyMap())
     private var padHaptics = true
@@ -413,6 +414,10 @@ class GameActivity : ComponentActivity(), GameMenuActions {
             com.retroplay.feature.game.touch.PadSkins.forSystem(sys)
         } else null
         padScale = snap.value(AppSettings.TOUCH_SIZE).toInt() / 100f
+        padDirection = com.retroplay.feature.game.touch.DirectionStyle.resolve(
+            snap.value(AppSettings.TOUCH_DPAD, sys, gameKey),
+            stick = com.retroplay.feature.game.touch.PadSkins.forSystem(sys)?.stick == true,
+        )
         padOffsets = com.retroplay.feature.game.touch.PadLayoutCodec.decode(snap.value(AppSettings.TOUCH_LAYOUT, sys, null))
         padHaptics = snap.value(AppSettings.TOUCH_HAPTICS)
         val sixButtons = snap.value(com.retroplay.domain.settings.ConsoleSettings.MD_PAD, sys, gameKey) == "6"
@@ -514,7 +519,7 @@ class GameActivity : ComponentActivity(), GameMenuActions {
                         if (padVisible) {
                             com.retroplay.feature.game.touch.VirtualPadOverlay(
                                 spec, padOpacity, androidx.tv.material3.MaterialTheme.colorScheme.primary, ::onPadState,
-                                skin = padSkin, scale = padScale, offsets = padOffsets,
+                                skin = padSkin, scale = padScale, offsets = padOffsets, style = padDirection,
                             )
                         } else if (padMode == "auto" && DeviceKind.hasTouchscreen(this@GameActivity)) {
                             // Tocou na tela com o controle escondido: ele volta.

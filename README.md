@@ -594,6 +594,14 @@ as divisórias sozinho e gera `cover_<console>.webp` (3:2, 660×440). Consoles s
 - **Multitoque:** direcional e vários botões ao mesmo tempo, inclusive com os botões em posições
   personalizadas.
 
+
+**Direcional na tela** (Configurações → Controles → Direcional na tela; vale para todos os
+consoles, para um console ou para um jogo): Padrão do console (alavanca no Arcade e no Atari, cruz
+nos demais) · Cruz (8 direções) · Cruz só 4 direções · Alavanca de fliperama · Analógico · Analógico
+flutuante (nasce onde o polegar tocar na metade esquerda) · Setas separadas (dois dedos = diagonal)
+· 8 botões com diagonais · Disco de 8 setores · Deslizar o dedo · Inclinar o celular (toque no
+símbolo para recentralizar). O editor de posições move o direcional escolhido inteiro. Manetes de
+fliperama de verdade (USB/Bluetooth) funcionam como controle físico.
 ## PlayStation
 
 - **Núcleo:** só o **PCSX ReARMed**, o mais leve: feito para processadores ARM (TVs e celulares),

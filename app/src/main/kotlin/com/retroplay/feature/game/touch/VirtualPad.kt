@@ -88,6 +88,47 @@ object VirtualPadSpecs {
 
 enum class PadShape { CIRCLE, PILL }
 
+/**
+ * Tipo de direcional na tela (Configurações → Controles → Direcional na tela; vale para todos ou
+ * por console). [AUTO] usa o do console: alavanca no Arcade e no Atari, cruz nos demais.
+ */
+enum class DirectionStyle(val key: String) {
+    AUTO("auto"),
+    /** Cruz clássica, 8 direções. */
+    CROSS("cross"),
+    /** Cruz só com cima/baixo/esquerda/direita (quebra-cabeças, RPGs, menus). */
+    CROSS4("cross4"),
+    /** Alavanca de fliperama com bolinha. */
+    ARCADE("arcade"),
+    /** Analógico: o pino segue o dedo; área de toque maior. */
+    ANALOG("analog"),
+    /** Analógico flutuante: nasce onde o polegar tocar na metade esquerda. */
+    FLOATING("floating"),
+    /** Quatro botões de seta separados (dois dedos = diagonal). */
+    ARROWS("arrows"),
+    /** Oito botões em volta (como o teclado numérico): diagonais com um toque só. */
+    NUMPAD("numpad"),
+    /** Disco redondo com 8 setores (estilo controle de corrida/Saturn). */
+    DISC("disc"),
+    /** Deslizar: toque em qualquer lugar da esquerda e arraste para a direção. */
+    SWIPE("swipe"),
+    /** Inclinar o aparelho (sensor de movimento); toque à esquerda recentraliza. */
+    TILT("tilt");
+
+    companion object {
+        fun of(value: String) = entries.firstOrNull { it.key == value } ?: AUTO
+
+        /** O tipo de fato usado: [AUTO] vira alavanca se o console usa alavanca ([stick]). */
+        fun resolve(value: String, stick: Boolean): DirectionStyle =
+            of(value).let { if (it == AUTO) (if (stick) ARCADE else CROSS) else it }
+
+        val KEYS = entries.map { it.key }
+    }
+}
+
+/** Um dedo na tela: posição atual e onde ele encostou (dp). */
+data class Touch(val x: Float, val y: Float, val startX: Float = x, val startY: Float = y)
+
 /** Um elemento desenhado: botão, direcional ou menu. Coordenadas do centro, em dp. */
 data class PadElement(
     val id: String,
@@ -99,6 +140,8 @@ data class PadElement(
     val label: String,
     val button: RetroPadButton? = null,
     val highlighted: Boolean = false,
+    /** Botão de direção (setas / teclado numérico): (dx, dy). */
+    val dir: Pair<Int, Int>? = null,
 ) {
     fun hit(px: Float, py: Float, margin: Float): Boolean = when (shape) {
         PadShape.CIRCLE -> hypot(px - x, py - y) <= width / 2 + margin
@@ -106,8 +149,21 @@ data class PadElement(
     }
 }
 
-/** Saída do controle num instante: botões pressionados, direcional (-1, 0, 1) e menu. */
-data class PadState(val buttons: Set<RetroPadButton> = emptySet(), val dx: Int = 0, val dy: Int = 0, val menu: Boolean = false)
+/**
+ * Saída do controle num instante: botões pressionados, direcional (-1, 0, 1) e menu.
+ * [kx]/[ky]: posição do pino (analógico, alavanca), de -1 a 1; [ox]/[oy]: onde o analógico
+ * flutuante nasceu (dp), ou null.
+ */
+data class PadState(
+    val buttons: Set<RetroPadButton> = emptySet(),
+    val dx: Int = 0,
+    val dy: Int = 0,
+    val menu: Boolean = false,
+    val kx: Float = 0f,
+    val ky: Float = 0f,
+    val ox: Float? = null,
+    val oy: Float? = null,
+)
 
 /**
  * Geometria do controle. [scale] = tamanho dos botões (0,8 a 1,3); [offsets] = deslocamento (dp)
@@ -119,6 +175,7 @@ class VirtualPadModel(
     val height: Float,
     val scale: Float = 1f,
     offsets: Map<String, Pair<Float, Float>> = emptyMap(),
+    val style: DirectionStyle = DirectionStyle.CROSS,
 ) {
     val elements: List<PadElement>
     val dpad: PadElement
@@ -169,39 +226,112 @@ class VirtualPadModel(
         }
         list += PadElement("menu", PadShape.CIRCLE, width / 2, EDGE / 2 + MENU_RADIUS, MENU_RADIUS * 2, MENU_RADIUS * 2, "☰")
         // Posições personalizadas, sempre dentro da tela.
-        elements = list.map { e ->
+        val placed = list.map { e ->
             val o = offsets[e.id] ?: return@map e
             e.copy(
                 x = (e.x + o.first).coerceIn(e.width / 2, width - e.width / 2),
                 y = (e.y + o.second).coerceIn(e.height / 2, height - e.height / 2),
             )
         }
-        dpad = elements.first { it.id == "dpad" }
+        dpad = placed.first { it.id == "dpad" }
+        // Setas e teclado numérico: botões de direção em volta do centro do direcional (movem juntos).
+        elements = placed + directionButtons(dpad, style)
+    }
+
+    private fun directionButtons(d: PadElement, style: DirectionStyle): List<PadElement> {
+        val r = d.width / 2
+        return when (style) {
+            DirectionStyle.ARROWS -> {
+                val br = r * 0.36f
+                val dist = r * 0.64f
+                listOf(Triple("dir_up", 0 to -1, "▲"), Triple("dir_right", 1 to 0, "▶"), Triple("dir_down", 0 to 1, "▼"), Triple("dir_left", -1 to 0, "◀"))
+                    .map { (id, v, label) -> PadElement(id, PadShape.CIRCLE, d.x + v.first * dist, d.y + v.second * dist, br * 2, br * 2, label, dir = v) }
+            }
+            DirectionStyle.NUMPAD -> {
+                val cell = r * 0.62f
+                val labels = mapOf((-1 to -1) to "◤", (0 to -1) to "▲", (1 to -1) to "◥", (-1 to 0) to "◀", (1 to 0) to "▶", (-1 to 1) to "◣", (0 to 1) to "▼", (1 to 1) to "◢")
+                labels.map { (v, label) ->
+                    PadElement("dir_${v.first}_${v.second}", PadShape.PILL, d.x + v.first * cell, d.y + v.second * cell, cell * 0.92f, cell * 0.92f, label, dir = v)
+                }
+            }
+            else -> emptyList()
+        }
     }
 
     /** Junta todos os dedos na tela num estado; cada dedo aperta no máximo um botão (o mais próximo). */
-    fun stateFor(points: List<Pair<Float, Float>>): PadState {
+    fun stateFor(points: List<Pair<Float, Float>>): PadState = state(points.map { (x, y) -> Touch(x, y) })
+
+    /** Como [stateFor], com o ponto onde cada dedo encostou (analógico flutuante e deslizar). */
+    fun state(touches: List<Touch>): PadState {
         val buttons = HashSet<RetroPadButton>()
         var dx = 0
         var dy = 0
+        var kx = 0f
+        var ky = 0f
+        var ox: Float? = null
+        var oy: Float? = null
         var menu = false
         val r = dpad.width / 2
-        for ((px, py) in points) {
-            if (dpad.hit(px, py, r * 0.35f)) {
-                val (x, y) = direction(px - dpad.x, py - dpad.y, r)
-                if (x != 0) dx = x
-                if (y != 0) dy = y
-                continue
+        val others = elements.filter { it !== dpad && it.dir == null }
+        fun merge(d: Pair<Int, Int>) {
+            if (d.first != 0) dx = d.first
+            if (d.second != 0) dy = d.second
+        }
+        for (t in touches) {
+            when (style) {
+                DirectionStyle.FLOATING, DirectionStyle.SWIPE -> if (inDirectionZone(t.startX, t.startY, others)) {
+                    val vx = t.x - t.startX
+                    val vy = t.y - t.startY
+                    if (style == DirectionStyle.FLOATING) {
+                        merge(direction(vx, vy, r))
+                        val len = hypot(vx, vy).coerceAtLeast(1f)
+                        val k = minOf(1f, len / r)
+                        kx = vx / len * k; ky = vy / len * k
+                        ox = t.startX; oy = t.startY
+                    } else {
+                        // Deslizar: basta arrastar ~16 dp.
+                        merge(direction(vx, vy, SWIPE_DEADZONE / 0.22f))
+                    }
+                    continue
+                }
+                DirectionStyle.TILT -> if (dpad.hit(t.startX, t.startY, r * 0.35f)) continue // recentralizar (na camada)
+                DirectionStyle.ARROWS, DirectionStyle.NUMPAD -> {
+                    val hit = elements.filter { it.dir != null && it.hit(t.x, t.y, HIT_MARGIN) }.minByOrNull { hypot(t.x - it.x, t.y - it.y) }
+                    if (hit != null) { merge(hit.dir!!); continue }
+                }
+                else -> {
+                    val margin = if (style == DirectionStyle.CROSS || style == DirectionStyle.CROSS4) r * 0.35f else r * 0.7f
+                    if (dpad.hit(t.x, t.y, margin)) {
+                        val vx = t.x - dpad.x
+                        val vy = t.y - dpad.y
+                        merge(
+                            when (style) {
+                                DirectionStyle.CROSS4 -> direction4(vx, vy, r)
+                                DirectionStyle.ANALOG -> direction(vx, vy, r * 0.75f)
+                                else -> direction(vx, vy, r)
+                            },
+                        )
+                        val len = hypot(vx, vy).coerceAtLeast(1f)
+                        val k = minOf(1f, len / r)
+                        kx = vx / len * k; ky = vy / len * k
+                        continue
+                    }
+                }
             }
-            val hit = elements.filter { it !== dpad && it.hit(px, py, HIT_MARGIN) }.minByOrNull { hypot(px - it.x, py - it.y) } ?: continue
+            val hit = others.filter { it.hit(t.x, t.y, HIT_MARGIN) }.minByOrNull { hypot(t.x - it.x, t.y - it.y) } ?: continue
             if (hit.id == "menu") menu = true else hit.button?.let(buttons::add)
         }
-        return PadState(buttons, dx, dy, menu)
+        return PadState(buttons, dx, dy, menu, kx, ky, ox, oy)
     }
+
+    /** Analógico flutuante / deslizar: metade esquerda, abaixo do topo, fora dos outros botões. */
+    private fun inDirectionZone(x: Float, y: Float, others: List<PadElement>): Boolean =
+        x < width * 0.45f && y > height * 0.22f && others.none { it.hit(x, y, HIT_MARGIN) }
 
     /** Elemento mais perto de um toque (editor de posições). */
     fun elementAt(px: Float, py: Float): PadElement? =
         elements.filter { it.hit(px, py, HIT_MARGIN * 2) }.minByOrNull { hypot(px - it.x, py - it.y) }
+            ?.let { if (it.dir != null) dpad else it } // setas e teclado movem junto com o direcional
 
     companion object {
         const val EDGE = 36f
@@ -217,6 +347,13 @@ class VirtualPadModel(
         const val SHOULDER_GAP = 14f
         const val MENU_RADIUS = 24f
         const val HIT_MARGIN = 10f
+        const val SWIPE_DEADZONE = 16f
+
+        /** Só 4 direções: vale o eixo mais forte. */
+        fun direction4(dx: Float, dy: Float, radius: Float = DPAD_RADIUS): Pair<Int, Int> {
+            if (hypot(dx, dy) < radius * 0.22f) return 0 to 0
+            return if (abs(dx) >= abs(dy)) (if (dx > 0) 1 else -1) to 0 else 0 to (if (dy > 0) 1 else -1)
+        }
 
         /** 8 direções; zona morta no centro. */
         fun direction(dx: Float, dy: Float, radius: Float = DPAD_RADIUS): Pair<Int, Int> {
