@@ -389,4 +389,15 @@
     <string name="dpad_disc">Disco de 8 sectores</string>
     <string name="dpad_swipe">Deslizar el dedo</string>
     <string name="dpad_tilt">Inclinar el celular</string>
+    <string name="dpad_auto_desc">Palanca en Arcade y Atari; cruceta en las demás consolas.</string>
+    <string name="dpad_cross_desc">La cruceta clásica. Toca un brazo de la cruz; entre dos brazos hace la diagonal.</string>
+    <string name="dpad_cross4_desc">Solo arriba, abajo, izquierda y derecha, sin diagonales. No falla en rompecabezas, RPG y menús.</string>
+    <string name="dpad_arcade_desc">Como la palanca del arcade: la bolita se inclina hacia donde arrastras. Ideal para pelea y disparos.</string>
+    <string name="dpad_analog_desc">El botón sigue al pulgar dentro del círculo. Área de toque más grande, perdona los toques imprecisos.</string>
+    <string name="dpad_floating_desc">No está fijo: aparece donde el pulgar toque en la mitad izquierda. No hace falta apuntar.</string>
+    <string name="dpad_arrows_desc">Cuatro botones separados (▲ ▼ ◀ ▶), como las flechas del teclado. Dos dedos a la vez hacen la diagonal.</string>
+    <string name="dpad_numpad_desc">Ocho botones alrededor, como el teclado numérico: cada diagonal tiene su botón, con un toque.</string>
+    <string name="dpad_disc_desc">Un disco redondo dividido en 8 partes; la que presionas se ilumina. Bueno para carreras.</string>
+    <string name="dpad_swipe_desc">Sin botón: toca en cualquier parte de la mitad izquierda y arrastra el dedo hacia la dirección.</string>
+    <string name="dpad_tilt_desc">El personaje se mueve al inclinar el celular (bueno para carreras). Toca el símbolo para recentrar.</string>
 </resources>

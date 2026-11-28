@@ -167,6 +167,50 @@ fun DialogOption(text: String, tag: String, modifier: Modifier = Modifier, selec
     }
 }
 
+/** Opção com explicação e desenho (ex.: tipos de direcional). */
+@Composable
+fun RichOption(
+    title: String,
+    description: String?,
+    tag: String,
+    modifier: Modifier = Modifier,
+    selected: Boolean = false,
+    leading: (@Composable () -> Unit)? = null,
+    onClick: () -> Unit,
+) {
+    val latestClick by rememberUpdatedState(onClick)
+    val shape = RoundedCornerShape(14.dp)
+    com.retroplay.ui.tv.Surface(
+        onClick = { latestClick() },
+        modifier = modifier.fillMaxWidth().testTag(tag),
+        shape = androidx.tv.material3.ClickableSurfaceDefaults.shape(shape),
+        scale = androidx.tv.material3.ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
+        colors = androidx.tv.material3.ClickableSurfaceDefaults.colors(
+            containerColor = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.22f) else MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            focusedContainerColor = MaterialTheme.colorScheme.primary,
+            focusedContentColor = MaterialTheme.colorScheme.onPrimary,
+        ),
+        border = androidx.tv.material3.ClickableSurfaceDefaults.border(
+            border = if (selected) androidx.tv.material3.Border(androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary), shape = shape) else androidx.tv.material3.Border.None,
+        ),
+    ) {
+        androidx.compose.foundation.layout.Row(
+            Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            leading?.invoke()
+            Column(Modifier.weight(1f)) {
+                Text((if (selected) "✓ " else "") + title, style = MaterialTheme.typography.titleMedium, maxLines = 2)
+                if (description != null) {
+                    Text(description, style = MaterialTheme.typography.bodySmall, color = androidx.tv.material3.LocalContentColor.current.copy(alpha = 0.8f))
+                }
+            }
+        }
+    }
+}
+
 /** Escolha de um valor. [inheritedLabel] != null adiciona "Usar o valor herdado". */
 @Composable
 fun ChoiceDialog(
@@ -177,8 +221,35 @@ fun ChoiceDialog(
     onPick: (String?) -> Unit,
     onDismiss: () -> Unit,
     subtitle: String? = null,
+    /** Explicação de cada opção (com desenho em [preview]): vira uma lista rica. */
+    details: Map<String, String> = emptyMap(),
+    preview: (@Composable (String) -> Unit)? = null,
 ) {
     val first = rememberInitialFocus()
+    if (details.isNotEmpty()) {
+        SettingsDialog("choice_dialog", title, onDismiss, subtitle) {
+            if (inheritedLabel != null) {
+                item(key = "inherit") {
+                    DialogOption(
+                        stringResource(R.string.use_inherited, inheritedLabel), "choice_inherit",
+                        selected = selected == null, modifier = if (selected == null) Modifier.focusRequester(first) else Modifier,
+                    ) { onPick(null) }
+                }
+            }
+            options.forEachIndexed { i, (value, label) ->
+                item(key = value) {
+                    val focusHere = value == selected || (selected == null && inheritedLabel == null && i == 0)
+                    RichOption(
+                        label, details[value], "choice_$value",
+                        modifier = if (focusHere) Modifier.focusRequester(first) else Modifier,
+                        selected = value == selected,
+                        leading = preview?.let { p -> { p(value) } },
+                    ) { onPick(value) }
+                }
+            }
+        }
+        return
+    }
     SettingsDialog("choice_dialog", title, onDismiss, subtitle) {
         if (inheritedLabel != null) {
             item(key = "inherit") {

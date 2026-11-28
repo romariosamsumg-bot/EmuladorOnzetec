@@ -389,4 +389,15 @@
     <string name="dpad_disc">8-way disc</string>
     <string name="dpad_swipe">Swipe</string>
     <string name="dpad_tilt">Tilt the phone</string>
+    <string name="dpad_auto_desc">Arcade stick on Arcade and Atari; D-pad on the other consoles.</string>
+    <string name="dpad_cross_desc">The classic D-pad. Touch an arm of the cross; between two arms makes a diagonal.</string>
+    <string name="dpad_cross4_desc">Only up, down, left and right, no diagonals. Never misses a step in puzzles, RPGs and menus.</string>
+    <string name="dpad_arcade_desc">Like an arcade stick: the ball leans where you drag. Great for fighting and shooting games.</string>
+    <string name="dpad_analog_desc">The knob follows your thumb inside the circle. Bigger touch area, forgiving off-target touches.</string>
+    <string name="dpad_floating_desc">Not fixed in one place: it appears wherever your thumb touches on the left half. No aiming needed.</string>
+    <string name="dpad_arrows_desc">Four separate buttons (▲ ▼ ◀ ▶), like keyboard arrows. Two fingers at once make a diagonal.</string>
+    <string name="dpad_numpad_desc">Eight buttons around, like a number pad: each diagonal has its own button, one tap.</string>
+    <string name="dpad_disc_desc">A round disc split into 8 slices; the slice you press lights up. Good for racing games.</string>
+    <string name="dpad_swipe_desc">No button: touch anywhere on the left half and drag your finger in the direction.</string>
+    <string name="dpad_tilt_desc">The character moves as you tilt the phone (good for racing). Tap the symbol to recenter.</string>
 </resources>

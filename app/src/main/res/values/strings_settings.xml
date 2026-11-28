@@ -409,4 +409,15 @@
     <string name="dpad_disc">Disco de 8 setores</string>
     <string name="dpad_swipe">Deslizar o dedo</string>
     <string name="dpad_tilt">Inclinar o celular</string>
+    <string name="dpad_auto_desc">Alavanca no Arcade e no Atari; cruz nos outros consoles.</string>
+    <string name="dpad_cross_desc">O direcional clássico. Encoste no braço da cruz; entre dois braços faz a diagonal.</string>
+    <string name="dpad_cross4_desc">Só cima, baixo, esquerda e direita, sem diagonal. Não erra o caminho em quebra-cabeças, RPGs e menus.</string>
+    <string name="dpad_arcade_desc">Como a manete do fliperama: a bolinha se inclina para onde você arrasta. Ótima para luta e tiro.</string>
+    <string name="dpad_analog_desc">O pino segue o polegar dentro do círculo. A área de toque é maior, então perdoa toques fora do lugar.</string>
+    <string name="dpad_floating_desc">Não fica parado num lugar: nasce onde o polegar encostar na metade esquerda da tela. Não precisa mirar.</string>
+    <string name="dpad_arrows_desc">Quatro botões separados (▲ ▼ ◀ ▶), como as setas do teclado. Dois dedos ao mesmo tempo fazem a diagonal.</string>
+    <string name="dpad_numpad_desc">Oito botões em volta, como o teclado numérico: cada diagonal tem o seu botão, com um toque só.</string>
+    <string name="dpad_disc_desc">Um disco redondo dividido em 8 fatias; a fatia que você aperta acende. Bom para jogos de corrida.</string>
+    <string name="dpad_swipe_desc">Sem botão: toque em qualquer lugar da metade esquerda e arraste o dedo para a direção.</string>
+    <string name="dpad_tilt_desc">O personagem anda conforme você inclina o celular (bom para corrida). Toque no símbolo para recentralizar.</string>
 </resources>

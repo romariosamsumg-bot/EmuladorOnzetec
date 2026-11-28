@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.focus.focusRequester
@@ -547,6 +548,9 @@ class SettingsPane(
         val inheritedLabel = inherited(def)?.let { labels[it] ?: it }
         SettingRow(title, desc, labels[resolved.value] ?: resolved.value, "set_${def.key}", badge = overrideBadge(scope.scope, resolved.source, def.scoped)) {
             openDialog {
+                val details = optionDetails(def)
+                val dpadLook = com.retroplay.feature.game.touch.PadLook(null, 0.9f, MaterialTheme.colorScheme.primary)
+                val stick = system?.let { com.retroplay.feature.game.touch.PadSkins.forSystem(it)?.stick } == true
                 ChoiceDialog(
                     title = title,
                     options = def.options.map { it to (labels[it] ?: it) },
@@ -554,6 +558,13 @@ class SettingsPane(
                     inheritedLabel = inheritedLabel,
                     onPick = { vm.set(def, it); closeDialog() },
                     onDismiss = closeDialog,
+                    details = details,
+                    preview = if (def == AppSettings.TOUCH_DPAD) { v ->
+                        com.retroplay.feature.game.touch.DirectionPreview(
+                            com.retroplay.feature.game.touch.DirectionStyle.resolve(v, stick), dpadLook,
+                            Modifier.size(64.dp).testTag("dpad_preview_$v"),
+                        )
+                    } else null,
                 )
             }
         }
@@ -1029,6 +1040,18 @@ private fun listGamepads(): List<GamepadInfo> = InputDevice.getDeviceIds().toLis
     .map { GamepadInfo(it.id, it.name, it.descriptor, GamepadProfile.fromVendor(it.vendorId)) }
 
 /** Rótulos dos valores de cada escolha. */
+/** Explicação de cada opção (por enquanto, os tipos de direcional na tela). */
+@Composable
+fun optionDetails(def: SettingDef.Choice): Map<String, String> = when (def) {
+    AppSettings.TOUCH_DPAD -> mapOf(
+        "auto" to R.string.dpad_auto_desc, "cross" to R.string.dpad_cross_desc, "cross4" to R.string.dpad_cross4_desc,
+        "arcade" to R.string.dpad_arcade_desc, "analog" to R.string.dpad_analog_desc, "floating" to R.string.dpad_floating_desc,
+        "arrows" to R.string.dpad_arrows_desc, "numpad" to R.string.dpad_numpad_desc, "disc" to R.string.dpad_disc_desc,
+        "swipe" to R.string.dpad_swipe_desc, "tilt" to R.string.dpad_tilt_desc,
+    ).mapValues { stringResource(it.value) }
+    else -> emptyMap()
+}
+
 @Composable
 fun optionLabels(def: SettingDef.Choice): Map<String, String> {
     val res: (String) -> Int? = when (def) {

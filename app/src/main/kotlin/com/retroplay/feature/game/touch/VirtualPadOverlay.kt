@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -186,7 +187,15 @@ fun VirtualPadEditor(
 }
 
 /** Desenha o controle (cores do console no estilo clássico; translúcido no simples). */
-fun DrawScope.drawPad(model: VirtualPadModel, current: PadState, look: PadLook, measurer: TextMeasurer, highlightId: String? = null) {
+fun DrawScope.drawPad(
+    model: VirtualPadModel,
+    current: PadState,
+    look: PadLook,
+    measurer: TextMeasurer,
+    highlightId: String? = null,
+    /** Só o direcional (prévia nas Configurações). */
+    onlyDirection: Boolean = false,
+) {
     val k = density
     val opacity = look.opacity
     val skin = look.skin
@@ -196,7 +205,7 @@ fun DrawScope.drawPad(model: VirtualPadModel, current: PadState, look: PadLook, 
     fun pressedOf(c: Color) = lerp(c, Color.White, 0.45f).copy(alpha = (0.95f * opacity).coerceAtLeast(0.5f))
     fun fill(c: Color) = c.copy(alpha = (0.92f * opacity).coerceAtLeast(0.25f))
 
-    model.elements.forEach { e ->
+    model.elements.filter { !onlyDirection || it.id == "dpad" || it.dir != null }.forEach { e ->
         val center = Offset(e.x * k, e.y * k)
         val selected = highlightId == e.id
         val base = skin?.dpad?.let(::fill) ?: idle
@@ -366,5 +375,43 @@ private fun DrawScope.drawTiltHint(c: Offset, r: Float, s: PadState, line: Color
     rotate(s.dx * 18f, c) {
         drawRoundRect(if (s.dx != 0 || s.dy != 0) pressed else line.copy(alpha = line.alpha * 0.95f),
             Offset(c.x - w / 2, c.y - h / 2 + s.dy * r * 0.2f), Size(w, h), CornerRadius(h * 0.25f), style = Stroke(3f * density))
+    }
+}
+
+/**
+ * Prévia animada de um tipo de direcional (Configurações): o desenho do jogo, "apertando" as
+ * direções em sequência para mostrar como ele funciona.
+ */
+@Composable
+fun DirectionPreview(style: DirectionStyle, look: PadLook, modifier: Modifier = Modifier) {
+    val size = 2 * (VirtualPadModel.EDGE + VirtualPadModel.DPAD_RADIUS)
+    val model = remember(style) { VirtualPadModel(VirtualPadSpec(face = emptyList()), size, size, style = style) }
+    val measurer = rememberTextMeasurer()
+    val steps = remember(style) {
+        when (style) {
+            DirectionStyle.CROSS4 -> listOf(0 to -1, 1 to 0, 0 to 1, -1 to 0, 0 to 0)
+            DirectionStyle.TILT -> listOf(0 to 0, 1 to 0, 0 to 0, -1 to 0)
+            else -> listOf(0 to -1, 1 to -1, 1 to 0, 1 to 1, 0 to 1, -1 to 1, -1 to 0, -1 to -1, 0 to 0)
+        }
+    }
+    var i by remember(style) { mutableStateOf(0) }
+    androidx.compose.runtime.LaunchedEffect(style) {
+        while (true) {
+            kotlinx.coroutines.delay(520)
+            i = (i + 1) % steps.size
+        }
+    }
+    val (dx, dy) = steps[i]
+    val len = kotlin.math.hypot(dx.toFloat(), dy.toFloat()).coerceAtLeast(1f)
+    val state = PadState(
+        dx = dx, dy = dy, kx = dx / len * 0.8f, ky = dy / len * 0.8f,
+        ox = if (style == DirectionStyle.FLOATING) model.dpad.x else null,
+        oy = if (style == DirectionStyle.FLOATING) model.dpad.y else null,
+    )
+    Canvas(modifier) {
+        val f = this.size.width / (size * density)
+        scale(f, f, Offset.Zero) {
+            drawPad(model, state, look, measurer, onlyDirection = true)
+        }
     }
 }

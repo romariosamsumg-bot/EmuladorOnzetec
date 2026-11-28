@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -206,5 +207,19 @@ class MobileAppTest {
         screenshot("13_midia")
         tap("media_filter_HIGHLIGHTS")
         node("media_1").assertDoesNotExist()
+    }
+
+    @Test
+    fun direcional_na_tela_explica_cada_opcao() {
+        tap("tab_settings")
+        tap("cat_CONTROLS")
+        waitFor("settings_list")
+        compose.onNodeWithTag("settings_list").performScrollToNode(hasTestTag("set_controls.touch_dpad"))
+        tap("set_controls.touch_dpad")
+        waitFor("choice_dialog")
+        waitFor("dpad_preview_arcade")
+        compose.mainClock.advanceTimeBy(1100)
+        screenshot("14_direcional_opcoes")
+        compose.onNodeWithText("bolinha se inclina", substring = true, useUnmergedTree = true).assertExists()
     }
 }
