@@ -30,6 +30,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.dp
 
 /** Aparência do controle: estilo, cores do console, transparência e destaque. */
 data class PadLook(val skin: PadSkin?, val opacity: Float, val accent: Color)
@@ -409,6 +410,11 @@ fun DirectionPreview(style: DirectionStyle, look: PadLook, modifier: Modifier = 
         oy = if (style == DirectionStyle.FLOATING) model.dpad.y else null,
     )
     Canvas(modifier) {
+        // Mini "tela de jogo" atrás do desenho: o direcional aparece igual ao da partida.
+        drawRoundRect(
+            androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF1B3A5C), Color(0xFF3B6E3A))),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(10.dp.toPx()),
+        )
         val f = this.size.width / (size * density)
         scale(f, f, Offset.Zero) {
             drawPad(model, state, look, measurer, onlyDirection = true)

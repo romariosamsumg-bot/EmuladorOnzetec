@@ -549,7 +549,11 @@ class SettingsPane(
         SettingRow(title, desc, labels[resolved.value] ?: resolved.value, "set_${def.key}", badge = overrideBadge(scope.scope, resolved.source, def.scoped)) {
             openDialog {
                 val details = optionDetails(def)
-                val dpadLook = com.retroplay.feature.game.touch.PadLook(null, 0.9f, MaterialTheme.colorScheme.primary)
+                // Mesmo visual da partida: pele do console (bolinha vermelha da alavanca etc.).
+                val dpadLook = com.retroplay.feature.game.touch.PadLook(
+                    com.retroplay.feature.game.touch.PadSkins.forSystem(system ?: com.retroplay.domain.system.SystemRegistry.Ids.SNES),
+                    0.85f, MaterialTheme.colorScheme.primary,
+                )
                 val stick = system?.let { com.retroplay.feature.game.touch.PadSkins.forSystem(it)?.stick } == true
                 ChoiceDialog(
                     title = title,
@@ -562,7 +566,7 @@ class SettingsPane(
                     preview = if (def == AppSettings.TOUCH_DPAD) { v ->
                         com.retroplay.feature.game.touch.DirectionPreview(
                             com.retroplay.feature.game.touch.DirectionStyle.resolve(v, stick), dpadLook,
-                            Modifier.size(64.dp).testTag("dpad_preview_$v"),
+                            Modifier.size(84.dp).testTag("dpad_preview_$v"),
                         )
                     } else null,
                 )

@@ -23,6 +23,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import com.retroplay.ui.feel.shake
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRequester
@@ -180,19 +181,26 @@ fun RichOption(
 ) {
     val latestClick by rememberUpdatedState(onClick)
     val shape = RoundedCornerShape(14.dp)
+    // Controle remoto/teclado mostra o foco; no toque, só a opção escolhida fica marcada.
+    val keyboard = androidx.compose.ui.platform.LocalInputModeManager.current.inputMode == androidx.compose.ui.input.InputMode.Keyboard
     com.retroplay.ui.tv.Surface(
         onClick = { latestClick() },
         modifier = modifier.fillMaxWidth().testTag(tag),
         shape = androidx.tv.material3.ClickableSurfaceDefaults.shape(shape),
-        scale = androidx.tv.material3.ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
+        scale = androidx.tv.material3.ClickableSurfaceDefaults.scale(focusedScale = if (keyboard) 1.02f else 1f),
         colors = androidx.tv.material3.ClickableSurfaceDefaults.colors(
             containerColor = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.22f) else MaterialTheme.colorScheme.surfaceVariant,
             contentColor = MaterialTheme.colorScheme.onSurface,
-            focusedContainerColor = MaterialTheme.colorScheme.primary,
-            focusedContentColor = MaterialTheme.colorScheme.onPrimary,
+            // Sem encher de laranja no foco: o desenho do direcional continuaria visível.
+            focusedContainerColor = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.32f) else androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.surfaceVariant, Color.White, 0.08f),
+            focusedContentColor = MaterialTheme.colorScheme.onSurface,
         ),
         border = androidx.tv.material3.ClickableSurfaceDefaults.border(
             border = if (selected) androidx.tv.material3.Border(androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary), shape = shape) else androidx.tv.material3.Border.None,
+            focusedBorder = androidx.tv.material3.Border(
+                androidx.compose.foundation.BorderStroke(if (keyboard) 3.dp else 2.dp, if (keyboard) Color.White else if (selected) MaterialTheme.colorScheme.primary else Color.Transparent),
+                shape = shape,
+            ),
         ),
     ) {
         androidx.compose.foundation.layout.Row(
