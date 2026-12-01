@@ -351,6 +351,9 @@ Transferir jogos, Configurações e **Sair**.
   (Nintendo EAD → Nintendo); jogos sem ano/estilo/empresa ficam em "Sem informação". Voltar limpa
   os filtros. A aba **Consoles** é a grade de capas por console (com filtros A–Z, **Populares**,
   Recentes, Mais jogados e Favoritos na página de cada um).
+- **Manual e ajuda** (Configurações → Sobre): no celular abre o manual do site no navegador; na
+  TV mostra um QR code com o endereço (`BuildConfig.MANUAL_URL`, `<site>/manual.html`) para ler no
+  celular.
 - **Baixar jogos** (loja, em Transferir jogos; no celular, em Adicionar jogos): busca por nome ou
   autor, filtro por console e, em cada jogo, capa, tamanho, autor, licença e **Baixar** (vira
   progresso com Cancelar e depois **Jogar**). O arquivo vai para `Jogos/<console>` pelo mesmo

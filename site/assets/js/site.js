@@ -126,12 +126,13 @@ if (map) {
     placeMascot(false);
   };
   switches.forEach((b) => b.addEventListener("click", () => setDevice(b.dataset.device)));
-  if (isPhone || isAndroidTablet) setDevice("phone");
 
   const stages = $$(".stage", map);
   const mascot = $(".mascot", map);
   let reached = -1;
   let current = -1;
+  // No celular, a trilha já abre no caminho do celular (depois de o mascote existir).
+  if (isPhone || isAndroidTablet) setDevice("phone");
 
   // Coloca o mascote em cima do número da fase atual (pulando, se [hop]).
   function placeMascot(hop = true) {
@@ -180,6 +181,15 @@ $$("[data-copy]").forEach((b) => {
 // Endereços curtos para digitar no app Downloader (com o caminho real do site).
 $$("[data-short]").forEach((el) => {
   el.textContent = new URL(el.dataset.short, location.href.replace(/[^/]*$/, "")).href.replace(/^https?:\/\//, "");
+});
+
+// ------------------------------------------------------------ manual: tabelas em cartões no celular
+// Cada célula ganha o nome da coluna (o CSS mostra "Núcleo: ..." quando a tela é estreita).
+document.querySelectorAll(".manual table").forEach((t) => {
+  const heads = [...t.querySelectorAll("thead th")].map((th) => th.textContent.trim());
+  if (heads.length < 3) return;
+  t.classList.add("stack");
+  t.querySelectorAll("tbody tr").forEach((tr) => tr.querySelectorAll("td").forEach((td, i) => td.setAttribute("data-label", heads[i] ?? "")));
 });
 
 // ------------------------------------------------------------ manual: sumário que acompanha a leitura

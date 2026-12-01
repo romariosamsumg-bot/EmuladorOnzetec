@@ -297,6 +297,25 @@ fun TextDialog(title: String, text: String, onDismiss: () -> Unit) {
     }
 }
 
+/** Manual pelo celular: QR code com o endereço (e o endereço escrito, para digitar). */
+@Composable
+fun HelpQrDialog(title: String, url: String, onDismiss: () -> Unit) {
+    val ok = rememberInitialFocus()
+    SettingsDialog("help_dialog", title, onDismiss, stringResource(R.string.help_qr_body)) {
+        item {
+            androidx.compose.foundation.layout.Row(
+                Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                com.retroplay.ui.components.QrCode(url, 180.dp, Modifier.testTag("help_qr"))
+                Text(url.removePrefix("https://"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("help_url"))
+            }
+        }
+        item { DialogOption(stringResource(R.string.done), "help_ok", modifier = Modifier.focusRequester(ok), onClick = onDismiss) }
+    }
+}
+
 /**
  * Teclado numérico para PIN (navegável com o direcional). [onSubmit] recebe os dígitos;
  * retornar false mostra "PIN incorreto" e limpa.

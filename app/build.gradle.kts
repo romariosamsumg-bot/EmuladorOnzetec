@@ -66,6 +66,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "UPDATE_URL", "\"$updateUrl\"")
         buildConfigField("String", "STORE_URL", "\"$storeUrl\"")
+        // Manual do site (Configurações → Sobre → Manual e ajuda).
+        buildConfigField("String", "MANUAL_URL", "\"${updateUrl.substringBeforeLast('/')}/manual.html\"")
     }
 
     // Só pt-BR (padrão), inglês e espanhol: evita carregar traduções inúteis das bibliotecas.

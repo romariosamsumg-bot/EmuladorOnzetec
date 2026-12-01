@@ -413,4 +413,7 @@
         <item quantity="one">%1$d jogo</item>
         <item quantity="other">%1$d jogos</item>
     </plurals>
+    <string name="about_help">Manual e ajuda</string>
+    <string name="about_help_desc">Como usar cada parte do app, recomendações, dicas e perguntas frequentes.</string>
+    <string name="help_qr_body">Aponte a câmera do celular para o código e leia o manual com calma no celular.</string>
 </resources>

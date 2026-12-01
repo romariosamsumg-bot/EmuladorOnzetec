@@ -1,5 +1,4 @@
 # Novidades da versão (uma por linha). Aparecem no aviso de atualização do app.
 # Linhas começando com # são ignoradas.
-Novo: loja Baixar jogos em Transferir jogos, com busca, filtro por console, tamanho e botão Baixar
-Os jogos baixados vão direto para a pasta do console e o arquivo é conferido antes de entrar
-A lista de jogos da loja chega em breve
+Novo: Manual e ajuda em Configurações → Sobre (na TV, com QR code para ler no celular)
+Manual do site completo: primeiros passos, cada tela, recomendações por aparelho e por console, dicas e perguntas frequentes

@@ -448,6 +448,18 @@ class SettingsPane(
                 SettingRow(stringResource(R.string.about_ram), null, ram, "about_ram") {}
             }
         }
+        item(key = "help") {
+            val context = LocalContext.current
+            val title = stringResource(R.string.about_help)
+            SettingRow(title, stringResource(R.string.about_help_desc), null, "about_help") {
+                val url = com.retroplay.BuildConfig.MANUAL_URL
+                // Celular: abre no navegador. TV: QR code para ler no celular (TV costuma não ter navegador).
+                val opened = !com.retroplay.BuildConfig.TV_APP && runCatching {
+                    context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                }.isSuccess
+                if (!opened) openDialog { HelpQrDialog(title, url, closeDialog) }
+            }
+        }
         item(key = "update") {
             val st by vm.appUpdates.state.collectAsStateWithLifecycle()
             val value = when (val u = st) {

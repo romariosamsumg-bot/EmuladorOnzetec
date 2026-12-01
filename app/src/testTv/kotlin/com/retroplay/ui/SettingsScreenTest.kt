@@ -6,6 +6,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasTestTag
@@ -165,6 +166,21 @@ class SettingsScreenTest {
             waitFor(row)
         }
         screenshot("03_about")
+    }
+
+    @Test
+    fun manual_e_ajuda_mostra_qr_code_na_tv() {
+        openSettings()
+        press(Key.DirectionDown, 11)
+        node("cat_ABOUT").assertIsFocused()
+        waitFor("about_help")
+        node("about_help").performScrollTo()
+        node("about_help").performClick()
+        compose.waitForIdle()
+        waitFor("help_dialog")
+        node("help_qr").assertExists()
+        merged("help_url").assertTextContains("manual.html", substring = true)
+        screenshot("47_ajuda_qr")
     }
 
     @Test

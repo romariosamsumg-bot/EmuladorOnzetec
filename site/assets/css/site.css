@@ -815,3 +815,17 @@ img { height: auto; }
   .stage-card { opacity: 1; transform: none; }
   .mascot { display: none; }
 }
+
+/* ------------------------------------------------------------ manual: tabelas viram cartões no celular */
+@media (max-width: 640px) {
+  .manual table.stack, .manual table.stack tbody, .manual table.stack tr, .manual table.stack td { display: block; width: 100%; }
+  .manual table.stack thead { display: none; }
+  .manual table.stack tr {
+    margin: 0 0 12px; padding: 12px 14px; border-radius: 14px;
+    background: rgb(255 255 255 / 0.04); border: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .manual table.stack td { border: 0; padding: 3px 0; }
+  .manual table.stack td:first-child { font-weight: 700; font-size: 1.05rem; padding-bottom: 6px; }
+  .manual table.stack td:not(:first-child)::before { content: attr(data-label) ": "; color: var(--muted); font-weight: 600; }
+  .manual .table-scroll:has(table.stack) { overflow: visible; }
+}
