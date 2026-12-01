@@ -14,24 +14,28 @@
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/site.css">
   <script type="module" src="assets/js/site.js"></script>
+  <script type="module" src="assets/js/manual.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="wrap">
       <a class="brand" href="./"><img src="assets/img/mark.webp" alt="" width="70" height="34"><span>ONZETEC GAMES</span></a>
       <nav aria-label="Principal">
-        <a href="./">Início</a>
-        <a href="jogos.html">Baixar jogos</a>
+        <a href="./#baixar">Baixar o app</a>
+        <a href="./#como">Como funciona</a>
         <a href="manual.html">Manual</a>
-        <a href="jogar/">Jogar</a>
+        <a href="./#perguntas">Ajuda</a>
       </nav>
-      <button class="sound-toggle" type="button" aria-pressed="false" title="Ligar som e música">🔇</button>
     </div>
   </header>
 
   <main class="wrap manual">
-    <aside><nav aria-label="Sumário do manual"><a href="#comecar">Começando</a><a class="sub" href="#primeiros-passos">Primeiros 10 minutos</a><a href="#instalar-tv">Instalar na TV, Box e Stick</a><a href="#instalar-celular">Instalar no celular</a><a href="#colocar-jogos">Colocar os jogos</a><a class="sub" href="#pasta-jogos">Pasta Jogos</a><a class="sub" href="#qr">Pelo celular (QR code)</a><a class="sub" href="#usb">Pendrive e HD USB</a><a class="sub" href="#smb">Pasta da rede</a><a class="sub" href="#celular-arquivos">No app de celular</a><a class="sub" href="#loja">Loja "Baixar jogos"</a><a href="#consoles">Consoles, formatos e BIOS</a><a href="#perfis">Abertura e perfis</a><a href="#navegar">Navegando no app</a><a class="sub" href="#tv-menu">Menu lateral (TV)</a><a class="sub" href="#inicio">A Início</a><a class="sub" href="#biblioteca">A Biblioteca</a><a class="sub" href="#celular-abas">Abas (celular)</a><a class="sub" href="#detalhes">Detalhes do jogo</a><a href="#jogando">Jogando</a><a class="sub" href="#menu-jogo">Menu do jogo</a><a class="sub" href="#atalhos">Atalhos do controle</a><a class="sub" href="#controle-tela">Controle na tela</a><a class="sub" href="#highlights">Highlights e prints</a><a href="#midia">Mídia</a><a href="#config">Configurações</a><a href="#feel">Sons, música e vibração</a><a href="#atualizacoes">Atualizações</a><a href="#aparelhos">Por aparelho</a><a href="#por-console">Por console</a><a href="#dicas">Dicas</a><a href="#faq">Perguntas frequentes</a><a href="#problemas">Solução de problemas</a><a href="#legal">Aviso legal</a></nav></aside>
+    <aside><nav aria-label="Sumário do manual"><a href="#comecar">Começando</a><a class="sub" href="#primeiros-passos">Primeiros 10 minutos</a><a class="sub" href="#glossario">Palavras do manual</a><a href="#instalar-tv">Instalar na TV, Box e Stick</a><a href="#instalar-celular">Instalar no celular</a><a href="#colocar-jogos">Colocar os jogos</a><a class="sub" href="#pasta-jogos">Pasta Jogos</a><a class="sub" href="#qr">Pelo celular (QR code)</a><a class="sub" href="#usb">Pendrive e HD USB</a><a class="sub" href="#smb">Pasta da rede</a><a class="sub" href="#celular-arquivos">No app de celular</a><a class="sub" href="#loja">Loja "Baixar jogos"</a><a href="#consoles">Consoles, formatos e BIOS</a><a href="#perfis">Abertura e perfis</a><a href="#navegar">Navegando no app</a><a class="sub" href="#tv-menu">Menu lateral (TV)</a><a class="sub" href="#inicio">A Início</a><a class="sub" href="#biblioteca">A Biblioteca</a><a class="sub" href="#celular-abas">Abas (celular)</a><a class="sub" href="#detalhes">Detalhes do jogo</a><a href="#jogando">Jogando</a><a class="sub" href="#menu-jogo">Menu do jogo</a><a class="sub" href="#atalhos">Atalhos do controle</a><a class="sub" href="#controle-tela">Controle na tela</a><a class="sub" href="#highlights">Highlights e prints</a><a href="#midia">Mídia</a><a href="#config">Configurações</a><a href="#feel">Sons, música e vibração</a><a href="#atualizacoes">Atualizações</a><a href="#aparelhos">Por aparelho</a><a href="#por-console">Por console</a><a href="#dicas">Dicas</a><a href="#faq">Perguntas frequentes</a><a href="#problemas">Solução de problemas</a><a href="#legal">Aviso legal</a></nav></aside>
     <article>
+      <div class="manual-search" role="search">
+        <input type="search" id="manual-q" placeholder="Buscar no manual (ex.: BIOS, controle, lento)" aria-label="Buscar no manual" autocomplete="off">
+        <p id="manual-found" aria-live="polite"></p>
+      </div>
 <h2 id="comecar">Começando</h2>
 <p>O <strong>Onzetec Games</strong> é um emulador de consoles clássicos com cara de app de streaming. Ele organiza seus jogos com capas e fileiras, guarda o progresso de cada pessoa da casa e baixa sozinho o motor de emulação (núcleo) de cada console na primeira vez que você joga.</p>
 <ul>
@@ -53,6 +57,20 @@
 </ol>
 <p>No celular é ainda mais curto: instale, crie o perfil, toque em <strong>⇧ Adicionar jogos → Escolher arquivos</strong> e jogue.</p>
 <div class="callout"><p><strong>Ajuda dentro do app:</strong> em <em>Configurações → Sobre → Manual e ajuda</em>. No celular o manual abre no navegador; na TV aparece um QR code para ler o manual no celular, com calma.</p></div>
+
+<h3 id="glossario">Palavras que aparecem por aqui</h3>
+<dl class="glossary">
+  <dt>Emulador</dt><dd>Programa que faz o celular ou a TV funcionar como um videogame antigo. O Onzetec Games é um emulador.</dd>
+  <dt>Núcleo</dt><dd>O "motor" que imita cada console (um para o Super Nintendo, outro para o Mega Drive…). O app baixa sozinho na primeira vez que você joga.</dd>
+  <dt>Jogo (ROM)</dt><dd>O arquivo do jogo, uma cópia do cartucho ou do disco. Termina em <code>.sfc</code>, <code>.md</code>, <code>.gba</code>, <code>.chd</code>, <code>.zip</code>…</dd>
+  <dt>BIOS</dt><dd>Programa interno de alguns consoles. Só o PlayStation (recomendada) e o Neo Geo do Arcade (obrigatória) usam.</dd>
+  <dt>Romset</dt><dd>O pacote <code>.zip</code> de um jogo de fliperama (Arcade). Precisa ser da versão certa do núcleo.</dd>
+  <dt>Save</dt><dd>O progresso guardado. O app salva sozinho ao sair, e há 9 espaços para salvar quando quiser.</dd>
+  <dt>APK</dt><dd>O arquivo de instalação de um app Android (como um "instalador").</dd>
+  <dt>Downloader</dt><dd>App gratuito da loja da TV para baixar arquivos digitando um endereço. É o jeito mais fácil de instalar na TV.</dd>
+  <dt>Fontes desconhecidas</dt><dd>Permissão do Android para instalar apps de fora da Play Store. Ele pede uma vez.</dd>
+  <dt>Homebrew</dt><dd>Jogo novo feito por fãs para um console antigo, muitas vezes distribuído de graça pelo autor.</dd>
+</dl>
 
 <h2 id="instalar-tv">Instalar na TV, Box e Stick</h2>
 <ol class="steps">
@@ -334,7 +352,7 @@
   <footer>
     <div class="wrap">
       <span class="made">Feito por Romário Marcelino</span>
-      <nav><a href="jogos.html">Baixar jogos</a><a href="manual.html">Manual</a><a href="https://github.com/romariosamsumg-bot/EmuladorOnzetec">Código-fonte</a><a href="manual.html#legal">Aviso legal</a></nav>
+      <nav><a href="manual.html">Manual</a><a href="./#perguntas">Ajuda</a><a href="https://github.com/romariosamsumg-bot/EmuladorOnzetec">Código-fonte</a><a href="manual.html#legal">Aviso legal</a></nav>
       <p>Onzetec Games é software livre (GPL-3.0). Não inclui jogos nem BIOS; use apenas cópias que você possui legalmente. As marcas citadas pertencem aos seus donos; este projeto não tem ligação com eles.</p>
     </div>
   </footer>

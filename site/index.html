@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Onzetec Games: seus clássicos na TV, no celular e no navegador</title>
-  <meta name="description" content="Emulador de consoles clássicos com cara de streaming: Super Nintendo, Mega Drive, PlayStation, Arcade, Game Boy e mais. Grátis, para Android TV, TV Box, Stick, celular e navegador.">
+  <title>Onzetec Games: seus jogos clássicos na TV e no celular</title>
+  <meta name="description" content="Seus jogos de Super Nintendo, Mega Drive, PlayStation, Arcade, Game Boy e mais, organizados com capas como num app de filmes. Grátis, sem propaganda e sem cadastro, para Android TV, TV Box, Stick e celular.">
   <meta name="theme-color" content="#070b16">
   <meta property="og:title" content="Onzetec Games">
-  <meta property="og:description" content="Seus clássicos na TV, no celular e no navegador.">
-  <meta property="og:image" content="assets/img/logo.webp">
+  <meta property="og:description" content="Seus jogos clássicos na TV e no celular. Grátis, sem propaganda e sem cadastro.">
+  <meta property="og:image" content="assets/img/icon-512.png">
   <link rel="icon" href="favicon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -16,217 +16,195 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/novo.css">
   <script type="module" src="assets/js/site.js"></script>
+  <script type="module" src="assets/js/novo.js"></script>
 </head>
-<body>
+<body class="novo">
   <header class="topbar">
     <div class="wrap">
-      <a class="brand" href="./"><img src="assets/img/mark.webp" alt="" width="70" height="34"><span>ONZETEC GAMES</span></a>
+      <a class="brand" href="./"><img src="assets/img/mark.webp" alt="" width="70" height="32"><span>ONZETEC GAMES</span></a>
       <nav aria-label="Principal">
-        <a href="./">Início</a>
-        <a href="jogos.html">Baixar jogos</a>
+        <a href="#baixar">Baixar o app</a>
+        <a href="#como">Como funciona</a>
         <a href="manual.html">Manual</a>
-        <a href="jogar/">Jogar</a>
+        <a href="#perguntas">Ajuda</a>
       </nav>
-      <button class="sound-toggle" type="button" aria-pressed="false" title="Ligar som e música">🔇</button>
     </div>
   </header>
 
   <main>
-    <section class="hero">
-      <div class="wrap grid">
-        <div>
-          <img class="logo" src="assets/img/logo.webp" alt="Onzetec Games" width="420" height="232">
-          <h1>Aperte START.<br>Sua infância te espera.</h1>
-          <p class="lead">
-            Um emulador de consoles clássicos com cara de streaming: capas, fileiras, perfis da família,
-            saves e highlights. Funciona na <strong>TV</strong>, no <strong>TV Box</strong>, no
-            <strong>Stick</strong>, no <strong>celular</strong> e no <strong>navegador</strong>.
-          </p>
-          <div class="ctas">
-            <a class="btn" href="#baixar"><span class="ico">⬇</span><span>Baixar grátis<small>Android TV, Box, Stick e celular</small></span></a>
-            <a class="btn ghost" href="manual.html"><span class="ico">📖</span><span>Ver o manual<small>tudo explicado, com dicas</small></span></a>
+    <!-- 1. O que é + um botão só (do aparelho de quem está vendo) -->
+    <section class="n-hero">
+      <div class="wrap n-hero-grid">
+        <div class="n-hero-text">
+          <p class="n-kicker">APERTE START</p>
+          <h1>Seus jogos clássicos na TV e no celular</h1>
+          <p class="n-lead">Super Nintendo, Mega Drive, PlayStation, Arcade, Game Boy e mais, organizados com capas como num app de filmes. Cada pessoa da casa com o seu perfil e os seus saves.</p>
+          <div class="n-ctas">
+            <a class="btn" id="cta-main" href="#baixar"><span class="ico">⬇</span><span>Baixar grátis<small>escolha TV ou celular</small></span></a>
+            <a class="btn ghost" href="#como"><span class="ico">▶</span><span>Como funciona<small>3 passos, 1 minuto</small></span></a>
           </div>
-          <p class="note">Grátis e de código aberto (GPL-3.0). O app não traz jogos nem BIOS: use cópias que você possui.</p>
+          <ul class="n-trust" aria-label="Garantias">
+            <li>✓ Grátis</li><li>✓ Sem propaganda</li><li>✓ Sem cadastro</li><li>✓ Android 8 ou mais novo</li>
+          </ul>
         </div>
-        <div class="tv" aria-label="Consoles suportados">
-          <div class="screen">
-            <img src="assets/img/consoles/snes.webp" alt="Super Nintendo" width="660" height="440">
-            <img src="assets/img/consoles/megadrive.webp" alt="Mega Drive" width="660" height="440" loading="lazy">
-            <img src="assets/img/consoles/psx.webp" alt="PlayStation" width="660" height="440" loading="lazy">
-            <img src="assets/img/consoles/arcade.webp" alt="Arcade (Neo Geo, CPS)" width="660" height="440" loading="lazy">
-            <img src="assets/img/consoles/nes.webp" alt="Nintendinho" width="660" height="440" loading="lazy">
-            <img src="assets/img/consoles/gba.webp" alt="Game Boy Advance" width="660" height="440" loading="lazy">
-            <img src="assets/img/consoles/mastersystem.webp" alt="Master System" width="660" height="440" loading="lazy">
-            <img src="assets/img/consoles/gb.webp" alt="Game Boy" width="660" height="440" loading="lazy">
-            <img src="assets/img/consoles/gbc.webp" alt="Game Boy Color" width="660" height="440" loading="lazy">
-            <img src="assets/img/consoles/atari2600.webp" alt="Atari 2600" width="660" height="440" loading="lazy">
-          </div>
-          <span class="label">Super Nintendo</span>
+        <div class="n-devices" aria-hidden="true">
+          <div class="n-tv"><img src="assets/img/telas/tv-consoles.webp" alt="" width="1280" height="720"></div>
+          <div class="n-phone"><img src="assets/img/telas/cel-consoles.webp" alt="" width="540" height="1170"></div>
         </div>
       </div>
     </section>
 
-    <section id="baixar" class="band">
+    <!-- 2. Como funciona em 3 passos -->
+    <section id="como" class="band">
       <div class="wrap">
-        <h2 class="section-title reveal">Escolha seu cartucho</h2>
-        <p class="section-sub reveal">Três jeitos de jogar. Os apps são separados e cada um tem a interface pensada para o aparelho.</p>
-        <div class="downloads">
-          <article class="cart tv reveal">
-            <div class="big">📺</div>
-            <h3>Android TV, TV Box e Stick</h3>
-            <p>Google TV, Android TV, Mi Box, Fire TV Stick, TV Box Android e projetores Android.</p>
-            <ul>
-              <li>Menu lateral, controle remoto e gamepad</li>
-              <li>Transferência de jogos pelo celular (QR code)</li>
-              <li>Pendrive, HD USB e pasta da rede</li>
-            </ul>
-            <a class="btn download" href="https://github.com/romariosamsumg-bot/EmuladorOnzetec/releases/latest/download/OnzetecGames.apk" download>
-              <span class="ico">⬇</span><span>Baixar para TV<small>OnzetecGames.apk</small></span>
-            </a>
-            <p style="margin:14px 0 0">No app <strong>Downloader</strong> da TV, digite:</p>
-            <div class="copy-line"><code id="tv-short" data-short="tv/">tv/</code><button type="button" data-copy="#tv-short">Copiar</button></div>
-          </article>
+        <h2 class="n-title">Como funciona</h2>
+        <div class="n-switch" role="group" aria-label="Aparelho">
+          <button type="button" data-dev="tv" aria-pressed="true">📺 Na TV</button>
+          <button type="button" data-dev="phone" aria-pressed="false">📱 No celular</button>
+        </div>
+        <ol class="n-steps">
+          <li>
+            <span class="n-num">1</span>
+            <h3>Instale o app</h3>
+            <p data-tv>No app <strong>Downloader</strong> da TV, digite o endereço curto e instale.</p>
+            <p data-phone>Baixe o app e, quando o Android perguntar, toque em <strong>Permitir</strong>.</p>
+          </li>
+          <li>
+            <span class="n-num">2</span>
+            <h3>Coloque seus jogos</h3>
+            <p data-tv>Mande do celular pelo <strong>QR code</strong> da tela, ou use um <strong>pendrive</strong>. O app separa por console sozinho.</p>
+            <p data-phone>Toque em <strong>Adicionar jogos</strong> e escolha os arquivos (Downloads, Drive). O app separa por console sozinho.</p>
+          </li>
+          <li>
+            <span class="n-num">3</span>
+            <h3>Jogue</h3>
+            <p>Os jogos aparecem com capa e informações. Escolha e aperte <strong>Jogar</strong>. O progresso fica salvo no seu perfil.</p>
+          </li>
+        </ol>
+        <p class="n-note">O app não vem com jogos: use cópias dos jogos que você possui. <a href="manual.html#primeiros-passos">Passo a passo completo</a></p>
+      </div>
+    </section>
 
-          <article class="cart phone reveal">
-            <div class="big">📱</div>
-            <h3>Celular e tablet Android</h3>
-            <p>Android 8 ou mais novo. Em pé ou deitado, com controle na tela personalizável.</p>
-            <ul>
-              <li>Barra de navegação, toque e teclado do celular</li>
-              <li>Escolha vários jogos de uma vez (Downloads, Drive)</li>
-              <li>Vibração, prints e highlights para compartilhar</li>
-            </ul>
-            <a class="btn cyan download" href="https://github.com/romariosamsumg-bot/EmuladorOnzetec/releases/latest/download/OnzetecGames-Celular.apk" download>
+    <!-- 3. Baixar: 2 cartões, o do aparelho de quem vê primeiro -->
+    <section id="baixar">
+      <div class="wrap">
+        <h2 class="n-title">Baixar o app</h2>
+        <p class="n-sub">Dois apps, cada um feito para o seu aparelho. <span id="n-version"></span></p>
+        <div class="n-downloads">
+          <article class="n-dl" data-dl="phone">
+            <span class="n-reco">Recomendado para este aparelho</span>
+            <div class="n-dl-head"><span class="n-dl-ico">📱</span><div><h3>Celular e tablet</h3><p>Android 8 ou mais novo · <span data-size="phone">~17 MB</span></p></div></div>
+            <a class="btn cyan download" href="https://github.com/romariosamsumg-bot/EmuladorOnzetec/releases/latest/download/OnzetecGames-Celular.apk" download data-apk="phone">
               <span class="ico">⬇</span><span>Baixar para celular<small>OnzetecGames-Celular.apk</small></span>
             </a>
-            <div class="copy-line"><code id="phone-short" data-short="celular/">celular/</code><button type="button" data-copy="#phone-short">Copiar</button></div>
+            <details>
+              <summary>Como instalar (passo a passo)</summary>
+              <ol>
+                <li>Toque em <strong>Baixar para celular</strong> e abra o arquivo baixado.</li>
+                <li>O Android pergunta se pode instalar apps desta fonte: toque em <strong>Configurações → Permitir</strong> e volte.</li>
+                <li>Toque em <strong>Instalar</strong>, abra o app e crie o seu perfil.</li>
+              </ol>
+              <p>Endereço curto para digitar em outro aparelho: <code data-short="celular/">celular/</code></p>
+            </details>
           </article>
-
-          <article class="cart web reveal">
-            <div class="big">🌐</div>
-            <span class="tag" style="font-family:var(--pixel);font-size:.55rem;background:#8b6cff33;color:#c9b8ff;padding:6px 8px;border-radius:6px">EM BREVE</span>
-            <h3>Jogar no navegador</h3>
-            <p>No computador, no celular ou na TV com navegador (incluindo Samsung e LG). Sem instalar nada.</p>
-            <ul>
-              <li>Abra o jogo do seu aparelho e jogue</li>
-              <li>Teclado, gamepad USB/Bluetooth ou toque</li>
-              <li>Saves guardados no próprio navegador</li>
-            </ul>
-            <a class="btn violet" href="jogar/"><span class="ico">🕹</span><span>Ver a versão web<small>em construção</small></span></a>
+          <article class="n-dl" data-dl="tv">
+            <span class="n-reco">Recomendado para este aparelho</span>
+            <div class="n-dl-head"><span class="n-dl-ico">📺</span><div><h3>TV, TV Box e Stick</h3><p>Android TV, Google TV, Fire TV, Mi Box · <span data-size="tv">~17 MB</span></p></div></div>
+            <a class="btn download" href="https://github.com/romariosamsumg-bot/EmuladorOnzetec/releases/latest/download/OnzetecGames.apk" download data-apk="tv">
+              <span class="ico">⬇</span><span>Baixar para TV<small>OnzetecGames.apk</small></span>
+            </a>
+            <div class="n-short">
+              <span>Na TV, no app <strong>Downloader</strong>, digite:</span>
+              <div class="copy-line"><code id="n-tv-short" data-short="tv/">tv/</code><button type="button" data-copy="#n-tv-short">Copiar</button></div>
+            </div>
+            <details>
+              <summary>Como instalar na TV (passo a passo)</summary>
+              <ol>
+                <li>Instale o app <strong>Downloader</strong> pela loja da TV (ícone laranja, grátis).</li>
+                <li>Em <em>Configurações → Apps → Segurança</em>, permita que o Downloader instale apps.</li>
+                <li>No Downloader, digite o endereço acima e toque em <strong>Instalar</strong>.</li>
+              </ol>
+              <p>Sem Downloader? Copie o arquivo para um pendrive e abra com um gerenciador de arquivos. <a href="manual.html#instalar-tv">Mais jeitos</a></p>
+            </details>
           </article>
         </div>
+        <p class="n-note">Versão para navegador (computador e TVs Samsung e LG): em breve. Já tem o app? Ele avisa sozinho quando sai versão nova.</p>
       </div>
     </section>
 
-    <section>
+    <!-- 4. Telas do app -->
+    <section id="telas" class="band">
       <div class="wrap">
-        <h2 class="section-title reveal">10 consoles, um controle</h2>
-        <p class="section-sub reveal">Os núcleos de emulação são baixados sozinhos na primeira vez que você joga cada console, sempre a versão mais leve que roda bem em TVs simples.</p>
-        <div class="consoles">
-          <figure class="reveal"><img src="assets/img/consoles/snes.webp" alt="" loading="lazy" width="660" height="440"><figcaption>Super Nintendo <small>1990</small></figcaption></figure>
-          <figure class="reveal"><img src="assets/img/consoles/megadrive.webp" alt="" loading="lazy" width="660" height="440"><figcaption>Mega Drive <small>1988</small></figcaption></figure>
-          <figure class="reveal"><img src="assets/img/consoles/psx.webp" alt="" loading="lazy" width="660" height="440"><figcaption>PlayStation <small>1994</small></figcaption></figure>
-          <figure class="reveal"><img src="assets/img/consoles/arcade.webp" alt="" loading="lazy" width="660" height="440"><figcaption>Arcade <small>Neo Geo, CPS</small></figcaption></figure>
-          <figure class="reveal"><img src="assets/img/consoles/nes.webp" alt="" loading="lazy" width="660" height="440"><figcaption>Nintendinho <small>1983</small></figcaption></figure>
-          <figure class="reveal"><img src="assets/img/consoles/mastersystem.webp" alt="" loading="lazy" width="660" height="440"><figcaption>Master System <small>1985</small></figcaption></figure>
-          <figure class="reveal"><img src="assets/img/consoles/gb.webp" alt="" loading="lazy" width="660" height="440"><figcaption>Game Boy <small>1989</small></figcaption></figure>
-          <figure class="reveal"><img src="assets/img/consoles/gbc.webp" alt="" loading="lazy" width="660" height="440"><figcaption>Game Boy Color <small>1998</small></figcaption></figure>
-          <figure class="reveal"><img src="assets/img/consoles/gba.webp" alt="" loading="lazy" width="660" height="440"><figcaption>Game Boy Advance <small>2001</small></figcaption></figure>
-          <figure class="reveal"><img src="assets/img/consoles/atari2600.webp" alt="" loading="lazy" width="660" height="440"><figcaption>Atari 2600 <small>1977</small></figcaption></figure>
+        <h2 class="n-title">Veja o app</h2>
+        <div class="n-switch" role="group" aria-label="Telas">
+          <button type="button" data-shots="tv" aria-pressed="true">📺 TV</button>
+          <button type="button" data-shots="phone" aria-pressed="false">📱 Celular</button>
         </div>
-      </div>
-    </section>
-
-    <section class="band">
-      <div class="wrap">
-        <h2 class="section-title reveal">Feito para o sofá</h2>
-        <p class="section-sub reveal">Tudo o que você esperaria de um app de streaming, mas para os seus jogos.</p>
-        <div class="cards">
-          <div class="card reveal"><div class="emoji">🎬</div><span class="tag">ESTILO NETFLIX</span><h3>Capas e fileiras</h3><p>A arte do jogo em foco ao fundo, fileiras que deslizam com o foco parado e a próxima sempre à vista. Nome, ano, empresa, resumo e trailer de cada jogo.</p></div>
-          <div class="card reveal"><div class="emoji">👨‍👩‍👧</div><span class="tag">PERFIS</span><h3>Cada um com o seu</h3><p>Até 8 perfis com avatar e cor do tema. Favoritos, saves e tempo de jogo separados.</p></div>
-          <div class="card reveal"><div class="emoji">💾</div><span class="tag">SAVES</span><h3>Pare e continue</h3><p>Save automático ao sair, 9 espaços com miniatura, voltar no tempo e acelerar.</p></div>
-          <div class="card reveal"><div class="emoji">🎥</div><span class="tag">HIGHLIGHTS</span><h3>Grave a jogada</h3><p>Salve os últimos 5, 10 ou 15 segundos em vídeo, ou um print, e veja tudo em Mídia.</p></div>
-          <div class="card reveal"><div class="emoji">🎮</div><span class="tag">CONTROLES</span><h3>Qualquer controle</h3><p>Controle remoto, Xbox, PlayStation, 8BitDo e genéricos. Remapeie, use turbo e até 4 jogadores.</p></div>
-          <div class="card reveal"><div class="emoji">📲</div><span class="tag">QR CODE</span><h3>Jogos pelo celular</h3><p>A TV mostra um QR code: leia com o celular e envie os jogos pelo Wi-Fi, com PIN.</p></div>
+        <div class="n-shots" data-shots-of="tv">
+          <figure><img src="assets/img/telas/tv-consoles.webp" alt="Biblioteca: consoles" loading="lazy" width="1280" height="720"><figcaption>Biblioteca: os consoles</figcaption></figure>
+          <figure><img src="assets/img/telas/tv-biblioteca.webp" alt="Biblioteca com filtros" loading="lazy" width="1280" height="720"><figcaption>Filtros que se combinam</figcaption></figure>
+          <figure><img src="assets/img/telas/tv-empresas.webp" alt="Filtro por empresa" loading="lazy" width="1280" height="720"><figcaption>Ache por empresa, ano ou estilo</figcaption></figure>
+          <figure><img src="assets/img/telas/tv-busca.webp" alt="Busca" loading="lazy" width="1280" height="720"><figcaption>Busca pelo controle remoto</figcaption></figure>
+          <figure><img src="assets/img/telas/tv-saves.webp" alt="Saves" loading="lazy" width="1280" height="720"><figcaption>9 saves com miniatura</figcaption></figure>
+          <figure><img src="assets/img/telas/tv-ajuda.webp" alt="Ajuda" loading="lazy" width="1280" height="720"><figcaption>Ajuda com QR code</figcaption></figure>
+        </div>
+        <div class="n-shots phone" data-shots-of="phone" hidden>
+          <figure><img src="assets/img/telas/cel-biblioteca.webp" alt="Biblioteca" loading="lazy" width="540" height="1170"><figcaption>Biblioteca</figcaption></figure>
+          <figure><img src="assets/img/telas/cel-filtro.webp" alt="Filtro" loading="lazy" width="540" height="1170"><figcaption>Filtros com um toque</figcaption></figure>
+          <figure><img src="assets/img/telas/cel-direcional.webp" alt="Direcionais" loading="lazy" width="540" height="1170"><figcaption>11 direcionais na tela</figcaption></figure>
+          <figure><img src="assets/img/telas/cel-consoles.webp" alt="Consoles" loading="lazy" width="540" height="1170"><figcaption>10 consoles</figcaption></figure>
         </div>
       </div>
     </section>
 
-    <section id="novidades">
+    <!-- 5. Recursos (antes: "Feito para o sofá" + "Novidades") -->
+    <section id="recursos">
       <div class="wrap">
-        <h2 class="section-title reveal">Novidades</h2>
-        <p class="section-sub reveal">O que chegou nas últimas versões. Quem já tem o app recebe o aviso para atualizar.</p>
-        <div class="cards">
-          <div class="card reveal"><div class="emoji">📚</div><span class="tag">BIBLIOTECA</span><h3>Todos os jogos num lugar</h3><p>Filtre por console, ano, estilo, empresa e favoritos, combine os filtros e pule direto para uma letra. A aba Consoles continua lá.</p></div>
-          <div class="card reveal"><div class="emoji">🌟</div><span class="tag">MAIS POPULARES</span><h3>Todos os consoles</h3><p>A fileira mistura os clássicos de cada console que você tem, e a cada dia começa por um diferente.</p></div>
-          <div class="card reveal"><div class="emoji">🕹️</div><span class="tag">CELULAR</span><h3>11 direcionais na tela</h3><p>Cruz, alavanca de fliperama, analógico flutuante, disco, deslizar, inclinar o celular… Cada um com desenho e explicação, e um por console.</p></div>
-          <div class="card reveal"><div class="emoji">⬇️</div><span class="tag">EM BREVE</span><h3>Baixar jogos</h3><p>Uma loja dentro do app para jogos liberados pelos autores, que vão direto para a pasta do console. A lista chega em breve.</p></div>
-          <div class="card reveal"><div class="emoji">🔔</div><span class="tag">ATUALIZAÇÕES</span><h3>Sempre em dia</h3><p>O app avisa quando sai versão nova e atualiza com um toque. Jogos, saves e perfis continuam.</p></div>
-          <div class="card reveal"><div class="emoji">📖</div><span class="tag">AJUDA</span><h3>Manual completo</h3><p>Primeiros passos, cada tela explicada, recomendações por aparelho e por console, dicas e perguntas frequentes. <a href="manual.html">Abrir o manual</a></p></div>
+        <h2 class="n-title">O que ele faz</h2>
+        <div class="cards n-features">
+          <div class="card"><div class="emoji">🎬</div><h3>Capas e fileiras</h3><p>Continuar jogando, favoritos, mais populares e por console, com a arte do jogo ao fundo.</p></div>
+          <div class="card"><span class="n-new">NOVO</span><div class="emoji">📚</div><h3>Biblioteca com filtros</h3><p>Todos os jogos num lugar: filtre por console, ano, estilo e empresa e pule direto para uma letra.</p></div>
+          <div class="card"><div class="emoji">👨‍👩‍👧</div><h3>Perfis da família</h3><p>Até 8 perfis, cada um com seus saves, favoritos e "continuar jogando".</p></div>
+          <div class="card"><div class="emoji">💾</div><h3>Saves e voltar no tempo</h3><p>Save automático ao sair, 9 espaços com miniatura, voltar alguns segundos e acelerar.</p></div>
+          <div class="card"><div class="emoji">🎥</div><h3>Highlights</h3><p>Grave os últimos 5, 10 ou 15 segundos com som, ou tire um print, e compartilhe.</p></div>
+          <div class="card"><span class="n-new">NOVO</span><div class="emoji">🎮</div><h3>Controle do seu jeito</h3><p>Remoto, gamepad ou a tela do celular, com 11 tipos de direcional. Até 4 jogadores.</p></div>
         </div>
       </div>
     </section>
 
-    <section class="journey" id="jornada">
+    <!-- 6. Consoles -->
+    <section id="consoles" class="band">
       <div class="wrap">
-        <h2 class="section-title reveal">Sua jornada até o START</h2>
-        <p class="section-sub reveal">Quatro fases e você está jogando. Escolha onde vai jogar:</p>
-        <div class="device-switch reveal" role="group" aria-label="Onde você vai jogar">
-          <button type="button" class="chip" data-device="tv" aria-pressed="true">📺 TV, Box ou Stick</button>
-          <button type="button" class="chip" data-device="phone" aria-pressed="false">📱 Celular</button>
+        <h2 class="n-title">10 consoles</h2>
+        <p class="n-sub">O motor de cada console é baixado sozinho na primeira vez que você joga. <a href="manual.html#consoles">Formatos e BIOS</a></p>
+        <div class="n-consoles">
+          <figure><img src="assets/img/consoles/snes.webp" alt="" width="660" height="440"><figcaption>Super Nintendo</figcaption></figure>
+          <figure><img src="assets/img/consoles/megadrive.webp" alt="" width="660" height="440"><figcaption>Mega Drive</figcaption></figure>
+          <figure><img src="assets/img/consoles/psx.webp" alt="" width="660" height="440"><figcaption>PlayStation</figcaption></figure>
+          <figure><img src="assets/img/consoles/arcade.webp" alt="" width="660" height="440"><figcaption>Arcade (fliperama)</figcaption></figure>
+          <figure><img src="assets/img/consoles/nes.webp" alt="" width="660" height="440"><figcaption>Nintendinho</figcaption></figure>
+          <figure><img src="assets/img/consoles/mastersystem.webp" alt="" width="660" height="440"><figcaption>Master System</figcaption></figure>
+          <figure><img src="assets/img/consoles/gb.webp" alt="" width="660" height="440"><figcaption>Game Boy</figcaption></figure>
+          <figure><img src="assets/img/consoles/gbc.webp" alt="" width="660" height="440"><figcaption>Game Boy Color</figcaption></figure>
+          <figure><img src="assets/img/consoles/gba.webp" alt="" width="660" height="440"><figcaption>Game Boy Advance</figcaption></figure>
+          <figure><img src="assets/img/consoles/atari2600.webp" alt="" width="660" height="440"><figcaption>Atari 2600</figcaption></figure>
         </div>
-        <div class="map" data-device="tv">
-          <svg class="trail h" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
-            <path class="base" d="M125,100 C220,20 290,175 375,150 S540,55 625,100 S790,195 875,150"/>
-            <path class="draw" pathLength="1" d="M125,100 C220,20 290,175 375,150 S540,55 625,100 S790,195 875,150"/>
-          </svg>
-          <svg class="trail v" viewBox="0 0 60 1000" preserveAspectRatio="none" aria-hidden="true">
-            <path class="base" d="M30,40 C60,150 0,250 30,330 S60,520 30,600 S0,780 30,880"/>
-            <path class="draw" pathLength="1" d="M30,40 C60,150 0,250 30,330 S60,520 30,600 S0,780 30,880"/>
-          </svg>
-          <img class="mascot" src="assets/img/mark.webp" alt="" width="64" height="31" aria-hidden="true">
-          <ol class="stages">
-            <li class="stage">
-              <div class="node"><span>1</span></div>
-              <div class="stage-card">
-                <div class="emoji">📲</div>
-                <h3>Instale o app</h3>
-                <p data-tv>No app <strong>Downloader</strong> da TV, digite o endereço curto e instale o Onzetec Games.</p>
-                <p data-phone>Baixe o app de celular e, quando o Android perguntar, <strong>permita instalar</strong> desta fonte.</p>
-                <a class="btn small" href="#baixar">Baixar o app</a>
-              </div>
-            </li>
-            <li class="stage">
-              <div class="node"><span>2</span></div>
-              <div class="stage-card">
-                <div class="emoji">💾</div>
-                <h3>Pegue seus jogos</h3>
-                <p>Use cópias dos seus cartuchos e discos ou os jogos livres do site. Pode deixar em <code>.zip</code>.</p>
-                <a class="btn small ghost" href="jogos.html">Baixar jogos</a>
-              </div>
-            </li>
-            <li class="stage">
-              <div class="node"><span>3</span></div>
-              <div class="stage-card">
-                <div class="emoji">📁</div>
-                <h3>Coloque na pasta Jogos</h3>
-                <p data-tv>Copie para <code>Jogos/</code> pelo <strong>pendrive</strong>, ou abra <em>Transferir jogos</em> e mande pelo celular com o <strong>QR code</strong>.</p>
-                <p data-phone>Toque em <strong>Adicionar jogos → Escolher arquivos</strong> e marque os jogos: o app separa por console sozinho.</p>
-                <a class="btn small ghost" data-tv href="manual.html#pasta-jogos">Como mover</a>
-                <a class="btn small ghost" data-phone href="manual.html#celular-arquivos">Como adicionar</a>
-              </div>
-            </li>
-            <li class="stage final">
-              <div class="node"><span>🏁</span></div>
-              <div class="stage-card">
-                <div class="emoji">🕹️</div>
-                <h3>Aperte START!</h3>
-                <p>O app encontra os jogos, coloca capa e informações e baixa o núcleo do console na primeira vez. É só escolher e jogar.</p>
-              </div>
-            </li>
-          </ol>
-        </div>
+      </div>
+    </section>
+
+    <!-- 7. Perguntas rápidas -->
+    <section id="perguntas">
+      <div class="wrap n-faq">
+        <h2 class="n-title">Perguntas rápidas</h2>
+        <details><summary>É grátis mesmo?</summary><p>Sim. Sem propaganda, sem assinatura e sem cadastro. O código é aberto: qualquer um pode conferir o que o app faz.</p></details>
+        <details><summary>O app vem com jogos?</summary><p>Não. Ele é o "videogame": você coloca os jogos que possui (cópias dos seus cartuchos e discos). Uma lista de jogos liberados pelos próprios autores está a caminho.</p></details>
+        <details><summary>Funciona no meu aparelho?</summary><p>Em celulares, tablets, TVs, TV Box e Sticks com Android 8 ou mais novo (Android TV, Google TV, Fire TV, Mi Box). TVs Samsung e LG não usam Android: para elas virá a versão de navegador.</p></details>
+        <details><summary>É seguro instalar fora da Play Store?</summary><p>Sim. O Android pede a sua permissão uma vez. O app só baixa o motor de cada console, as capas e as atualizações do próprio site, e as atualizações só instalam se vierem assinadas pelo Onzetec Games.</p></details>
+        <details><summary>Precisa de internet?</summary><p>Só para baixar o motor de cada console na primeira vez, as capas e as atualizações. Depois, joga sem internet.</p></details>
+        <details><summary>Dá para jogar com controle?</summary><p>Sim: controle remoto, gamepads Bluetooth ou USB (Xbox, PlayStation, 8BitDo, genéricos) e até 4 jogadores.</p></details>
+        <p class="n-note">Mais respostas no <a href="manual.html#faq">manual</a>, com recomendações por aparelho e por console.</p>
       </div>
     </section>
   </main>
@@ -234,8 +212,8 @@
   <footer>
     <div class="wrap">
       <span class="made">Feito por Romário Marcelino</span>
-      <nav><a href="jogos.html">Baixar jogos</a><a href="manual.html">Manual</a><a href="https://github.com/romariosamsumg-bot/EmuladorOnzetec">Código-fonte</a><a href="manual.html#legal">Aviso legal</a></nav>
-      <p>Onzetec Games é software livre (GPL-3.0). Não inclui jogos nem BIOS; use apenas cópias que você possui legalmente. Super Nintendo, Mega Drive, PlayStation e as demais marcas pertencem aos seus donos; este projeto não tem ligação com eles.</p>
+      <nav><a href="manual.html">Manual</a><a href="#perguntas">Ajuda</a><a href="https://github.com/romariosamsumg-bot/EmuladorOnzetec">Código-fonte</a><a href="manual.html#legal">Aviso legal</a></nav>
+      <p>Onzetec Games é software livre (licença GPL-3.0). Não inclui jogos nem BIOS; use apenas cópias que você possui legalmente. Super Nintendo, Mega Drive, PlayStation e as demais marcas pertencem aos seus donos; este projeto não tem ligação com eles.</p>
     </div>
   </footer>
 </body>
