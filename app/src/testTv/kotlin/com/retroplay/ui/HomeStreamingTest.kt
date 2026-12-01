@@ -62,6 +62,9 @@ class HomeStreamingTest {
     @Inject
     lateinit var cores: com.retroplay.fakes.FakeCoreRepository
 
+    /** A fileira Populares começa por um console diferente a cada dia (SNES em dia par, Mega Drive em ímpar). */
+    private val popularFirst: Long get() = if (java.time.LocalDate.now().toEpochDay() % 2 == 0L) 1L else 3L
+
     private val snes = SystemRegistry.Ids.SNES
     private val md = SystemRegistry.Ids.MEGA_DRIVE
 
@@ -116,8 +119,8 @@ class HomeStreamingTest {
         node("card_continue/1").assertIsFocused()
         press(Key.DirectionDown) // Favoritos → Sonic
         node("card_favorites/3").assertIsFocused()
-        press(Key.DirectionDown) // Mais populares: Super Mario World (1º do SNES)
-        node("card_popular/1").assertIsFocused()
+        press(Key.DirectionDown) // Mais populares: começa pelo console do dia (SNES ou Mega Drive)
+        node("card_popular/$popularFirst").assertIsFocused()
         press(Key.DirectionDown) // Recentes: o mais novo primeiro (id 6)
         node("card_recent/6").assertIsFocused()
         press(Key.DirectionRight)
@@ -147,11 +150,11 @@ class HomeStreamingTest {
         node("hero_play").assertIsFocused()
         node("hero").assertExists()
         repeat(3) { press(Key.DirectionDown) } // Continuar → Favoritos → Populares
-        node("card_popular/1").assertIsFocused()
+        node("card_popular/$popularFirst").assertIsFocused()
         press(Key.DirectionRight)
         press(Key.DirectionRight)
         back() // 1º Voltar: início da fileira
-        node("card_popular/1").assertIsFocused()
+        node("card_popular/$popularFirst").assertIsFocused()
         back() // 2º Voltar: topo, no Jogar
         node("hero_play").assertIsFocused()
         screenshot("37_home_voltou_ao_topo")

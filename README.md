@@ -88,7 +88,7 @@ Para atualizar, instale o APK novo por cima (os jogos, saves e configurações f
 1. Baixe o **`OnzetecGames-Celular.apk`** no celular e abra-o. O Android pede para **permitir
    instalar apps desta fonte** (do navegador ou do gerenciador de arquivos): permita e instale.
    Ele é um app separado do de TV (pode ter os dois no mesmo aparelho).
-2. As telas funcionam **em pé ou deitado**: Início, Buscar, Consoles, Favoritos e Ajustes ficam
+2. As telas funcionam **em pé ou deitado**: Início, Buscar, Biblioteca, Favoritos e Ajustes ficam
    na barra de baixo (na lateral, com o celular deitado). O jogo abre sempre deitado, em tela cheia.
 3. **Adicionar jogos** (ícone ⇧ na Início, ou Ajustes → Adicionar jogos): toque em **Escolher
    arquivos** e marque um ou vários jogos baixados (Downloads, Drive, cartão de memória). O
@@ -309,7 +309,7 @@ O banco de identificação (`data/src/main/assets/db/retroplay-dat.sqlite`) é g
 ## Usando o app
 
 O menu lateral mostra o símbolo do Onzetec Games; aberto, mostra o logo completo com "Feito por
-Romário Marcelino" logo abaixo. Itens: perfil, Início, Buscar, Consoles, Favoritos, **Mídia**,
+Romário Marcelino" logo abaixo. Itens: perfil, Início, Buscar, **Biblioteca**, Favoritos, **Mídia**,
 Transferir jogos, Configurações e **Sair**.
 
 - **Início** sempre abre do começo: topo da tela, foco no ▶ Jogar do destaque (mesmo vindo de
@@ -344,8 +344,13 @@ Transferir jogos, Configurações e **Sair**.
   avatar e a cor na primeira abertura da versão 1.8.
 - **Buscar**: teclado em grade pelo D-pad (ou busca por voz, se a TV tiver); resultados enquanto
   digita, sem diferenciar acentos.
-- **Consoles**: grade de capas por console com filtros A–Z, **Populares**, Recentes, Mais jogados e
-  Favoritos.
+- **Biblioteca** (no lugar de Consoles, na TV e no celular): aba **Todos os jogos** com filtros por
+  console, ano (década ou ano), estilo, empresa desenvolvedora e favoritos, que se combinam; cada
+  opção mostra quantos jogos daria. Ordem A–Z, Z–A, mais novos, mais antigos, mais jogados ou
+  recentes, e coluna de letras para pular a grade. Empresas com nomes variados viram uma só
+  (Nintendo EAD → Nintendo); jogos sem ano/estilo/empresa ficam em "Sem informação". Voltar limpa
+  os filtros. A aba **Consoles** é a grade de capas por console (com filtros A–Z, **Populares**,
+  Recentes, Mais jogados e Favoritos na página de cada um).
 - **Mais populares**: fileira na Início (todos os consoles intercalados: o 1º de cada um, depois o
   2º...) e filtro "Populares" na página de cada console. Vem de listas curadas embutidas no app
   (`tools/popular/popular.txt`: Super Nintendo 90, Mega Drive 82, Master System 55, Arcade 84,

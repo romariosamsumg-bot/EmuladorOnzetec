@@ -74,7 +74,8 @@ class PhoneLayoutTest {
         tap("card_continue/1")
         compose.onNodeWithTag("screen_details", useUnmergedTree = true).fetchSemanticsNode()
         shot("02_details")
-        tap("nav_consoles")
+        tap("nav_library")
+        tap("lib_tab_consoles")
         compose.waitUntil(5_000) { compose.onAllNodesWithTag("bios_badge_arcade", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         shot("04_consoles")
         tap("nav_settings")

@@ -40,7 +40,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.retroplay.domain.profile.Profile
 import com.retroplay.navigation.ConsoleDetailRoute
-import com.retroplay.navigation.ConsolesRoute
+import com.retroplay.navigation.LibraryRoute
 import com.retroplay.navigation.FavoritesRoute
 import com.retroplay.navigation.GameDetailsRoute
 import com.retroplay.navigation.GameSettingsRoute
@@ -56,7 +56,7 @@ import kotlinx.coroutines.flow.emptyFlow
 private val TABS = listOf(
     TopLevelDestination.HOME,
     TopLevelDestination.SEARCH,
-    TopLevelDestination.CONSOLES,
+    TopLevelDestination.LIBRARY,
     TopLevelDestination.FAVORITES,
     TopLevelDestination.SETTINGS,
 )
@@ -149,7 +149,7 @@ fun MobileShell(
         ) {
             composable<HomeRoute> { MobileHome(nav, profile, onSwitchProfile) }
             composable<SearchRoute> { MobileSearch(nav) }
-            composable<ConsolesRoute> { MobileConsoles(nav) }
+            composable<LibraryRoute> { MobileLibraryBrowser(nav) }
             composable<ConsoleDetailRoute> { MobileConsolePage(nav) }
             composable<GameDetailsRoute> { MobileDetails(nav) }
             composable<FavoritesRoute> { MobileFavorites(nav) }

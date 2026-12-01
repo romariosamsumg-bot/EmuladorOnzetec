@@ -62,41 +62,36 @@ import com.retroplay.feature.consoles.biosBadge
 import com.retroplay.feature.play.LaunchGamesEffect
 import com.retroplay.core.ui.R as UiR
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Grade dos consoles (aba "Consoles" da Biblioteca). */
 @Composable
-fun MobileConsoles(nav: MobileNav, viewModel: ConsolesViewModel = hiltViewModel()) {
+fun MobileConsolesGrid(nav: MobileNav, modifier: Modifier = Modifier, viewModel: ConsolesViewModel = hiltViewModel()) {
     val counts by viewModel.counts.collectAsStateWithLifecycle()
     val bios by viewModel.bios.collectAsStateWithLifecycle()
-    Scaffold(
-        contentWindowInsets = WindowInsets(0),
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.consoles_title)) }) },
-    ) { padding ->
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(160.dp),
-            modifier = Modifier.padding(padding).fillMaxSize().testTag("screen_consoles"),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            items(viewModel.systems, key = { it.id.value }) { system ->
-                val count = counts[system.id] ?: 0
-                val badge = biosBadge(system, bios)
-                Card(
-                    onClick = { nav.console(system.id.value) },
-                    modifier = Modifier.testTag("system_${system.id.value}"),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                ) {
-                    ConsoleArt(system, Modifier.fillMaxWidth().aspectRatio(3f / 2f))
-                    Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-                        Text(system.displayName, style = MaterialTheme.typography.titleSmall, maxLines = 1)
-                        Caption(
-                            if (count == 0) stringResource(R.string.console_no_games) else pluralStringResource(R.plurals.console_games, count, count),
-                            modifier = Modifier.testTag("count_${system.id.value}"),
-                        )
-                        if (badge == BiosBadge.MISSING_REQUIRED) {
-                            Caption(stringResource(R.string.console_needs_bios), color = MaterialTheme.colorScheme.error)
-                        }
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(160.dp),
+        modifier = modifier.fillMaxSize().testTag("screen_consoles"),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        items(viewModel.systems, key = { it.id.value }) { system ->
+            val count = counts[system.id] ?: 0
+            val badge = biosBadge(system, bios)
+            Card(
+                onClick = { nav.console(system.id.value) },
+                modifier = Modifier.testTag("system_${system.id.value}"),
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            ) {
+                ConsoleArt(system, Modifier.fillMaxWidth().aspectRatio(3f / 2f))
+                Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                    Text(system.displayName, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                    Caption(
+                        if (count == 0) stringResource(R.string.console_no_games) else pluralStringResource(R.plurals.console_games, count, count),
+                        modifier = Modifier.testTag("count_${system.id.value}"),
+                    )
+                    if (badge == BiosBadge.MISSING_REQUIRED) {
+                        Caption(stringResource(R.string.console_needs_bios), color = MaterialTheme.colorScheme.error)
                     }
                 }
             }

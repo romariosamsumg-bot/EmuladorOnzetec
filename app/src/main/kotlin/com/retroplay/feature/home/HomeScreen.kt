@@ -254,7 +254,7 @@ private val RowStart = 48.dp
  * lugar e a de baixo aparece pela metade; na horizontal, o card em foco fica parado na esquerda.
  */
 @Composable
-private fun rememberPivot(lead: androidx.compose.ui.unit.Dp): androidx.compose.foundation.gestures.BringIntoViewSpec {
+internal fun rememberPivot(lead: androidx.compose.ui.unit.Dp): androidx.compose.foundation.gestures.BringIntoViewSpec {
     val px = with(androidx.compose.ui.platform.LocalDensity.current) { lead.toPx() }
     return remember(px) {
         object : androidx.compose.foundation.gestures.BringIntoViewSpec {
@@ -267,7 +267,7 @@ private fun rememberPivot(lead: androidx.compose.ui.unit.Dp): androidx.compose.f
 
 /** Fundo da tela: a capa do jogo ampliada, desfocada e escurecida, com um toque da cor do console. */
 @Composable
-private fun Backdrop(game: Game?, system: GameSystem?) {
+internal fun Backdrop(game: Game?, system: GameSystem?) {
     val background = MaterialTheme.colorScheme.background
     val prefs = LocalRetroUiPrefs.current
     val drift = prefs.animations == AnimationLevel.COMPLETAS && prefs.heroAnimated

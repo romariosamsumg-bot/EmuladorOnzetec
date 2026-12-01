@@ -83,12 +83,15 @@ fun GameGrid(
     catalog: SystemCatalog = SystemRegistry,
     onOpen: (Game) -> Unit,
     modifier: Modifier = Modifier,
+    state: androidx.compose.foundation.lazy.grid.LazyGridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState(),
+    endPadding: androidx.compose.ui.unit.Dp = 16.dp,
     header: (LazyGridScope.() -> Unit)? = null,
 ) {
     LazyVerticalGrid(
+        state = state,
         columns = GridCells.Adaptive(104.dp),
         modifier = modifier.fillMaxSize().testTag("game_grid"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = endPadding, top = 8.dp, bottom = 96.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {

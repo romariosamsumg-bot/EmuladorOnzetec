@@ -8,7 +8,8 @@ import com.retroplay.core.ui.R as UiR
 
 @Serializable data object HomeRoute
 @Serializable data object SearchRoute
-@Serializable data object ConsolesRoute
+/** Biblioteca: todos os jogos (com filtros) e os consoles. */
+@Serializable data object LibraryRoute
 @Serializable data object FavoritesRoute
 @Serializable data object TransferRoute
 @Serializable data object SettingsRoute
@@ -24,7 +25,7 @@ enum class TopLevelDestination(
 ) {
     HOME(HomeRoute, R.string.nav_home, UiR.drawable.ic_nav_home, "nav_home"),
     SEARCH(SearchRoute, R.string.nav_search, UiR.drawable.ic_nav_search, "nav_search"),
-    CONSOLES(ConsolesRoute, R.string.nav_consoles, UiR.drawable.ic_nav_consoles, "nav_consoles"),
+    LIBRARY(LibraryRoute, R.string.nav_library, UiR.drawable.ic_nav_library, "nav_library"),
     FAVORITES(FavoritesRoute, R.string.nav_favorites, UiR.drawable.ic_nav_favorites, "nav_favorites"),
     MEDIA(MediaRoute, R.string.nav_media, UiR.drawable.ic_nav_media, "nav_media"),
     TRANSFER(TransferRoute, R.string.nav_transfer, UiR.drawable.ic_nav_transfer, "nav_transfer"),

@@ -86,7 +86,7 @@ fun MobileFavorites(nav: MobileNav, viewModel: FavoritesViewModel = hiltViewMode
                 list == null -> Unit
                 list.isEmpty() -> EmptyState(
                     UiR.drawable.ic_nav_favorites, stringResource(R.string.favorites_title), stringResource(R.string.favorites_body),
-                    action = stringResource(R.string.favorites_browse), onAction = { nav.tab(TopLevelDestination.CONSOLES) }, tag = "favorites_empty",
+                    action = stringResource(R.string.favorites_browse), onAction = { nav.tab(TopLevelDestination.LIBRARY) }, tag = "favorites_empty",
                 )
                 else -> GameGrid(list, onOpen = { nav.game(it.id) })
             }

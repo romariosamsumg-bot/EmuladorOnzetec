@@ -127,7 +127,8 @@ class MobileAppTest {
     @Test
     fun abas_consoles_busca_favoritos_e_ajustes() {
         seed()
-        tap("tab_consoles")
+        tap("tab_library")
+        tap("lib_tab_consoles")
         waitFor("system_snes")
         node("count_snes").assertTextContains("2 jogos", substring = true)
         screenshot("05_consoles")
@@ -221,5 +222,38 @@ class MobileAppTest {
         compose.mainClock.advanceTimeBy(1100)
         screenshot("14_direcional_opcoes")
         compose.onNodeWithText("bolinha se inclina", substring = true, useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun biblioteca_filtra_por_console_e_estilo_e_tem_aba_de_consoles() {
+        library.games.value = listOf(
+            FakeLibraryRepository.game(1, SystemRegistry.Ids.SNES, "Super Mario World").copy(year = "1990", developer = "Nintendo EAD"),
+            FakeLibraryRepository.game(2, SystemRegistry.Ids.MEGA_DRIVE, "Sonic The Hedgehog", "sonic.md").copy(year = "1991", developer = "Sonic Team"),
+            FakeLibraryRepository.game(3, SystemRegistry.Ids.SNES, "Donkey Kong Country").copy(year = "1994", developer = "Rare"),
+            FakeLibraryRepository.game(4, SystemRegistry.Ids.MEGA_DRIVE, "Streets of Rage 2", "sor2.md", genre = "Beat'em Up").copy(year = "1992", developer = "SEGA"),
+            FakeLibraryRepository.game(5, SystemRegistry.Ids.SNES, "Street Fighter II Turbo", genre = "Fighting").copy(year = "1993", developer = "Capcom"),
+        )
+        tap("tab_library")
+        waitFor("lib_grid")
+        compose.onNodeWithTag("lib_count").assertTextContains("5 de 5 jogos")
+        screenshot("15_biblioteca")
+        tap("lib_f_console")
+        waitFor("lib_sheet_console")
+        tap("lib_opt_megadrive")
+        screenshot("16_biblioteca_filtro")
+        tap("lib_opt_done")
+        compose.onNodeWithTag("lib_count").assertTextContains("2 de 5 jogos")
+        tap("lib_f_genre")
+        tap("lib_opt_g_beatemup")
+        tap("lib_opt_done")
+        compose.onNodeWithTag("lib_count").assertTextContains("1 de 5 jogos")
+        node("game_4").assertExists()
+        // Espera a folha terminar de descer (senão o toque cai no fundo escurecido dela).
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("lib_sheet_genre"), useUnmergedTree = true).fetchSemanticsNodes().isEmpty() }
+        tap("lib_f_clear")
+        compose.onNodeWithTag("lib_count").assertTextContains("5 de 5 jogos")
+        tap("lib_tab_consoles")
+        waitFor("system_snes")
+        screenshot("17_biblioteca_consoles")
     }
 }

@@ -84,7 +84,7 @@ fun MobileHome(nav: MobileNav, profile: Profile?, onSwitchProfile: (() -> Unit)?
         onOpenGame = { nav.game(it.id) },
         onOpenConsole = { nav.console(it.id.value) },
         onAddGames = nav::library,
-        onBrowseConsoles = { nav.tab(TopLevelDestination.CONSOLES) },
+        onBrowseConsoles = { nav.tab(TopLevelDestination.LIBRARY) },
     )
 }
 

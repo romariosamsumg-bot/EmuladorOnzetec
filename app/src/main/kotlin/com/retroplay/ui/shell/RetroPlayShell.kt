@@ -56,7 +56,6 @@ import com.retroplay.ui.tv.NavigationDrawerItem
 import androidx.tv.material3.Text
 import androidx.tv.material3.rememberDrawerState
 import com.retroplay.feature.console.ConsoleEntry
-import com.retroplay.feature.consoles.ConsolesEntry
 import com.retroplay.feature.favorites.FavoritesScreen
 import com.retroplay.feature.home.HomeEntry
 import com.retroplay.feature.search.SearchScreen
@@ -64,7 +63,7 @@ import com.retroplay.feature.settings.SettingsEntry
 import com.retroplay.navigation.GameSettingsRoute
 import com.retroplay.feature.transfer.TransferScreen
 import com.retroplay.navigation.ConsoleDetailRoute
-import com.retroplay.navigation.ConsolesRoute
+import com.retroplay.navigation.LibraryRoute
 import com.retroplay.navigation.GameDetailsRoute
 import com.retroplay.feature.details.GameDetailsEntry
 import com.retroplay.navigation.FavoritesRoute
@@ -240,7 +239,12 @@ fun RetroPlayShell(
                     )
                 }
                 composable<SearchRoute> { SearchScreen(onOpenGame = { navController.navigate(GameDetailsRoute(it.id)) }) }
-                composable<ConsolesRoute> { ConsolesEntry(onOpenConsole = { navController.navigate(ConsoleDetailRoute(it.id.value)) }) }
+                composable<LibraryRoute> {
+                    com.retroplay.feature.library.LibraryEntry(
+                        onOpenGame = { navController.navigate(GameDetailsRoute(it.id)) },
+                        onOpenConsole = { navController.navigate(ConsoleDetailRoute(it.id.value)) },
+                    )
+                }
                 composable<ConsoleDetailRoute> { ConsoleEntry(onOpenGame = { navController.navigate(GameDetailsRoute(it.id)) }) }
                 composable<GameDetailsRoute> {
                     GameDetailsEntry(
@@ -251,7 +255,7 @@ fun RetroPlayShell(
                 composable<FavoritesRoute> {
                     FavoritesScreen(
                         onOpenGame = { navController.navigate(GameDetailsRoute(it.id)) },
-                        onBrowse = { navController.navigateTopLevel(TopLevelDestination.CONSOLES) },
+                        onBrowse = { navController.navigateTopLevel(TopLevelDestination.LIBRARY) },
                     )
                 }
                 composable<TransferRoute> { TransferScreen() }

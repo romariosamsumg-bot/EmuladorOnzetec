@@ -28,11 +28,13 @@ import com.retroplay.ui.components.rememberInitialFocus
 @Composable
 fun ConsolesEntry(
     onOpenConsole: (GameSystem) -> Unit,
+    /** false: sem título e texto (dentro da Biblioteca, que já tem os seus). */
+    header: Boolean = true,
     viewModel: ConsolesViewModel = hiltViewModel(),
 ) {
     val bios by viewModel.bios.collectAsStateWithLifecycle()
     val counts by viewModel.counts.collectAsStateWithLifecycle()
-    ConsolesScreen(systems = viewModel.systems, onOpenConsole = onOpenConsole, badges = viewModel.systems.associate { it.id to biosBadge(it, bios) }, counts = counts)
+    ConsolesScreen(systems = viewModel.systems, onOpenConsole = onOpenConsole, header = header, badges = viewModel.systems.associate { it.id to biosBadge(it, bios) }, counts = counts)
 }
 
 @Composable
@@ -41,14 +43,15 @@ fun ConsolesScreen(
     onOpenConsole: (GameSystem) -> Unit,
     badges: Map<com.retroplay.domain.system.SystemId, BiosBadge> = emptyMap(),
     counts: Map<com.retroplay.domain.system.SystemId, Int>? = null,
+    header: Boolean = true,
 ) {
     val focus = rememberInitialFocus()
     Column(
-        modifier = Modifier.fillMaxSize().padding(top = 40.dp).testTag("screen_consoles"),
+        modifier = Modifier.fillMaxSize().padding(top = if (header) 40.dp else 0.dp).testTag("screen_consoles"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(stringResource(R.string.consoles_title), style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(horizontal = 48.dp))
-        Text(
+        if (header) Text(stringResource(R.string.consoles_title), style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(horizontal = 48.dp))
+        if (header) Text(
             stringResource(R.string.consoles_body),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

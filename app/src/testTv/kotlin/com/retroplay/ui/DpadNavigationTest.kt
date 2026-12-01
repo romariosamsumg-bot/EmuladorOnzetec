@@ -90,7 +90,7 @@ class DpadNavigationTest {
 
         val screens = listOf(
             "nav_search" to "screen_search",
-            "nav_consoles" to "screen_consoles",
+            "nav_library" to "screen_library",
             "nav_favorites" to "screen_favorites",
             "nav_media" to "screen_media",
             "nav_transfer" to "screen_transfer",
@@ -118,9 +118,17 @@ class DpadNavigationTest {
         toMenu()
         press(Key.DirectionDown)
         press(Key.DirectionDown)
-        node("nav_consoles").assertIsFocused()
+        node("nav_library").assertIsFocused()
         press(Key.DirectionCenter)
         compose.mainClock.advanceTimeBy(500)
+        compose.waitForIdle()
+        node("lib_f_sort").assertIsFocused()
+        // Aba "Consoles" da Biblioteca.
+        press(Key.DirectionUp)
+        press(Key.DirectionRight)
+        press(Key.DirectionCenter)
+        compose.mainClock.advanceTimeBy(500)
+        compose.waitForIdle()
         node("system_snes").assertIsFocused()
 
         // Direita move entre os cards de console.
@@ -128,10 +136,10 @@ class DpadNavigationTest {
         node("system_megadrive").assertIsFocused()
         screenshot("04_consoles_focus")
 
-        // Voltar com foco no conteúdo → menu (item Consoles).
+        // Voltar com foco no conteúdo → menu (item Biblioteca).
         pressBack()
         compose.waitForIdle()
-        node("nav_consoles").assertIsFocused()
+        node("nav_library").assertIsFocused()
 
         // Voltar no menu fora do Início → Início.
         pressBack()
@@ -168,6 +176,8 @@ class DpadNavigationTest {
             when (screenTag) {
                 "screen_home" -> node("home_transfer").assertIsFocused()
                 "screen_consoles" -> node("system_snes").assertIsFocused()
+                // Biblioteca: foco no primeiro filtro (Ordenar).
+                "screen_library" -> node("lib_f_sort").assertIsFocused()
                 // Sem permissão de arquivos (padrão do repositório falso): foco no botão de permitir.
                 "screen_transfer" -> node("grant_access").assertIsFocused()
                 "screen_search" -> node("key_a").assertIsFocused()
