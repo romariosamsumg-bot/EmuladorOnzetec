@@ -504,6 +504,34 @@ Tennis
 Alleyway
 Golf
 Baseball
+Donkey Kong Land 2
+Mega Man II
+Kirby's Pinball Land
+Operation C
+DuckTales
+Teenage Mutant Ninja Turtles II - Back from the Sewers
+Final Fantasy Legend II
+Donkey Kong Land III
+Mortal Kombat II
+Gargoyle's Quest
+Battletoads
+Mega Man III
+Mega Man V
+Tetris Attack
+Wario Blast featuring Bomberman!
+Mole Mania
+Kirby's Block Ball
+Bionic Commando
+Mario's Picross
+The Lion King
+Aladdin
+Pac-Man
+Tetris 2
+Wave Race
+Adventure Island
+Final Fantasy Legend III
+Killer Instinct
+Prince of Persia
 
 [gbc]
 Pokemon - Gold Version
@@ -531,6 +559,30 @@ Tony Hawk's Pro Skater
 Pokemon Puzzle Challenge
 Dragon Ball Z - Legendary Super Warriors
 Yu-Gi-Oh! Duel Monsters 4 - Battle of Great Duelist - Yugi Deck
+Dragon Warrior I & II
+Mega Man Xtreme
+Resident Evil Gaiden
+Kirby Tilt 'n' Tumble
+Dragon Warrior III
+Dragon Warrior Monsters 2 - Cobi's Journey
+Hamtaro - Ham-Hams Unite!
+Rayman
+Grand Theft Auto
+Harry Potter and the Sorcerer's Stone
+Mega Man Xtreme 2
+R-Type DX
+Ghosts'n Goblins
+Game & Watch Gallery 2
+Game & Watch Gallery 3
+Star Wars Episode I - Racer
+Spider-Man
+Lufia - The Legend Returns
+Bomberman Max - Red Challenger
+Pac-Man - Special Color Edition
+Frogger
+Toki Tori
+Conker's Pocket Tales
+Survival Kids
 
 [gba]
 Pokemon - FireRed Version
@@ -615,3 +667,29 @@ Spider Fighter
 Q-bert | Q*bert
 Moon Patrol
 Galaxian
+David Crane's Pitfall II - Lost Caverns | Pitfall II - Lost Caverns
+Montezuma's Revenge - Featuring Panama Joe | Montezuma's Revenge
+Joust
+Dig Dug
+E.T. - The Extra-Terrestrial
+Raiders of the Lost Ark
+Jungle Hunt
+Mario Bros.
+Donkey Kong Junior
+Phoenix
+Chopper Command
+Video Pinball
+Warlords
+Haunted House
+Star Wars - The Empire Strikes Back
+Superman
+Kangaroo
+Vanguard
+Solaris
+Frostbite
+Robot Tank
+Grand Prix
+Ice Hockey
+Fishing Derby
+Smurf - Rescue in Gargamel's Castle
+Popeye

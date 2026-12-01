@@ -122,10 +122,9 @@ class HomeStreamingTest {
         node("card_recent/6").assertIsFocused()
         press(Key.DirectionRight)
         node("card_recent/5").assertIsFocused()
-        // O nome aparece numa etiqueta logo abaixo do card focado (200 ms); o do anterior some.
-        node("card_recent/5_title").assertExists()
-        node("card_recent/6_title").assertDoesNotExist()
-        // Painel do topo com o jogo em foco.
+        // O nome do jogo em foco aparece no destaque do topo (não há etiqueta embaixo do card).
+        node("card_recent/5_title").assertDoesNotExist()
+        node("focus_info").assertExists()
         compose.waitUntil(3_000) { compose.onAllNodes(hasTestTag("focus_title") and hasText("Yoshi's Island")).fetchSemanticsNodes().isNotEmpty() }
         screenshot("31_home_fileiras")
         press(Key.DirectionCenter)
@@ -136,6 +135,26 @@ class HomeStreamingTest {
         waitFor("card_recent/5")
         // Foco volta ao mesmo card de onde o usuário saiu.
         node("card_recent/5").assertIsFocused()
+    }
+
+    @Test
+    fun voltar_em_degraus_e_seta_para_cima_volta_ao_destaque() {
+        waitFor("hero_play")
+        press(Key.DirectionDown)
+        node("card_continue/1").assertIsFocused()
+        node("focus_info").assertExists() // destaque compacto com o foco nas fileiras
+        press(Key.DirectionUp) // ↑ na 1ª fileira: volta ao destaque grande
+        node("hero_play").assertIsFocused()
+        node("hero").assertExists()
+        repeat(3) { press(Key.DirectionDown) } // Continuar → Favoritos → Populares
+        node("card_popular/1").assertIsFocused()
+        press(Key.DirectionRight)
+        press(Key.DirectionRight)
+        back() // 1º Voltar: início da fileira
+        node("card_popular/1").assertIsFocused()
+        back() // 2º Voltar: topo, no Jogar
+        node("hero_play").assertIsFocused()
+        screenshot("37_home_voltou_ao_topo")
     }
 
     @Test

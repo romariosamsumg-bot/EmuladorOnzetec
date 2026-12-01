@@ -1,6 +1,6 @@
 # Novidades da versão (uma por linha). Aparecem no aviso de atualização do app.
 # Linhas começando com # são ignoradas.
-Cada tipo de direcional tem desenho animado igual ao do jogo e uma explicação
-Escolha o direcional na tela: 11 tipos, de alavanca de fliperama a inclinar o celular
-Analógico flutuante, setas, 8 botões com diagonais, disco e deslizar o dedo
-Um direcional diferente para cada console
+TV: tela Início nova, com a arte do jogo em foco ao fundo e a próxima fileira sempre à vista
+TV: o foco fica parado e as fileiras andam; Voltar leva ao começo da fileira e depois ao topo
+Mais populares: todos os seus consoles aparecem, e a cada dia começa por um diferente
+Listas de populares maiores para Game Boy, Game Boy Color e Atari

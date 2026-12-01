@@ -26,7 +26,11 @@ object HomeRowsBuilder {
     const val MAX_GENRE_ROWS = 4
     const val POPULAR_PER_SYSTEM = 3
 
-    fun build(games: List<Game>, catalog: SystemCatalog, rowLimit: Int = ROW_LIMIT): List<HomeRow> {
+    /**
+     * @param day dia (ex.: LocalDate.toEpochDay): a fileira Populares começa por um console
+     * diferente a cada dia, para não abrir sempre com o mesmo.
+     */
+    fun build(games: List<Game>, catalog: SystemCatalog, rowLimit: Int = ROW_LIMIT, day: Long = 0): List<HomeRow> {
         val playable = games.filter { it.systemId != null }
         val rows = mutableListOf<HomeRow>()
         fun add(type: RowType, list: List<Game>) {
@@ -35,7 +39,9 @@ object HomeRowsBuilder {
         add(RowType.ContinuePlaying, playable.filter { it.lastPlayedAt != null }.sortedByDescending { it.lastPlayedAt })
         add(RowType.Favorites, playable.filter { it.isFavorite }.sortedBy { it.title.lowercase() })
         // Pelo menos 3 jogos de cada console na fileira, mesmo com muitos consoles.
-        val popular = PopularGames.overall(playable, catalog.all.map { it.id })
+        val withGames = catalog.all.map { it.id }.filter { id -> playable.any { it.systemId == id } }
+        val start = if (withGames.isEmpty()) 0 else Math.floorMod(day, withGames.size.toLong()).toInt()
+        val popular = PopularGames.overall(playable, withGames.drop(start) + withGames.take(start))
         if (popular.isNotEmpty()) rows += HomeRow(RowType.Popular, popular.take(maxOf(rowLimit, catalog.all.size * POPULAR_PER_SYSTEM)))
         add(RowType.RecentlyAdded, playable.sortedByDescending { it.addedAt })
         for (system in catalog.all) {

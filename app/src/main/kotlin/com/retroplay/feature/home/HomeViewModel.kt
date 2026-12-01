@@ -68,7 +68,7 @@ class HomeViewModel @Inject constructor(
 
     val state: StateFlow<HomeState> = combine(library.observeAll(), homePrefs) { all, (hide, order, hidden) ->
             val games = all.visible(hide)
-            val rows = HomeRowsBuilder.build(games, catalog).arranged(parseRowOrder(order), parseHidden(hidden))
+            val rows = HomeRowsBuilder.build(games, catalog, day = java.time.LocalDate.now().toEpochDay()).arranged(parseRowOrder(order), parseHidden(hidden))
             val thumbs = rows.firstOrNull { it.type == RowType.ContinuePlaying }?.games.orEmpty().mapNotNull { g ->
                 val sys = g.systemId ?: return@mapNotNull null
                 saves.latest(sys, g.fileName)?.thumbnailPath?.let { g.id to it }

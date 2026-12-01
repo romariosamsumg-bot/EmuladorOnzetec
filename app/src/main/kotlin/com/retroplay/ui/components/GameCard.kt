@@ -84,6 +84,8 @@ fun GameCard(
     uniform: Boolean = false,
     /** Proporção comum no modo [uniform] (ex.: a do console na página dele); padrão 3:4. */
     uniformRatio: Float = UNIFORM_RATIO,
+    /** false: sem a etiqueta com o nome embaixo (quem mostra o nome é outra parte da tela). */
+    focusLabel: Boolean = true,
     testTag: String? = null,
 ) {
     if (uniform) {
@@ -108,7 +110,7 @@ fun GameCard(
             }
         }
     } else {
-        GameCardBody(system, game, title, onClick, modifier, cardModifier, width, fillWidth, ratio, onAspect, testTag)
+        GameCardBody(system, game, title, onClick, modifier, cardModifier, width, fillWidth, ratio, onAspect, testTag, label = focusLabel)
     }
 }
 
@@ -127,6 +129,7 @@ private fun GameCardBody(
     testTag: String?,
     /** Nome sempre visível (sem foco: texto simples; com foco: a etiqueta colorida). */
     alwaysTitle: Boolean = false,
+    label: Boolean = true,
 ) {
     val animations = LocalRetroUiPrefs.current.animations
     val scale = LocalRetroUiPrefs.current.cardScale
@@ -161,7 +164,7 @@ private fun GameCardBody(
             GameCover(system, game, title, Modifier.fillMaxSize(), onAspect = onAspect)
         }
         // Espaço fixo (o card crescido não cobre a etiqueta) e etiqueta só com foco.
-        Box(Modifier.fillMaxWidth().height(58.dp).padding(top = 16.dp), contentAlignment = Alignment.TopCenter) {
+        if (label) Box(Modifier.fillMaxWidth().height(58.dp).padding(top = 16.dp), contentAlignment = Alignment.TopCenter) {
             val alpha by animateFloatAsState(
                 targetValue = if (showTitle) 1f else 0f,
                 animationSpec = tween(if (animations == AnimationLevel.COMPLETAS) 150 else 0),

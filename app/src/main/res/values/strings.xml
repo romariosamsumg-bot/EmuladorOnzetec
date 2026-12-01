@@ -135,6 +135,7 @@
     <string name="add_favorite">＋ Favoritos</string>
     <string name="remove_favorite">✓ Nos favoritos</string>
     <string name="hero_continue">Continue de onde parou</string>
+    <string name="spot_played">Jogado %1$s</string>
     <string name="hero_featured">Em destaque</string>
     <string name="see_all">Ver todos</string>
     <string name="row_continue">Continuar jogando</string>

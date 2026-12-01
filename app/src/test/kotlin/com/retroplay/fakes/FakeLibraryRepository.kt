@@ -24,6 +24,8 @@ import javax.inject.Singleton
 
 /** Biblioteca controlada pelo teste (sem Room nem WorkManager). */
 class FakeLibraryRepository : LibraryRepository {
+    init { NativeGraphicsWarmup.ensure() }
+
     val games = MutableStateFlow<List<Game>>(emptyList())
     val folders = MutableStateFlow<List<GameFolder>>(emptyList())
     val scan = MutableStateFlow<ScanState>(ScanState.Idle(null))

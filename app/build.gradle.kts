@@ -187,6 +187,13 @@ dependencies {
 tasks.withType<Test>().configureEach {
     // Repassa -Pretroplay.screenshots=true para gerar PNGs das telas nos testes de UI.
     systemProperty("retroplay.screenshots", providers.gradleProperty("retroplay.screenshots").getOrElse("false"))
+    // Testes não usam a internet (capas, resumos): sem isso, num ambiente com rede, a Coil baixa
+    // e decodifica capas de verdade em outra thread e derruba o Robolectric. O MockWebServer
+    // (localhost) continua funcionando.
+    systemProperty("https.proxyHost", "127.0.0.1")
+    systemProperty("https.proxyPort", "9")
+    systemProperty("http.proxyHost", "127.0.0.1")
+    systemProperty("http.proxyPort", "9")
 }
 
 // Modelos do domínio (Game, GameSystem, Profile...) são imutáveis: declarados estáveis para o

@@ -90,6 +90,21 @@ class PopularGamesTest {
 
 class PopularRowTest {
     @Test
+    fun cada_dia_a_fileira_comeca_por_um_console_diferente() {
+        fun g(id: Long, sys: com.retroplay.domain.system.SystemId, t: String) = Game(
+            id = id, uri = "/x/$id", source = GameSource.FILE, folderId = 1, fileName = "$t.bin", sizeBytes = 1,
+            systemId = sys, title = t, datName = null, region = "USA", year = null, developer = null, genre = null, players = null,
+            thumbs = 0, thumbName = null, coverOverride = null, status = IdentStatus.IDENTIFIED, romsetStatus = RomsetStatus.NOT_APPLICABLE,
+            missingFiles = 0, playCount = 0, lastPlayedAt = null, addedAt = id, playTimeMs = 0, isFavorite = false,
+        )
+        val games = listOf(g(1, SystemRegistry.Ids.SNES, "Super Mario World"), g(2, SystemRegistry.Ids.MEGA_DRIVE, "Sonic The Hedgehog"))
+        fun first(day: Long) = HomeRowsBuilder.build(games, SystemRegistry, day = day).first { it.type == RowType.Popular }.games.first().id
+        assertEquals(1L, first(0))
+        assertEquals(2L, first(1))
+        assertEquals(1L, first(2))
+    }
+
+    @Test
     fun fileira_mais_populares_vem_depois_dos_favoritos() {
         val g = Game(
             id = 1, uri = "/x", source = GameSource.FILE, folderId = 1, fileName = "smw.sfc", sizeBytes = 1,
