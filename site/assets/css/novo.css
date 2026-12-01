@@ -1,0 +1,108 @@
+/* Página inicial nova (protótipo): mais direta, com o app à mostra e um botão por aparelho. */
+
+.novo .sound-toggle { display: none; }
+
+/* Títulos: fonte pixelada só no detalhe; texto longo em fonte legível. */
+.n-kicker { font-family: var(--pixel); font-size: 0.7rem; color: var(--orange); letter-spacing: 0.08em; margin: 0 0 14px; }
+.n-title { font-size: clamp(1.5rem, 3.4vw, 2.2rem); font-weight: 700; margin: 0 0 8px; letter-spacing: -0.01em; }
+.n-sub { color: var(--muted); margin: 0 0 26px; max-width: 64ch; }
+.n-note { color: var(--muted); font-size: 0.95rem; margin: 22px 0 0; }
+
+/* ------------------------------------------------------------ 1. topo */
+.n-hero { padding: 48px 0 40px; overflow: clip; }
+.n-hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; }
+.n-hero h1 { font-size: clamp(2rem, 5vw, 3.3rem); line-height: 1.08; font-weight: 700; margin: 0 0 16px; letter-spacing: -0.02em; }
+.n-lead { color: var(--muted); font-size: 1.12rem; max-width: 52ch; margin: 0 0 26px; }
+.n-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.n-trust { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 0; margin: 22px 0 0; color: var(--green); font-weight: 500; font-size: 0.95rem; }
+
+/* TV e celular com telas reais do app. */
+.n-devices { position: relative; padding: 0 0 40px 0; }
+.n-tv {
+  border-radius: 14px; padding: 10px; background: linear-gradient(160deg, #2b3550, #121a30);
+  box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+.n-tv img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.n-phone {
+  position: absolute; right: -6px; bottom: 0; width: 26%; border-radius: 18px; padding: 6px;
+  background: #0b0f1c; box-shadow: 0 20px 50px -15px rgb(0 0 0 / 0.9), 0 0 0 2px #2b3550;
+}
+.n-phone img { display: block; width: 100%; height: auto; border-radius: 13px; }
+
+/* ------------------------------------------------------------ 2. como funciona */
+.n-switch { display: inline-flex; gap: 6px; padding: 5px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); margin: 6px 0 22px; }
+.n-switch button {
+  font: inherit; font-weight: 600; color: var(--muted); background: none; border: 0; border-radius: 999px;
+  padding: 8px 16px; cursor: pointer;
+}
+.n-switch button[aria-pressed="true"] { background: var(--orange); color: #1b0d00; }
+.n-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: s; }
+.n-steps li { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 20px; }
+.n-steps h3 { margin: 12px 0 6px; font-size: 1.15rem; }
+.n-steps p { margin: 0; color: var(--muted); }
+.n-num {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--orange); color: #1b0d00; font-family: var(--pixel); font-size: 0.8rem;
+}
+[data-dev-mode="tv"] [data-phone], [data-dev-mode="phone"] [data-tv] { display: none; }
+
+/* ------------------------------------------------------------ 3. baixar */
+.n-downloads { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.n-dl { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 22px; }
+.n-dl.recommended { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan), 0 18px 50px -24px var(--cyan); }
+.n-dl[data-dl="tv"].recommended { border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange), 0 18px 50px -24px var(--orange); }
+.n-reco {
+  display: none; position: absolute; top: -12px; left: 18px; padding: 3px 10px; border-radius: 999px;
+  background: var(--cyan); color: #00262b; font-size: 0.78rem; font-weight: 700;
+}
+.n-dl[data-dl="tv"] .n-reco { background: var(--orange); color: #1b0d00; }
+.n-dl.recommended .n-reco { display: inline-block; }
+.n-dl-head { display: flex; gap: 14px; align-items: center; margin-bottom: 16px; }
+.n-dl-ico { font-size: 2.2rem; }
+.n-dl h3 { margin: 0; font-size: 1.25rem; }
+.n-dl-head p { margin: 2px 0 0; color: var(--muted); font-size: 0.92rem; }
+.n-dl .btn { width: 100%; justify-content: center; }
+.n-short { margin-top: 14px; color: var(--muted); font-size: 0.95rem; }
+.n-short .copy-line { margin-top: 6px; }
+.n-dl details, .n-faq details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+.n-dl summary, .n-faq summary { cursor: pointer; font-weight: 600; color: var(--text); }
+.n-dl details ol { margin: 10px 0 6px; padding-left: 20px; color: var(--muted); }
+.n-dl details li { margin: 4px 0; }
+.n-dl details p { color: var(--muted); font-size: 0.92rem; margin: 6px 0 0; }
+
+/* ------------------------------------------------------------ 4. telas */
+.n-shots { display: grid; grid-auto-flow: column; grid-auto-columns: min(520px, 82%); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; }
+.n-shots.phone { grid-auto-columns: min(230px, 56%); }
+.n-shots[hidden] { display: none; }
+.n-shots figure { margin: 0; scroll-snap-align: start; }
+.n-shots img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
+.n-shots figcaption { color: var(--muted); font-size: 0.92rem; margin-top: 8px; }
+
+/* ------------------------------------------------------------ 5. recursos */
+.n-features .card { position: relative; }
+.n-new {
+  position: absolute; top: 14px; right: 14px; font-family: var(--pixel); font-size: 0.5rem;
+  padding: 5px 7px; border-radius: 6px; background: oklch(0.72 0.19 50 / 0.2); color: var(--orange);
+}
+
+/* ------------------------------------------------------------ 6. consoles */
+.n-consoles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.n-consoles figure { margin: 0; }
+.n-consoles img { display: block; width: 100%; height: auto; border-radius: 10px; }
+.n-consoles figcaption { font-size: 0.88rem; margin-top: 6px; color: var(--text); }
+
+/* ------------------------------------------------------------ 7. perguntas */
+.n-faq details, .n-faq .n-note { max-width: 760px; }
+.n-faq details p { color: var(--muted); margin: 8px 0 4px; }
+
+/* ------------------------------------------------------------ celular */
+@media (max-width: 860px) {
+  .n-hero { padding-top: 28px; }
+  .n-hero-grid { grid-template-columns: 1fr; gap: 28px; }
+  .n-devices { padding-bottom: 28px; }
+  .n-steps { grid-template-columns: 1fr; }
+  .n-downloads { grid-template-columns: 1fr; gap: 26px; }
+  .n-consoles { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 42%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+  .n-consoles figure { scroll-snap-align: start; }
+  .n-ctas .btn { flex: 1 1 100%; justify-content: center; }
+}

@@ -89,6 +89,7 @@ if (topbar && nav) {
 // ------------------------------------------------------------ menu atual
 const here = location.pathname.replace(/index\.html$/, "");
 $$(".topbar nav a").forEach((a) => {
+  if (a.getAttribute("href")?.startsWith("#")) return; // link para uma parte da mesma página
   const p = new URL(a.href).pathname.replace(/index\.html$/, "");
   if (p === here) a.setAttribute("aria-current", "page");
 });
