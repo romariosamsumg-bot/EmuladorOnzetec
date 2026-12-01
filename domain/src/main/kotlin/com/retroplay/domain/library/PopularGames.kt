@@ -61,11 +61,37 @@ object PopularGames {
             .map { versions -> versions.minWith(compareBy<Game>({ regionPriority(it.region) }, { it.title.length }, { it.id })) }
 
     /**
-     * Populares no geral: intercala os consoles pela posição no ranking (o 1º de cada console,
-     * depois o 2º...), na ordem dos consoles dada.
+     * Populares de um console para a fileira geral: os da lista curada primeiro e, depois, os
+     * demais jogos do console (para nenhum console ficar de fora só porque os jogos dele não
+     * estão na lista): mais jogados, favoritos, com capa, identificados e, por fim, por nome.
+     * Também aqui aparece uma versão só de cada jogo.
+     */
+    fun forSystemFilled(games: List<Game>, system: SystemId): List<Game> {
+        val curated = forSystem(games, system)
+        val taken = curated.mapTo(HashSet()) { normalize(it.title) }
+        val rest = games.asSequence()
+            .filter { it.systemId == system && rank(it) == null }
+            .groupBy { normalize(it.title) }
+            .filterKeys { it !in taken }
+            .values
+            .map { versions -> versions.minWith(compareBy<Game>({ regionPriority(it.region) }, { it.title.length }, { it.id })) }
+            .sortedWith(
+                compareByDescending<Game> { it.playCount }
+                    .thenByDescending { it.isFavorite }
+                    .thenByDescending { it.thumbs != 0 || it.coverOverride != null }
+                    .thenBy { it.status == IdentStatus.UNIDENTIFIED }
+                    .thenBy { it.title.lowercase() },
+            )
+        return curated + rest
+    }
+
+    /**
+     * Populares no geral: intercala os consoles (o 1º de cada console, depois o 2º...), na
+     * ordem dos consoles dada. Todo console com jogos na biblioteca entra, mesmo sem nenhum
+     * jogo da lista curada (ver [forSystemFilled]).
      */
     fun overall(games: List<Game>, systems: List<SystemId>): List<Game> {
-        val perSystem = systems.map { forSystem(games, it) }.filter { it.isNotEmpty() }
+        val perSystem = systems.map { forSystemFilled(games, it) }.filter { it.isNotEmpty() }
         val out = mutableListOf<Game>()
         var i = 0
         while (perSystem.any { i < it.size }) {

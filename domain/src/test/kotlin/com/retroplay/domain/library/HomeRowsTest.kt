@@ -32,7 +32,7 @@ class HomeRowsTest {
     fun `ordem e conteudo das fileiras`() {
         val keys = rows().map { it.type.key }
         assertEquals(
-            listOf("continue", "favorites", "recent", "system_snes", "system_megadrive", "system_mastersystem", "most_played", "genre_Platform"),
+            listOf("continue", "favorites", "popular", "recent", "system_snes", "system_megadrive", "system_mastersystem", "most_played", "genre_Platform"),
             keys,
         )
         val continuePlaying = rows().first { it.type == RowType.ContinuePlaying }.games.map { it.title }
@@ -78,7 +78,7 @@ class HomeRowsTest {
     fun `fileiras ocultas somem e a ordem segue os grupos`() {
         val arranged = rows().arranged(listOf("systems", "recent", "continue", "favorites", "most_played", "genres"), setOf("favorites", "genres"))
         assertEquals(
-            listOf("system_snes", "system_megadrive", "system_mastersystem", "recent", "continue", "most_played"),
+            listOf("system_snes", "system_megadrive", "system_mastersystem", "recent", "continue", "most_played", "popular"),
             arranged.map { it.type.key },
         )
         // Grupo desconhecido na ordem vai para o fim, sem quebrar.

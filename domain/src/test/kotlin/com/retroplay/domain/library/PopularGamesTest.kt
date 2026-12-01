@@ -65,6 +65,22 @@ class PopularGamesTest {
     }
 
     @Test
+    fun geral_inclui_todo_console_mesmo_sem_jogo_da_lista() {
+        val gb = SystemRegistry.Ids.GAME_BOY
+        val games = listOf(
+            game(1, snes, "Super Mario World"),
+            game(2, snes, "Jogo Obscuro"),
+            game(3, md, "Sonic The Hedgehog"),
+            game(4, gb, "Homebrew Qualquer"),
+            game(5, gb, "Outro Homebrew").copy(playCount = 3),
+            game(6, gb, "Outro Homebrew", region = "Europe"),
+        )
+        val overall = PopularGames.overall(games, listOf(snes, md, gb))
+        // 1ª rodada: o 1º de cada console (no GB, o mais jogado); depois os que sobraram.
+        assertEquals(listOf(1L, 3L, 5L, 2L, 4L), overall.map { it.id })
+    }
+
+    @Test
     fun filtro_populares_da_pagina_do_console() {
         val games = listOf(game(1, md, "Ristar"), game(2, md, "Sonic The Hedgehog"), game(3, md, "Sem Lista"))
         assertEquals(listOf(2L, 1L), games.applyFilter(GameFilter.POPULAR).map { it.id })

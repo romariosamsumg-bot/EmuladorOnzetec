@@ -24,6 +24,7 @@ object HomeRowsBuilder {
     const val ROW_LIMIT = 30
     const val MIN_GENRE_GAMES = 4
     const val MAX_GENRE_ROWS = 4
+    const val POPULAR_PER_SYSTEM = 3
 
     fun build(games: List<Game>, catalog: SystemCatalog, rowLimit: Int = ROW_LIMIT): List<HomeRow> {
         val playable = games.filter { it.systemId != null }
@@ -33,7 +34,9 @@ object HomeRowsBuilder {
         }
         add(RowType.ContinuePlaying, playable.filter { it.lastPlayedAt != null }.sortedByDescending { it.lastPlayedAt })
         add(RowType.Favorites, playable.filter { it.isFavorite }.sortedBy { it.title.lowercase() })
-        add(RowType.Popular, PopularGames.overall(playable, catalog.all.map { it.id }))
+        // Pelo menos 3 jogos de cada console na fileira, mesmo com muitos consoles.
+        val popular = PopularGames.overall(playable, catalog.all.map { it.id })
+        if (popular.isNotEmpty()) rows += HomeRow(RowType.Popular, popular.take(maxOf(rowLimit, catalog.all.size * POPULAR_PER_SYSTEM)))
         add(RowType.RecentlyAdded, playable.sortedByDescending { it.addedAt })
         for (system in catalog.all) {
             add(RowType.BySystem(system.id), playable.filter { it.systemId == system.id }.sortedBy { it.title.lowercase() })
