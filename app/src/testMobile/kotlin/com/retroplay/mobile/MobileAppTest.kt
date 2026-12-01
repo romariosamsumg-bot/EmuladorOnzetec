@@ -54,6 +54,7 @@ class MobileAppTest {
 
     @Inject lateinit var library: FakeLibraryRepository
     @Inject lateinit var cores: FakeCoreRepository
+    @Inject lateinit var store: com.retroplay.fakes.FakeGameStore
 
     @Before
     fun setUp() = hiltRule.inject()
@@ -255,5 +256,33 @@ class MobileAppTest {
         tap("lib_tab_consoles")
         waitFor("system_snes")
         screenshot("17_biblioteca_consoles")
+    }
+
+    @Test
+    fun loja_baixar_jogos_vazia_e_com_itens() {
+        tap("home_empty_state_action")
+        waitFor("screen_library")
+        compose.onNodeWithTag("screen_library").performScrollToNode(hasTestTag("open_store"))
+        tap("open_store")
+        waitFor("store_soon")
+        screenshot("18_loja_em_breve")
+        // Com jogos no catálogo (fictícios, só no teste): lista, filtro e Baixar.
+        store.catalog.value = com.retroplay.feature.store.StoreCatalogState.Ready(
+            listOf(
+                com.retroplay.feature.store.StoreEntry(
+                    "nes/Exemplo A.nes", "Exemplo A", com.retroplay.domain.system.SystemId("nes"), "2024", "Estúdio Fictício", "CC BY 4.0",
+                    "https://exemplo.invalid/a", "Jogo fictício usado só nos testes.", null, "https://exemplo.invalid/a.nes", "Exemplo A.nes", 40_976, "a".repeat(64),
+                ),
+                com.retroplay.feature.store.StoreEntry(
+                    "gb/Exemplo B.gb", "Exemplo B", com.retroplay.domain.system.SystemId("gb"), "2023", "Autora Fictícia", "MIT",
+                    "https://exemplo.invalid/b", null, null, "https://exemplo.invalid/b.gb", "Exemplo B.gb", 262_144, "b".repeat(64),
+                ),
+            ),
+        )
+        waitFor("store_list")
+        tap("store_action_gb/Exemplo B.gb")
+        compose.waitUntil(5_000) { compose.onAllNodes(androidx.compose.ui.test.hasText("Baixando 50%"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        screenshot("19_loja_lista")
+        assertEquals(listOf("gb/Exemplo B.gb"), store.requested)
     }
 }

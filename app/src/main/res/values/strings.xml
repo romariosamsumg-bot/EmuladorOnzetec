@@ -385,4 +385,32 @@
     <string name="genre_educational">Educativos</string>
     <string name="genre_music">Música</string>
     <string name="genre_other">Outros</string>
+    <string name="store_title">Baixar jogos</string>
+    <string name="store_block_body">Jogos liberados para download, que vão direto para a pasta do console.</string>
+    <string name="store_open">Abrir a loja</string>
+    <string name="store_search">Pesquisar</string>
+    <string name="store_search_hint">Nome do jogo ou autor</string>
+    <string name="store_all">Todos</string>
+    <string name="store_soon_title">Em breve</string>
+    <string name="store_soon_body">A lista de jogos para baixar ainda está vazia. Quando houver jogos disponíveis, eles aparecem aqui e vão direto para a pasta do console.</string>
+    <string name="store_error">Não foi possível carregar a lista de jogos. Confira a internet.</string>
+    <string name="store_retry">Tentar de novo</string>
+    <string name="store_none">Nenhum jogo encontrado</string>
+    <string name="store_download">Baixar</string>
+    <string name="store_downloading">Baixando %1$d%%</string>
+    <string name="store_verifying">Conferindo…</string>
+    <string name="store_play">Jogar</string>
+    <string name="store_cancel">Cancelar</string>
+    <string name="store_size">Tamanho: %1$s</string>
+    <string name="store_license">Licença: %1$s</string>
+    <string name="store_by">por %1$s</string>
+    <string name="store_fail_space">Sem espaço livre</string>
+    <string name="store_fail_network">Falhou. Tente de novo</string>
+    <string name="store_fail_corrupt">Arquivo diferente do esperado</string>
+    <string name="store_fail_notgame">O arquivo não é um jogo</string>
+    <string name="store_done">OK</string>
+    <plurals name="store_count">
+        <item quantity="one">%1$d jogo</item>
+        <item quantity="other">%1$d jogos</item>
+    </plurals>
 </resources>

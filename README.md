@@ -351,6 +351,16 @@ Transferir jogos, Configurações e **Sair**.
   (Nintendo EAD → Nintendo); jogos sem ano/estilo/empresa ficam em "Sem informação". Voltar limpa
   os filtros. A aba **Consoles** é a grade de capas por console (com filtros A–Z, **Populares**,
   Recentes, Mais jogados e Favoritos na página de cada um).
+- **Baixar jogos** (loja, em Transferir jogos; no celular, em Adicionar jogos): busca por nome ou
+  autor, filtro por console e, em cada jogo, capa, tamanho, autor, licença e **Baixar** (vira
+  progresso com Cancelar e depois **Jogar**). O arquivo vai para `Jogos/<console>` pelo mesmo
+  caminho da transferência do celular e aparece na Biblioteca. O app confere o espaço livre antes
+  e o tamanho e o SHA-256 depois (arquivo diferente é apagado). **O catálogo sai vazio** (a loja
+  mostra "Em breve"): é o `site/data/jogos.json`, o mesmo da página "Baixar jogos" do site, lido
+  de `RETROPLAY_STORE_URL` (padrão: `<site>/data/jogos.json`). Cada jogo precisa de `titulo`,
+  `console`, `autor`, `licenca`, `fonte` (página do autor), `url` (https, pode ser relativa),
+  `bytes` e `sha256`; opcionais `ano`, `descricao`, `capa`, `arquivo` e `id`. Entradas sem algum
+  campo obrigatório são ignoradas. Inclua só jogos que você tem direito de distribuir.
 - **Mais populares**: fileira na Início (todos os consoles intercalados: o 1º de cada um, depois o
   2º...) e filtro "Populares" na página de cada console. Vem de listas curadas embutidas no app
   (`tools/popular/popular.txt`: Super Nintendo 90, Mega Drive 82, Master System 55, Arcade 84,

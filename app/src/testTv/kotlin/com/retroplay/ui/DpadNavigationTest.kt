@@ -122,7 +122,10 @@ class DpadNavigationTest {
         press(Key.DirectionCenter)
         compose.mainClock.advanceTimeBy(500)
         compose.waitForIdle()
-        node("lib_f_sort").assertIsFocused()
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(androidx.compose.ui.test.hasTestTag("lib_f_sort") and androidx.compose.ui.test.isFocused(), useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
         // Aba "Consoles" da Biblioteca.
         press(Key.DirectionUp)
         press(Key.DirectionRight)
@@ -162,7 +165,13 @@ class DpadNavigationTest {
     }
 
     private fun assertContentHasFocus(screenTag: String) {
-        // Telas que carregam dados fora da thread principal (ex.: Mídia) focam assim que chegam.
+        // Telas que carregam dados fora da thread principal (ex.: Mídia, Biblioteca) focam assim que chegam.
+        if (screenTag == "screen_library") {
+            compose.waitUntil(5_000) {
+                compose.onAllNodes(androidx.compose.ui.test.hasTestTag("lib_f_sort") and androidx.compose.ui.test.isFocused(), useUnmergedTree = true)
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+        }
         if (screenTag == "screen_media") {
             compose.waitUntil(5_000) {
                 compose.onAllNodes(androidx.compose.ui.test.hasTestTag("media_filter_ALL") and androidx.compose.ui.test.isFocused(), useUnmergedTree = true)

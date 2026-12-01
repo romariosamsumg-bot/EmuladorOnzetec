@@ -29,7 +29,7 @@
   </header>
 
   <main class="wrap manual">
-    <aside><nav aria-label="Sumário do manual"><a href="#comecar">Começando</a><a href="#instalar-tv">Instalar na TV, Box e Stick</a><a href="#instalar-celular">Instalar no celular</a><a href="#colocar-jogos">Colocar os jogos</a><a class="sub" href="#pasta-jogos">Pasta Jogos</a><a class="sub" href="#qr">Pelo celular (QR code)</a><a class="sub" href="#usb">Pendrive e HD USB</a><a class="sub" href="#smb">Pasta da rede</a><a class="sub" href="#celular-arquivos">No app de celular</a><a href="#consoles">Consoles, formatos e BIOS</a><a href="#perfis">Abertura e perfis</a><a href="#navegar">Navegando no app</a><a class="sub" href="#tv-menu">Menu lateral (TV)</a><a class="sub" href="#celular-abas">Abas (celular)</a><a class="sub" href="#detalhes">Detalhes do jogo</a><a href="#jogando">Jogando</a><a class="sub" href="#menu-jogo">Menu do jogo</a><a class="sub" href="#atalhos">Atalhos do controle</a><a class="sub" href="#controle-tela">Controle na tela</a><a class="sub" href="#highlights">Highlights e prints</a><a href="#midia">Mídia</a><a href="#config">Configurações</a><a href="#feel">Sons, música e vibração</a><a href="#dicas">Dicas</a><a href="#problemas">Solução de problemas</a><a href="#legal">Aviso legal</a></nav></aside>
+    <aside><nav aria-label="Sumário do manual"><a href="#comecar">Começando</a><a href="#instalar-tv">Instalar na TV, Box e Stick</a><a href="#instalar-celular">Instalar no celular</a><a href="#colocar-jogos">Colocar os jogos</a><a class="sub" href="#pasta-jogos">Pasta Jogos</a><a class="sub" href="#qr">Pelo celular (QR code)</a><a class="sub" href="#usb">Pendrive e HD USB</a><a class="sub" href="#smb">Pasta da rede</a><a class="sub" href="#celular-arquivos">No app de celular</a><a class="sub" href="#loja">Loja "Baixar jogos"</a><a href="#consoles">Consoles, formatos e BIOS</a><a href="#perfis">Abertura e perfis</a><a href="#navegar">Navegando no app</a><a class="sub" href="#tv-menu">Menu lateral (TV)</a><a class="sub" href="#celular-abas">Abas (celular)</a><a class="sub" href="#detalhes">Detalhes do jogo</a><a href="#jogando">Jogando</a><a class="sub" href="#menu-jogo">Menu do jogo</a><a class="sub" href="#atalhos">Atalhos do controle</a><a class="sub" href="#controle-tela">Controle na tela</a><a class="sub" href="#highlights">Highlights e prints</a><a href="#midia">Mídia</a><a href="#config">Configurações</a><a href="#feel">Sons, música e vibração</a><a href="#dicas">Dicas</a><a href="#problemas">Solução de problemas</a><a href="#legal">Aviso legal</a></nav></aside>
     <article>
 <h2 id="comecar">Começando</h2>
 <p>O <strong>Onzetec Games</strong> é um emulador de consoles clássicos com cara de app de streaming. Ele organiza seus jogos com capas e fileiras, guarda o progresso de cada pessoa da casa e baixa sozinho o motor de emulação (núcleo) de cada console na primeira vez que você joga.</p>
@@ -86,6 +86,17 @@
 <h3 id="celular-arquivos">No app de celular</h3>
 <p>Toque no ícone ⇧ da Início (ou <strong>Ajustes → Adicionar jogos</strong>) e em <strong>Escolher arquivos</strong>: marque vários jogos de Downloads, Drive ou do cartão de memória. O console é reconhecido sozinho, inclusive dentro de <code>.zip</code>. Na página de um console, o botão <strong>Adicionar</strong> escolhe jogos só daquele console.</p>
 
+<h3 id="loja">Loja "Baixar jogos"</h3>
+<p>Em <strong>Transferir jogos → Baixar jogos</strong> (no celular, em <em>Adicionar jogos</em>) fica a loja: busca por nome ou autor, filtro por console e, em cada jogo, capa, tamanho do download, autor, licença e o botão <strong>Baixar</strong>. O jogo vai direto para a pasta do console e aparece na Biblioteca; depois o botão vira <strong>Jogar</strong>. Antes de baixar o app confere o espaço livre e, no fim, confere se o arquivo chegou inteiro (se não, apaga e avisa).</p>
+<p>Por enquanto a lista está vazia e a loja mostra <em>Em breve</em>.</p>
+<div class="callout"><p><strong>Para quem publica o site:</strong> a loja do app e a página <a href="jogos.html">Baixar jogos</a> leem o mesmo arquivo, <code>data/jogos.json</code>. Cada jogo precisa de título, console, autor, <strong>licença</strong>, <strong>fonte</strong> (página oficial do autor), endereço https, tamanho em bytes e SHA-256; sem algum deles o jogo não aparece. Inclua só jogos que você tem direito de distribuir (homebrew e jogos liberados pelos autores). Exemplo (dados fictícios):</p>
+<pre><code>{ "titulo": "Nome do jogo", "console": "nes", "ano": "2024",
+  "autor": "Estúdio", "licenca": "CC BY 4.0", "fonte": "https://site-do-autor",
+  "descricao": "Uma linha sobre o jogo.", "capa": "capas/jogo.png",
+  "url": "../jogos/Nome do jogo.nes", "bytes": 40976,
+  "sha256": "64 caracteres hexadecimais" }</code></pre>
+<p>Tamanho e SHA-256 no Linux/macOS: <code>stat -c %s arquivo</code> e <code>sha256sum arquivo</code>; no Windows: <code>certutil -hashfile arquivo SHA256</code>.</p></div>
+
 <h2 id="consoles">Consoles, formatos e BIOS</h2>
 <div class="table-scroll"><table>
   <thead><tr><th>Console</th><th>Arquivos</th><th>Núcleos (o 1º é o padrão)</th><th>BIOS</th></tr></thead>
@@ -117,7 +128,7 @@
 <dl>
   <dt>Início</dt><dd>Destaque com ▶ Jogar e fileiras: Continuar jogando, Favoritos, Populares, Recentes, um por console, Mais jogados e por gênero. Escolher Início sempre volta ao topo.</dd>
   <dt>Buscar</dt><dd>Teclado na tela (ou voz, se a TV tiver). Resultados enquanto digita, sem diferenciar acentos.</dd>
-  <dt>Consoles</dt><dd>Capa de cada console com a quantidade de jogos. Na página do console: filtros A–Z, Populares, Recentes, Mais jogados e Favoritos, e o núcleo.</dd>
+  <dt>Biblioteca</dt><dd>Aba <strong>Todos os jogos</strong>: filtros por console, ano, estilo, empresa e favoritos (que se combinam, com a quantidade de jogos em cada opção), ordem A–Z, por ano, mais jogados ou recentes, e a coluna de letras para pular a grade. Voltar limpa os filtros. Aba <strong>Consoles</strong>: capa de cada console com a quantidade de jogos; na página do console, filtros A–Z, Populares, Recentes, Mais jogados e Favoritos, e o núcleo.</dd>
   <dt>Favoritos</dt><dd>Os jogos marcados com ＋ Favoritos.</dd>
   <dt>Mídia</dt><dd>Prints e highlights gravados nos jogos.</dd>
   <dt>Transferir jogos</dt><dd>Permissão da pasta Jogos, QR code do celular, pendrive e pastas.</dd>
@@ -125,7 +136,7 @@
   <dt>Sair</dt><dd>Pergunta antes de fechar. <kbd>Voltar</kbd> com o foco no menu, na Início, faz o mesmo.</dd>
 </dl>
 <h3 id="celular-abas">Abas (celular)</h3>
-<p>Início, Buscar, Consoles, Favoritos e Ajustes ficam na barra de baixo (na lateral com o celular deitado). No topo da Início: ▶ Mídia, ⇧ Adicionar jogos e o seu avatar.</p>
+<p>Início, Buscar, Biblioteca, Favoritos e Ajustes ficam na barra de baixo (na lateral com o celular deitado). No topo da Início: ▶ Mídia, ⇧ Adicionar jogos e o seu avatar.</p>
 <h3 id="detalhes">Detalhes do jogo</h3>
 <p>Escolha um jogo para ver: console, ano, gênero, jogadores, empresa, resumo (Wikipédia), cenas do jogo e <strong>Ver trailer</strong> (abre no YouTube). Botões: <strong>Continuar do save</strong> (se houver), <strong>Jogar</strong>, Favoritos, <strong>Opções</strong> (configurações deste jogo, renomear, escolher a capa) e Apagar.</p>
 

@@ -2,7 +2,10 @@
 // o pacote geral e a lista de jogos com busca e filtro.
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const https = (u) => (/^https:\/\//i.test(u ?? "") ? u : null);
+const base = new URL("data/jogos.json", location.href);
+// Endereços podem ser relativos ao data/jogos.json (o mesmo arquivo que a loja do app lê).
+const https = (u) => { try { const a = new URL(u ?? "", base).href; return /^https:\/\//i.test(a) ? a : null; } catch { return null; } };
+const kb = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " KB");
 // Só entra o que tem licença e página oficial do autor (garantia de que pode ser distribuído).
 const valido = (i) => i && https(i.url) && i.licenca && https(i.fonte);
 
@@ -65,7 +68,7 @@ function lista() {
       <p>Enquanto isso, veja no <a href="manual.html#colocar-jogos">manual</a> como colocar os seus jogos no app.</p></div>`;
     return;
   }
-  const itens = jogos.filter((j) => (filtro === "todos" || j.console === filtro) && (!busca || j.titulo.toLowerCase().includes(busca)));
+  const itens = jogos.filter((j) => (filtro === "todos" || j.console === filtro) && (!busca || (j.titulo + " " + (j.autor ?? "")).toLowerCase().includes(busca)));
   if (itens.length === 0) { el.innerHTML = `<div class="empty"><p>Nenhum jogo encontrado.</p></div>`; return; }
   el.innerHTML = `<div class="games">${itens.map((j) => `
     <article class="game">
@@ -73,8 +76,9 @@ function lista() {
       <div class="body">
         <h3>${esc(j.titulo)}</h3>
         <div class="meta">${esc(data.consoles?.[j.console]?.nome ?? j.console)}${j.ano ? " · " + esc(j.ano) : ""}${j.autor ? " · " + esc(j.autor) : ""}</div>
-        <div class="meta">${esc(j.licenca)} · <a href="${esc(j.fonte)}" rel="noopener">site do autor</a>${j.tamanho ? " · " + esc(j.tamanho) : ""}</div>
-        <a class="btn small download" href="${esc(j.url)}" download><span>⬇ Baixar</span></a>
+        ${j.descricao ? `<p class="meta">${esc(j.descricao)}</p>` : ""}
+        <div class="meta">${esc(j.licenca)} · <a href="${esc(j.fonte)}" rel="noopener">site do autor</a>${j.tamanho ? " · " + esc(j.tamanho) : j.bytes > 0 ? " · " + kb(j.bytes) : ""}</div>
+        <a class="btn small download" href="${esc(https(j.url))}" download><span>⬇ Baixar</span></a>
       </div>
     </article>`).join("")}</div>`;
 }

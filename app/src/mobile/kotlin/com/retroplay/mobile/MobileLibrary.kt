@@ -156,6 +156,13 @@ fun MobileLibrary(
                 }
             }
             item {
+                Block(stringResource(R.string.store_title), stringResource(R.string.store_block_body)) {
+                    androidx.compose.material3.FilledTonalButton(onClick = nav::store, modifier = Modifier.fillMaxWidth().testTag("open_store")) {
+                        Text(stringResource(R.string.store_open))
+                    }
+                }
+            }
+            item {
                 Block(
                     stringResource(R.string.games_folder_title),
                     if (ready) stringResource(R.string.mobile_folder_ready, defaults!!.gamesPath)

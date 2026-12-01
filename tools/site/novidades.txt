@@ -1,6 +1,5 @@
 # Novidades da versão (uma por linha). Aparecem no aviso de atualização do app.
 # Linhas começando com # são ignoradas.
-Nova Biblioteca no lugar de Consoles: todos os seus jogos num lugar só
-Filtre por console, ano, estilo, empresa e favoritos, e combine os filtros
-Ordene de A a Z, por ano, mais jogados ou recentes, e pule direto para uma letra
-A aba Consoles continua lá dentro, do jeito que você conhece
+Novo: loja Baixar jogos em Transferir jogos, com busca, filtro por console, tamanho e botão Baixar
+Os jogos baixados vão direto para a pasta do console e o arquivo é conferido antes de entrar
+A lista de jogos da loja chega em breve

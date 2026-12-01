@@ -258,7 +258,10 @@ fun RetroPlayShell(
                         onBrowse = { navController.navigateTopLevel(TopLevelDestination.LIBRARY) },
                     )
                 }
-                composable<TransferRoute> { TransferScreen() }
+                composable<TransferRoute> { TransferScreen(onOpenStore = { navController.navigate(com.retroplay.navigation.StoreRoute) }) }
+                composable<com.retroplay.navigation.StoreRoute> {
+                    com.retroplay.feature.store.StoreScreen(onOpenGame = { navController.navigate(GameDetailsRoute(it)) })
+                }
                 composable<com.retroplay.navigation.MediaRoute> { com.retroplay.feature.media.MediaScreen() }
                 composable<SettingsRoute> { SettingsEntry(onOpenTransfer = { navController.navigateTopLevel(TopLevelDestination.TRANSFER) }) }
                 composable<GameSettingsRoute> { SettingsEntry(onOpenTransfer = { navController.navigateTopLevel(TopLevelDestination.TRANSFER) }) }

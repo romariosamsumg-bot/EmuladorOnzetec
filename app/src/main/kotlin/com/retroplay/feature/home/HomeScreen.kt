@@ -82,6 +82,7 @@ import com.retroplay.ui.components.RestoreOrInitialFocus
 import com.retroplay.ui.components.SystemCard
 import com.retroplay.ui.components.rememberFocus
 import com.retroplay.ui.components.rememberFocusMemory
+import com.retroplay.ui.components.requestFocusSoon
 import com.retroplay.core.ui.R as UiR
 
 @Composable
@@ -167,9 +168,7 @@ fun HomeScreen(
         inRows = false
         scope.launch {
             listState.scrollToItem(0)
-            androidx.compose.runtime.withFrameNanos { }
-            androidx.compose.runtime.withFrameNanos { }
-            runCatching { heroPlay.requestFocus() }
+            heroPlay.requestFocusSoon()
         }
     }
 
@@ -180,8 +179,7 @@ fun HomeScreen(
             val first = row.games.first()
             scope.launch {
                 rowStates[row.type.key]?.scrollToItem(0)
-                androidx.compose.runtime.withFrameNanos { }
-                runCatching { memory.requester("${row.type.key}/${first.id}").requestFocus() }
+                memory.requester("${row.type.key}/${first.id}").requestFocusSoon()
             }
         } else {
             goTop()

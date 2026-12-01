@@ -1,5 +1,5 @@
 {
-  "_leia": "Jogos LIVRES (homebrew/freeware cujo autor permite redistribuir). Para cada pacote ou jogo: url (https), licenca e fonte (página oficial do autor). Itens sem licença e fonte não aparecem no site.",
+  "_leia": "Jogos LIVRES (homebrew/freeware cujo autor permite redistribuir). Para cada pacote ou jogo: url (https), licenca e fonte (página oficial do autor). Itens sem licença e fonte não aparecem no site. A loja Baixar jogos do app lê a lista jogos deste arquivo e exige também autor, bytes (tamanho exato) e sha256; url e capa podem ser relativas a este arquivo.",
   "pacoteGeral": null,
   "consoles": {
     "nes": { "nome": "Nintendinho", "pacote": null },
@@ -14,6 +14,6 @@
     "arcade": { "nome": "Arcade", "pacote": null }
   },
   "_exemplo_pacote": { "url": "https://exemplo.com/pacote.zip", "tamanho": "12 MB", "licenca": "CC BY 4.0", "fonte": "https://exemplo.com/sobre" },
-  "_exemplo_jogo": { "titulo": "Nome do jogo", "console": "nes", "ano": "2024", "autor": "Estúdio", "tamanho": "40 KB", "licenca": "Freeware", "fonte": "https://site-do-autor", "url": "https://site-do-autor/jogo.zip", "capa": "https://site-do-autor/capa.png" },
+  "_exemplo_jogo": { "titulo": "Nome do jogo", "console": "nes", "ano": "2024", "autor": "Estúdio", "licenca": "Freeware", "fonte": "https://site-do-autor", "descricao": "Uma linha sobre o jogo.", "url": "https://site-do-autor/jogo.zip", "capa": "https://site-do-autor/capa.png", "bytes": 40976, "sha256": "64 caracteres hexadecimais (sha256sum arquivo)" },
   "jogos": []
 }

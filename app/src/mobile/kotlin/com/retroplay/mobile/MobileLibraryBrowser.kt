@@ -87,7 +87,7 @@ fun MobileLibraryBrowser(nav: MobileNav, viewModel: LibraryViewModel = hiltViewM
         contentWindowInsets = WindowInsets(0),
         topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_library)) }) },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize().testTag("screen_library")) {
+        Column(Modifier.padding(padding).fillMaxSize().testTag("screen_biblioteca")) {
             PrimaryTabRow(selectedTabIndex = tab.ordinal) {
                 Tab(
                     selected = tab == LibraryTab.GAMES, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant, onClick = { viewModel.setTab(LibraryTab.GAMES) },

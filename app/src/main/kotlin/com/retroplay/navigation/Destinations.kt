@@ -15,6 +15,9 @@ import com.retroplay.core.ui.R as UiR
 @Serializable data object SettingsRoute
 @Serializable data object MediaRoute
 
+/** Loja "Baixar jogos" (dentro de Transferir jogos). */
+@Serializable data object StoreRoute
+
 /** Destinos do menu lateral, na ordem em que aparecem. */
 enum class TopLevelDestination(
     val route: Any,

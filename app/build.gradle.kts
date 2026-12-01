@@ -43,6 +43,9 @@ val appVersionCode = providers.environmentVariable("RETROPLAY_VERSION_CODE").orN
 // Onde o app procura versão nova (version.json do site). Troque pelo seu domínio do Cloudflare.
 val updateUrl = providers.environmentVariable("RETROPLAY_UPDATE_URL").orNull?.takeIf { it.startsWith("https://") }
     ?: "https://onzetecgames.pages.dev/version.json"
+// Catálogo da loja "Baixar jogos": o mesmo data/jogos.json da página do site (sai vazio).
+val storeUrl = providers.environmentVariable("RETROPLAY_STORE_URL").orNull?.takeIf { it.startsWith("https://") }
+    ?: updateUrl.substringBeforeLast('/') + "/data/jogos.json"
 
 android {
     namespace = "com.retroplay"
@@ -62,6 +65,7 @@ android {
         versionName = appVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "UPDATE_URL", "\"$updateUrl\"")
+        buildConfigField("String", "STORE_URL", "\"$storeUrl\"")
     }
 
     // Só pt-BR (padrão), inglês e espanhol: evita carregar traduções inúteis das bibliotecas.

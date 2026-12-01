@@ -365,4 +365,32 @@
     <string name="genre_educational">Educational</string>
     <string name="genre_music">Music</string>
     <string name="genre_other">Other</string>
+    <string name="store_title">Download games</string>
+    <string name="store_block_body">Games cleared for download, saved straight to the console folder.</string>
+    <string name="store_open">Open the store</string>
+    <string name="store_search">Search</string>
+    <string name="store_search_hint">Game or author name</string>
+    <string name="store_all">All</string>
+    <string name="store_soon_title">Coming soon</string>
+    <string name="store_soon_body">The download list is still empty. When games are available they show up here and go straight to the console folder.</string>
+    <string name="store_error">Couldn\'t load the game list. Check your internet.</string>
+    <string name="store_retry">Try again</string>
+    <string name="store_none">No games found</string>
+    <string name="store_download">Download</string>
+    <string name="store_downloading">Downloading %1$d%%</string>
+    <string name="store_verifying">Checking…</string>
+    <string name="store_play">Play</string>
+    <string name="store_cancel">Cancel</string>
+    <string name="store_size">Size: %1$s</string>
+    <string name="store_license">License: %1$s</string>
+    <string name="store_by">by %1$s</string>
+    <string name="store_fail_space">Not enough space</string>
+    <string name="store_fail_network">Failed. Try again</string>
+    <string name="store_fail_corrupt">File differs from the expected one</string>
+    <string name="store_fail_notgame">The file is not a game</string>
+    <string name="store_done">OK</string>
+    <plurals name="store_count">
+        <item quantity="one">%1$d game</item>
+        <item quantity="other">%1$d games</item>
+    </plurals>
 </resources>

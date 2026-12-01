@@ -67,7 +67,7 @@ import com.retroplay.domain.system.SystemRegistry
 import com.retroplay.ui.components.rememberInitialFocus
 
 @Composable
-fun TransferScreen(viewModel: TransferViewModel = hiltViewModel()) {
+fun TransferScreen(onOpenStore: () -> Unit = {}, viewModel: TransferViewModel = hiltViewModel()) {
     val context = LocalContext.current
     val defaults by viewModel.defaults.collectAsStateWithLifecycle()
     val folders by viewModel.folders.collectAsStateWithLifecycle()
@@ -124,6 +124,7 @@ fun TransferScreen(viewModel: TransferViewModel = hiltViewModel()) {
         onCopyFolder = viewModel::copyToDevice,
         onScan = viewModel::scanNow,
         onChooseSystem = { choosing = it },
+        onOpenStore = onOpenStore,
     )
 
     // Guia da permissão; fecha sozinho quando a pasta Jogos fica pronta (ao voltar das Configurações).
@@ -158,6 +159,7 @@ fun TransferContent(
     onCopyFolder: (GameFolder) -> Unit,
     onScan: () -> Unit,
     onChooseSystem: (Game) -> Unit,
+    onOpenStore: () -> Unit = {},
 ) {
     val firstFocus = rememberInitialFocus(ready = defaults != null)
     val ready = defaults?.gamesFolderReady == true
@@ -204,6 +206,14 @@ fun TransferContent(
                         Text(stringResource(R.string.grant_all_files_access))
                     }
                 }
+            }
+        }
+
+        // ---------------------------------------------------------- loja "Baixar jogos"
+        item {
+            Section(stringResource(R.string.store_title)) {
+                Text(stringResource(R.string.store_block_body), style = MaterialTheme.typography.bodyLarge)
+                Button(onClick = onOpenStore, modifier = Modifier.testTag("open_store")) { Text(stringResource(R.string.store_open)) }
             }
         }
 

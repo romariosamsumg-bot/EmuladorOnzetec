@@ -31,7 +31,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -65,6 +64,7 @@ import com.retroplay.ui.components.GameCard
 import com.retroplay.ui.components.RestoreOrInitialFocus
 import com.retroplay.ui.components.rememberFocus
 import com.retroplay.ui.components.rememberFocusMemory
+import com.retroplay.ui.components.requestFocusSoon
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 
@@ -115,8 +115,7 @@ private fun LibraryGames(page: LibraryPage, query: LibraryQuery, vm: LibraryView
 
     fun focusTop() = scope.launch {
         grid.scrollToItem(0)
-        withFrameNanos { }
-        runCatching { firstChip.requestFocus() }
+        firstChip.requestFocusSoon()
     }
 
     // Voltar em degraus: 1º limpa os filtros; 2º volta ao topo; depois, o app (menu).
@@ -179,9 +178,7 @@ private fun LibraryGames(page: LibraryPage, query: LibraryQuery, vm: LibraryView
                             Chip(letter.toString(), "lib_letter_$letter", compact = true) {
                                 scope.launch {
                                     grid.scrollToItem(index)
-                                    withFrameNanos { }
-                                    withFrameNanos { }
-                                    runCatching { memory.requester("lib_${page.games[index].id}").requestFocus() }
+                                    memory.requester("lib_${page.games[index].id}").requestFocusSoon()
                                 }
                             }
                         }
