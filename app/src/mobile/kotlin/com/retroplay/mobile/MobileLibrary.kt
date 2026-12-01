@@ -169,7 +169,7 @@ fun MobileLibrary(
                     else stringResource(R.string.mobile_folder_needs_access, defaults?.gamesPath ?: "Jogos"),
                 ) {
                     if (ready) {
-                        Caption(stringResource(R.string.mobile_folder_layout, SystemRegistry.all.joinToString(", ") { it.displayName }))
+                        Caption(stringResource(R.string.mobile_folder_layout, com.retroplay.di.AppCatalog.catalog.all.joinToString(", ") { it.displayName }))
                         OutlinedButton(onClick = viewModel::scanNow, modifier = Modifier.testTag("scan_now")) { Text(stringResource(R.string.scan_now)) }
                     } else {
                         Button(
@@ -235,7 +235,7 @@ fun MobileLibrary(
             title = { Text(stringResource(R.string.choose_system_title)) },
             text = {
                 LazyColumn {
-                    items(SystemRegistry.all, key = { it.id.value }) { system ->
+                    items(com.retroplay.di.AppCatalog.catalog.all, key = { it.id.value }) { system ->
                         ListItem(
                             headlineContent = { Text(system.displayName) },
                             modifier = Modifier.testTag("choose_${system.id.value}").clickableRow {

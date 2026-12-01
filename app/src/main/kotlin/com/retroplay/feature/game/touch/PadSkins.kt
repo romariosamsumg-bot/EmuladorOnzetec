@@ -69,7 +69,7 @@ object PadSkins {
             pill = Color(0xFF3A3A42), stick = true,
         )
         // PlayStation: botões cinza-escuro com símbolos coloridos, gatilhos cinza.
-        SystemRegistry.Ids.PLAYSTATION -> PadSkin(
+        SystemRegistry.Ids.PLAYSTATION, SystemRegistry.Ids.PLAYSTATION_2 -> PadSkin(
             face = emptyMap(), faceDefault = Color(0xFF2A2B30),
             faceText = mapOf("△" to Color(0xFF3CC3A0), "○" to Color(0xFFE5484D), "✕" to Color(0xFF7B96F2), "□" to Color(0xFFE77DB5)),
             dpad = Color(0xFF3A3B42), dpadLine = Color(0xFF62636C),

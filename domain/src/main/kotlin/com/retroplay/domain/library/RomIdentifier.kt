@@ -5,6 +5,7 @@ import com.retroplay.domain.system.IdentificationStrategy
 import com.retroplay.domain.system.SystemCatalog
 import com.retroplay.domain.system.SystemDetector
 import com.retroplay.domain.system.SystemId
+import com.retroplay.domain.system.SystemRegistry
 
 /** Um arquivo encontrado na varredura. A leitura (arquivo comum ou SAF) fica na camada de dados. */
 interface ScanTarget {
@@ -61,11 +62,13 @@ class RomIdentifier(private val catalog: SystemCatalog, private val dat: DatLook
     fun identify(target: ScanTarget, userSystem: SystemId? = null): IdentifyOutcome {
         val ext = SystemDetector.extensionOf(target.fileName) ?: return IdentifyOutcome.NotAGame
         playStationBios(target, ext)?.let { return it }
+        playStation2Bios(target, ext)?.let { return it }
         if (ext == "bin") discTrack(target)?.let { return it }
         val byExt = catalog.all.filter { ext in it.extensions }
         if (byExt.isEmpty()) return IdentifyOutcome.NotAGame
         val hint = folderHint(target.parentNames)
         val forced = userSystem?.let { id -> catalog.byId(id) }
+        playStation2Disc(target, ext, byExt, hint, forced)?.let { return it }
         val disc = (if (forced != null) listOf(forced) else byExt).firstOrNull { it.identification == IdentificationStrategy.DISC_SERIAL }
         if (disc != null && ext !in archiveExt) return identifyDisc(target, disc, ext)
 
@@ -194,6 +197,41 @@ class RomIdentifier(private val catalog: SystemCatalog, private val dat: DatLook
         if (known == null && !target.fileName.lowercase().startsWith("scph")) return null
         val name = known ?: target.fileName.substringBeforeLast('.').lowercase()
         return IdentifyOutcome.Bios(BiosFound(system.id, name, complete = known != null))
+    }
+
+    /**
+     * BIOS do PlayStation 2 (4 MB, .bin): pelo nome ("scph…", "ps2…", "…bios…"), só quando o PS2
+     * está no catálogo (celular de 64 bits). Fica com o nome do arquivo; o app a copia para
+     * `<system>/pcsx2/bios`, onde o ARMSX2 procura.
+     */
+    private fun playStation2Bios(target: ScanTarget, ext: String): IdentifyOutcome? {
+        if (ext != "bin" || target.size != SystemRegistry.PS2_BIOS_SIZE) return null
+        val ps2 = catalog.all.firstOrNull { it.id == SystemRegistry.Ids.PLAYSTATION_2 } ?: return null
+        val name = target.fileName.substringBeforeLast('.').lowercase()
+        if (!(name.startsWith("scph") || "ps2" in name || "bios" in name)) return null
+        return IdentifyOutcome.Bios(BiosFound(ps2.id, name, complete = true))
+    }
+
+    /**
+     * PS1 ou PS2? .iso e .chd servem aos dois. Decide: escolha do usuário → pasta ("PlayStation 2")
+     * → .cso/.zso (só PS2) → SYSTEM.CNF da .iso ("BOOT2" = PS2) → .chd grande (mais que um CD) =
+     * PS2. Discos de PS2 não estão no banco de dados: aparecem pelo nome do arquivo.
+     * null = não é PS2 (segue o caminho de sempre).
+     */
+    private fun playStation2Disc(target: ScanTarget, ext: String, byExt: List<GameSystem>, hint: GameSystem?, forced: GameSystem?): IdentifyOutcome? {
+        val ps2 = byExt.firstOrNull { it.id == SystemRegistry.Ids.PLAYSTATION_2 } ?: return null
+        val isPs2 = when {
+            forced != null -> forced.id == ps2.id
+            hint != null && hint.id == ps2.id -> true
+            hint != null && hint.identification == IdentificationStrategy.DISC_SERIAL -> false
+            ext == "cso" || ext == "zso" -> true
+            ext == "iso" -> runCatching { DiscImages.isoSystemCnf({ o, l -> target.read(o, l) }, target.size) }.getOrNull()
+                ?.let(DiscImages::isPs2SystemCnf) ?: (target.size > CD_MAX_BYTES)
+            ext == "chd" -> target.size > CD_MAX_BYTES
+            else -> false
+        }
+        if (!isPs2) return null
+        return IdentifyOutcome.GameResult(Identification(ps2.id, null, IdentStatus.UNIDENTIFIED))
     }
 
     /**
@@ -370,6 +408,8 @@ class RomIdentifier(private val catalog: SystemCatalog, private val dat: DatLook
         const val PS_BIOS_SIZE = 512L * 1024
         /** Acima disso, um .bin é trilha de CD (o maior cartucho de Mega Drive tem 5 MB). */
         const val DISC_TRACK_MIN_BYTES = 32L * 1024 * 1024
+        /** Maior que um CD (~800 MB): disco de PS2 (DVD). */
+        const val CD_MAX_BYTES = 900L * 1024 * 1024
         private val DISC_SUFFIX = Regex("\\s*\\(Disco? \\d+\\)")
 
         /** CRC32 das BIOS de PlayStation conhecidas → nome que o PCSX ReARMed procura. */

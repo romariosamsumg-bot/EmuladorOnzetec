@@ -416,4 +416,5 @@
     <string name="about_help">Manual e ajuda</string>
     <string name="about_help_desc">Como usar cada parte do app, recomendações, dicas e perguntas frequentes.</string>
     <string name="help_qr_body">Aponte a câmera do celular para o código e leia o manual com calma no celular.</string>
+    <string name="ps2_experimental_flash">PlayStation 2 (experimental): alguns jogos podem ficar lentos neste aparelho.</string>
 </resources>

@@ -122,6 +122,12 @@ object ConsoleCoreOptions {
                 // Modo econômico: pula quadros quando a TV/celular não dá conta (o som não engasga).
                 vars["pcsx_rearmed_frameskip_type"] = if (snap.value(AppSettings.LOW_POWER)) "auto" else "disabled"
             }
+            // PS2: o app só oferece OpenGL ES 3 (sem Vulkan): o ARMSX2 tem de usar o OpenGL.
+            SystemRegistry.Ids.PLAYSTATION_2 -> when (coreId) {
+                "armsx2" -> vars["armsx2_renderer"] = "OpenGL"
+                // Resolução interna: 2x deixa nítido; no modo econômico, a original (1x).
+                "play" -> vars["play_res_multi"] = if (snap.value(AppSettings.LOW_POWER)) "1x" else "2x"
+            }
         }
         return CoreSetup(vars, pad)
     }

@@ -55,6 +55,12 @@ object VirtualPadSpecs {
                 },
                 center = listOf(of(RetroPadButton.SELECT), of(RetroPadButton.START)),
             )
+            SystemRegistry.Ids.PLAYSTATION_2 -> VirtualPadSpec(
+                face = listOf(listOf(of(RetroPadButton.X), of(RetroPadButton.A), of(RetroPadButton.B), of(RetroPadButton.Y))),
+                diamond = true,
+                shoulders = listOf(of(RetroPadButton.L), of(RetroPadButton.R), of(RetroPadButton.L2), of(RetroPadButton.R2)),
+                center = listOf(of(RetroPadButton.SELECT), of(RetroPadButton.L3), of(RetroPadButton.R3), of(RetroPadButton.START)),
+            )
             SystemRegistry.Ids.PLAYSTATION -> VirtualPadSpec(
                 // △ em cima, ○ à direita, ✕ embaixo, □ à esquerda.
                 face = listOf(listOf(of(RetroPadButton.X), of(RetroPadButton.A), of(RetroPadButton.B), of(RetroPadButton.Y))),

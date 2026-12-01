@@ -396,4 +396,5 @@
     <string name="about_help">Manual and help</string>
     <string name="about_help_desc">How each part of the app works, recommendations, tips and FAQ.</string>
     <string name="help_qr_body">Point your phone camera at the code to read the manual on your phone.</string>
+    <string name="ps2_experimental_flash">PlayStation 2 (experimental): some games may run slowly on this device.</string>
 </resources>

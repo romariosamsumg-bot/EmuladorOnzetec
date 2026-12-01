@@ -257,7 +257,7 @@ private fun EmptyLibrary(onAddGames: () -> Unit, onOpenConsole: (GameSystem) -> 
         item { Text(stringResource(R.string.home_supported_systems), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
         item {
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(SystemRegistry.all, key = { it.id.value }) { system ->
+                items(com.retroplay.di.AppCatalog.catalog.all, key = { it.id.value }) { system ->
                     Column(Modifier.width(150.dp).clip(RoundedCornerShape(12.dp)).clickable { onOpenConsole(system) }) {
                         ConsoleArt(system, Modifier.fillMaxWidth().aspectRatio(3f / 2f).clip(RoundedCornerShape(12.dp)))
                         Text(system.displayName, style = MaterialTheme.typography.labelLarge, maxLines = 1, modifier = Modifier.padding(top = 6.dp))

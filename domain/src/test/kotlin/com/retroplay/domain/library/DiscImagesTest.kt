@@ -21,12 +21,12 @@ object TestDiscs {
     }
 
     /** ISO 9660 mínima (setores de 2048) com SYSTEM.CNF apontando para [boot]. */
-    fun iso(boot: String = "cdrom:\\SLUS_005.94;1"): ByteArray {
+    fun iso(boot: String = "cdrom:\\SLUS_005.94;1", key: String = "BOOT"): ByteArray {
         val img = ByteArray(24 * 2048)
         val pvd = 16 * 2048
         img[pvd] = 1; "CD001".toByteArray().copyInto(img, pvd + 1)
         dirRecord("\u0000", 20, 2048).copyInto(img, pvd + 156)
-        val cnf = "BOOT = $boot\r\nTCB = 4\r\nEVENT = 10\r\n".toByteArray()
+        val cnf = "$key = $boot\r\nTCB = 4\r\nEVENT = 10\r\n".toByteArray()
         var pos = 20 * 2048
         for (r in listOf(dirRecord("\u0000", 20, 2048), dirRecord("\u0001", 20, 2048), dirRecord("PSX.EXE;1", 22, 2048), dirRecord("SYSTEM.CNF;1", 21, cnf.size))) {
             r.copyInto(img, pos); pos += r.size

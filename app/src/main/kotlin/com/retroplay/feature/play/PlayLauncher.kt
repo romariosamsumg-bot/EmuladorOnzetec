@@ -48,6 +48,8 @@ class PlayLauncher(
     private val cores: CoreRepository,
     private val catalog: SystemCatalog,
     private val settings: SettingsRepository? = null,
+    /** Há BIOS deste console na biblioteca? (PS2: sem BIOS, o padrão vira o Play!) */
+    private val hasBios: suspend (com.retroplay.domain.system.SystemId) -> Boolean = { true },
 ) {
     private val _launches = Channel<LaunchRequest>(Channel.BUFFERED)
     val launches: Flow<LaunchRequest> = _launches.receiveAsFlow()
@@ -66,8 +68,16 @@ class PlayLauncher(
      * Núcleo do jogo: escolha do usuário para o jogo → núcleo que o romset satisfaz (arcade) →
      * escolha para o console → padrão do console.
      */
-    suspend fun coreFor(system: GameSystem, fileName: String, coreHint: String? = null): CoreDescriptor =
-        chooseCore(system, settings?.current(), GameKey.of(system.id, fileName), coreHint)
+    suspend fun coreFor(system: GameSystem, fileName: String, coreHint: String? = null): CoreDescriptor {
+        val snap = settings?.current()
+        val gameKey = GameKey.of(system.id, fileName)
+        val chosen = chooseCore(system, snap, gameKey, coreHint)
+        val userPicked = !snap?.get(AppSettings.CORE, com.retroplay.domain.settings.ScopeRef.game(gameKey)).isNullOrEmpty() ||
+            !snap?.value(AppSettings.CORE, system.id).isNullOrEmpty()
+        return if (system.id == com.retroplay.domain.system.SystemRegistry.Ids.PLAYSTATION_2 && !userPicked && !hasBios(system.id)) {
+            system.cores.firstOrNull { it.id == "play" } ?: chosen
+        } else chosen
+    }
 
     fun play(original: LaunchRequest) {
         pendingJob?.cancel()
@@ -94,8 +104,11 @@ class PlayLauncher(
         private val cores: CoreRepository,
         private val catalog: SystemCatalog,
         private val settings: SettingsRepository,
+        private val library: com.retroplay.domain.library.LibraryRepository,
     ) {
-        fun create(scope: CoroutineScope) = PlayLauncher(scope, cores, catalog, settings)
+        fun create(scope: CoroutineScope) = PlayLauncher(scope, cores, catalog, settings) { id ->
+            library.observeBios().first().any { it.system == id }
+        }
     }
 }
 

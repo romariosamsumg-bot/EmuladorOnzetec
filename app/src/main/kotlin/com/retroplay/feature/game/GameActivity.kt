@@ -68,6 +68,7 @@ import com.retroplay.domain.saves.FpsCounter
 import com.retroplay.domain.saves.RewindBuffer
 import com.retroplay.domain.saves.SaveSlot
 import com.retroplay.domain.system.GameSystem
+import com.retroplay.domain.system.SystemRegistry
 import com.retroplay.domain.system.IdentificationStrategy
 import com.retroplay.domain.system.SystemCatalog
 import com.retroplay.domain.system.SystemId
@@ -274,8 +275,10 @@ class GameActivity : ComponentActivity(), GameMenuActions {
             } else if (system.identification == IdentificationStrategy.DISC_SERIAL) {
                 withContext(Dispatchers.IO) {
                     // BIOS encontradas na biblioteca (ex.: Jogos/BIOS/scph5501.bin) vão para a pasta do sistema.
+                    // PS2: o ARMSX2 procura em <system>/pcsx2/bios.
+                    val biosDir = if (system.id == SystemRegistry.Ids.PLAYSTATION_2) File(systemDir, "pcsx2/bios").apply { mkdirs() } else systemDir
                     library.observeBios().first().filter { it.system == system.id }.forEach { b ->
-                        runCatching { romPreparer.stageSystemFile(b.uri, systemDir, b.setName + ".bin") }
+                        runCatching { romPreparer.stageSystemFile(b.uri, biosDir, b.setName + ".bin") }
                     }
                     if (fileName.substringAfterLast('.').lowercase() in setOf("zip", "7z")) {
                         prepareDiscArchive(romUri)
@@ -301,6 +304,7 @@ class GameActivity : ComponentActivity(), GameMenuActions {
             )
             return
         }
+        if (system.id == SystemRegistry.Ids.PLAYSTATION_2) flash(getString(R.string.ps2_experimental_flash))
         warnings.forEach { w ->
             flash(getString(if (w == ArcadeWarning.LOW_MEMORY) R.string.neogeo_low_memory else R.string.neogeo_bios_incomplete))
         }
@@ -441,6 +445,16 @@ class GameActivity : ComponentActivity(), GameMenuActions {
             view.sendMotionEvent(GLRetroView.MOTION_SOURCE_DPAD, next.dx.toFloat(), next.dy.toFloat(), 0)
             if (next.dx != 0 || next.dy != 0) pressedNew = true
         }
+        // PS2: muitos jogos 3D só andam com o analógico; o direcional da tela vira também o analógico esquerdo.
+        if (system.id == SystemRegistry.Ids.PLAYSTATION_2) {
+            fun stick(s: com.retroplay.feature.game.touch.PadState): Pair<Float, Float> {
+                if (s.kx != 0f || s.ky != 0f) return s.kx to s.ky
+                val d = if (s.dx != 0 && s.dy != 0) 0.7071f else 1f // diagonal: mesmo alcance que reto
+                return s.dx * d to s.dy * d
+            }
+            val (ax, ay) = stick(next)
+            if ((ax to ay) != stick(prev)) view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, ax, ay, 0)
+        }
         if (pressedNew && padHaptics) container.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
         if (next.menu && !prev.menu) {
             releasePad()
@@ -454,6 +468,7 @@ class GameActivity : ComponentActivity(), GameMenuActions {
         if (view != null) {
             padState.buttons.forEach { view.sendKeyEvent(KeyEvent.ACTION_UP, RetroPadKeys.keyCodeFor(it), 0) }
             if (padState.dx != 0 || padState.dy != 0) view.sendMotionEvent(GLRetroView.MOTION_SOURCE_DPAD, 0f, 0f, 0)
+            if (::system.isInitialized && system.id == SystemRegistry.Ids.PLAYSTATION_2) view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, 0f, 0f, 0)
         }
         padState = com.retroplay.feature.game.touch.PadState()
     }

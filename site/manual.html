@@ -30,7 +30,7 @@
   </header>
 
   <main class="wrap manual">
-    <aside><nav aria-label="Sumário do manual"><a href="#comecar">Começando</a><a class="sub" href="#primeiros-passos">Primeiros 10 minutos</a><a class="sub" href="#glossario">Palavras do manual</a><a href="#instalar-tv">Instalar na TV, Box e Stick</a><a href="#instalar-celular">Instalar no celular</a><a href="#colocar-jogos">Colocar os jogos</a><a class="sub" href="#pasta-jogos">Pasta Jogos</a><a class="sub" href="#qr">Pelo celular (QR code)</a><a class="sub" href="#usb">Pendrive e HD USB</a><a class="sub" href="#smb">Pasta da rede</a><a class="sub" href="#celular-arquivos">No app de celular</a><a class="sub" href="#loja">Loja "Baixar jogos"</a><a href="#consoles">Consoles, formatos e BIOS</a><a href="#perfis">Abertura e perfis</a><a href="#navegar">Navegando no app</a><a class="sub" href="#tv-menu">Menu lateral (TV)</a><a class="sub" href="#inicio">A Início</a><a class="sub" href="#biblioteca">A Biblioteca</a><a class="sub" href="#celular-abas">Abas (celular)</a><a class="sub" href="#detalhes">Detalhes do jogo</a><a href="#jogando">Jogando</a><a class="sub" href="#menu-jogo">Menu do jogo</a><a class="sub" href="#atalhos">Atalhos do controle</a><a class="sub" href="#controle-tela">Controle na tela</a><a class="sub" href="#highlights">Highlights e prints</a><a href="#midia">Mídia</a><a href="#config">Configurações</a><a href="#feel">Sons, música e vibração</a><a href="#atualizacoes">Atualizações</a><a href="#aparelhos">Por aparelho</a><a href="#por-console">Por console</a><a href="#dicas">Dicas</a><a href="#faq">Perguntas frequentes</a><a href="#problemas">Solução de problemas</a><a href="#legal">Aviso legal</a></nav></aside>
+    <aside><nav aria-label="Sumário do manual"><a href="#comecar">Começando</a><a class="sub" href="#primeiros-passos">Primeiros 10 minutos</a><a class="sub" href="#glossario">Palavras do manual</a><a href="#instalar-tv">Instalar na TV, Box e Stick</a><a href="#instalar-celular">Instalar no celular</a><a href="#colocar-jogos">Colocar os jogos</a><a class="sub" href="#pasta-jogos">Pasta Jogos</a><a class="sub" href="#qr">Pelo celular (QR code)</a><a class="sub" href="#usb">Pendrive e HD USB</a><a class="sub" href="#smb">Pasta da rede</a><a class="sub" href="#celular-arquivos">No app de celular</a><a class="sub" href="#loja">Loja "Baixar jogos"</a><a href="#consoles">Consoles, formatos e BIOS</a><a class="sub" href="#ps2">PlayStation 2 (celular)</a><a href="#perfis">Abertura e perfis</a><a href="#navegar">Navegando no app</a><a class="sub" href="#tv-menu">Menu lateral (TV)</a><a class="sub" href="#inicio">A Início</a><a class="sub" href="#biblioteca">A Biblioteca</a><a class="sub" href="#celular-abas">Abas (celular)</a><a class="sub" href="#detalhes">Detalhes do jogo</a><a href="#jogando">Jogando</a><a class="sub" href="#menu-jogo">Menu do jogo</a><a class="sub" href="#atalhos">Atalhos do controle</a><a class="sub" href="#controle-tela">Controle na tela</a><a class="sub" href="#highlights">Highlights e prints</a><a href="#midia">Mídia</a><a href="#config">Configurações</a><a href="#feel">Sons, música e vibração</a><a href="#atualizacoes">Atualizações</a><a href="#aparelhos">Por aparelho</a><a href="#por-console">Por console</a><a href="#dicas">Dicas</a><a href="#faq">Perguntas frequentes</a><a href="#problemas">Solução de problemas</a><a href="#legal">Aviso legal</a></nav></aside>
     <article>
       <div class="manual-search" role="search">
         <input type="search" id="manual-q" placeholder="Buscar no manual (ex.: BIOS, controle, lento)" aria-label="Buscar no manual" autocomplete="off">
@@ -142,6 +142,7 @@
     <tr><td>Atari 2600</td><td><code>.a26 .bin</code></td><td>Stella 2014 · Stella</td><td>não precisa</td></tr>
     <tr><td>PlayStation</td><td><code>.chd .pbp .iso .cue</code>+<code>.bin</code>, <code>.m3u</code></td><td>PCSX ReARMed</td><td><code>scph5501.bin</code> recomendada</td></tr>
     <tr><td>Arcade</td><td>romsets <code>.zip</code> (sem descompactar)</td><td>MAME 2000 (0.37) · FinalBurn Neo · MAME 2003-Plus</td><td><code>neogeo.zip</code> para Neo Geo</td></tr>
+    <tr><td>PlayStation 2 <em>(experimental, só celular)</em></td><td><code>.iso .chd .cso .zso</code></td><td>ARMSX2 (com BIOS) · Play! (sem BIOS)</td><td>BIOS do PS2 (4 MB) para o ARMSX2</td></tr>
   </tbody>
 </table></div>
 <ul>
@@ -149,6 +150,14 @@
   <li><strong>PlayStation:</strong> prefira <code>.chd</code> (um arquivo só, menor). Jogos de vários discos: crie um <code>.m3u</code> com os discos, um por linha, e troque de disco no menu do jogo. Um <code>.zip</code> com o jogo é extraído sozinho.</li>
   <li><strong>Arcade:</strong> o romset precisa ser da versão do núcleo (MAME 0.37, FBNeo ou MAME 0.78). Clones precisam do romset principal na mesma pasta. A BIOS <code>neogeo.zip</code> vai em <code>Jogos/BIOS</code>.</li>
   <li>As BIOS vão em <code>Jogos/BIOS</code>. Em <strong>Configurações → BIOS</strong> você vê o que foi encontrado.</li>
+</ul>
+
+<h3 id="ps2">PlayStation 2 (experimental, no celular)</h3>
+<p>O app de celular roda jogos de PS2 em aparelhos de <strong>64 bits</strong>. É pesado: funciona melhor em celulares fortes (processador topo de linha dos últimos 3 anos). Em aparelhos simples alguns jogos ficam lentos; a TV e as TV Box não têm o PS2.</p>
+<ul>
+  <li><strong>Jogos:</strong> coloque em <code>Jogos/PlayStation 2</code> (<code>.iso</code>, <code>.chd</code>, <code>.cso</code> ou <code>.zso</code>). Cada jogo tem de 1 a 4 GB: confira o espaço livre. Por enquanto eles aparecem pelo nome do arquivo, sem capa.</li>
+  <li><strong>BIOS:</strong> com a BIOS do seu PS2 (arquivo de 4 MB, ex.: <code>scph39001.bin</code>) em <code>Jogos/BIOS</code>, o app usa o <strong>ARMSX2</strong>, o mais compatível. Sem ela, usa o <strong>Play!</strong>, que roda sem BIOS, mas menos jogos funcionam. Dá para escolher o núcleo em <em>Ajustes → Emulação</em>, com o PlayStation 2 selecionado no topo.</li>
+  <li><strong>Controle:</strong> no controle da tela, o direcional também move o analógico esquerdo, e há L3 e R3. Jogos que usam o analógico direito pedem um gamepad.</li>
 </ul>
 
 <h2 id="perfis">Abertura e perfis</h2>

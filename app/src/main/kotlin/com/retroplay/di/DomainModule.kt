@@ -2,7 +2,6 @@ package com.retroplay.di
 
 import com.retroplay.domain.system.SystemCatalog
 import com.retroplay.domain.system.SystemDetector
-import com.retroplay.domain.system.SystemRegistry
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -14,7 +13,7 @@ import javax.inject.Singleton
 object DomainModule {
     @Provides
     @Singleton
-    fun systemCatalog(): SystemCatalog = SystemRegistry
+    fun systemCatalog(): SystemCatalog = AppCatalog.catalog
 
     @Provides
     @Singleton

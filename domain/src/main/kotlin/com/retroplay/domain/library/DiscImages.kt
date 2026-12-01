@@ -55,7 +55,13 @@ object DiscImages {
     }
 
     /** Código do disco numa imagem ISO 9660 (crua de 2352 bytes por setor ou de 2048). */
-    fun isoSerial(reader: Reader, fileSize: Long): String? {
+    fun isoSerial(reader: Reader, fileSize: Long): String? = isoSystemCnf(reader, fileSize)?.let(::bootSerial)
+
+    /** true = disco de PlayStation 2 (o SYSTEM.CNF do PS2 tem "BOOT2 = cdrom0:..."). */
+    fun isPs2SystemCnf(systemCnf: String): Boolean = Regex("^\\s*BOOT2\\s*=", setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE)).containsMatchIn(systemCnf)
+
+    /** Texto do SYSTEM.CNF da imagem ISO 9660, ou null se não tem. */
+    fun isoSystemCnf(reader: Reader, fileSize: Long): String? {
         val layout = detectLayout(reader, fileSize) ?: return null
         val pvd = layout.readSectors(reader, PVD_SECTOR, 1)
         val root = pvd.copyOfRange(156, 156 + 34)
@@ -63,8 +69,7 @@ object DiscImages {
         val rootSize = le32(root, 10).coerceAtMost(64 * 2048)
         val dir = layout.readSectors(reader, rootLba.toLong(), (rootSize + 2047) / 2048)
         val cnf = findFile(dir, "SYSTEM.CNF") ?: return null
-        val text = layout.readSectors(reader, cnf.first.toLong(), 1).copyOf(cnf.second.coerceAtMost(2048)).toString(Charsets.ISO_8859_1)
-        return bootSerial(text)
+        return layout.readSectors(reader, cnf.first.toLong(), 1).copyOf(cnf.second.coerceAtMost(2048)).toString(Charsets.ISO_8859_1)
     }
 
     /** "BOOT = cdrom:\SLUS_005.94;1" → "SLUS-00594". */

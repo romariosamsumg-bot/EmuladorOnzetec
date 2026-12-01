@@ -835,7 +835,7 @@ class SettingsPane(
         }
         ChoiceDialog(
             stringResource(R.string.set_touch_layout),
-            com.retroplay.domain.system.SystemRegistry.all.map { it.id.value to it.displayName },
+            com.retroplay.di.AppCatalog.catalog.all.map { it.id.value to it.displayName },
             selected = null, inheritedLabel = null,
             onPick = { v -> if (v != null) chosen = com.retroplay.domain.system.SystemId(v) else closeDialog() },
             onDismiss = closeDialog,
