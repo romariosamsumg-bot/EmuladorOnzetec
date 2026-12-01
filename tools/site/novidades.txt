@@ -1,4 +1,3 @@
 # Novidades da versão (uma por linha). Aparecem no aviso de atualização do app.
 # Linhas começando com # são ignoradas.
-Novo: Manual e ajuda em Configurações → Sobre (na TV, com QR code para ler no celular)
-Manual do site completo: primeiros passos, cada tela, recomendações por aparelho e por console, dicas e perguntas frequentes
+Ícone novo do Onzetec Games: o direcional e os botões, na TV, no celular e no site
