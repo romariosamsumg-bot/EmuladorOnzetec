@@ -51,6 +51,7 @@ fun consoleCover(system: GameSystem): Int? = when (system.id) {
     SystemRegistry.Ids.MASTER_SYSTEM -> R.drawable.cover_mastersystem
     SystemRegistry.Ids.ARCADE -> R.drawable.cover_arcade
     SystemRegistry.Ids.PLAYSTATION -> R.drawable.cover_psx
+    SystemRegistry.Ids.PLAYSTATION_2 -> R.drawable.cover_ps2
     SystemRegistry.Ids.NES -> R.drawable.cover_nes
     SystemRegistry.Ids.GAME_BOY -> R.drawable.cover_gb
     SystemRegistry.Ids.GAME_BOY_COLOR -> R.drawable.cover_gbc

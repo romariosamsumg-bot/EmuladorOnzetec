@@ -3,7 +3,7 @@
 
 - consoles_grid.png: SNES, Mega Drive / Master System, Arcade.
 - consoles_grid2.png: Nintendinho, Game Boy / Game Boy Color, Game Boy Advance.
-- console_psx.png, console_atari2600.png: uma imagem por console, cortada no centro.
+- console_psx.png, console_atari2600.png, console_ps2.png: uma imagem por console, cortada no centro.
 As faixas pretas entre os quadros são achadas sozinhas.
 Saída: app/src/main/res/drawable-nodpi/cover_<console>.webp (3:2, 660x440).
 """
@@ -18,7 +18,7 @@ GRIDS = {
     "consoles_grid.png": [["snes", "megadrive"], ["mastersystem", "arcade"]],
     "consoles_grid2.png": [["nes", "gb"], ["gbc", "gba"]],
 }
-SINGLES = {"console_psx.png": "psx", "console_atari2600.png": "atari2600"}
+SINGLES = {"console_psx.png": "psx", "console_atari2600.png": "atari2600", "console_ps2.png": "ps2"}
 SIZE = (660, 440)
 
 
