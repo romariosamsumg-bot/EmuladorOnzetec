@@ -304,7 +304,6 @@ class GameActivity : ComponentActivity(), GameMenuActions {
             )
             return
         }
-        if (system.id == SystemRegistry.Ids.PLAYSTATION_2) flash(getString(R.string.ps2_experimental_flash))
         warnings.forEach { w ->
             flash(getString(if (w == ArcadeWarning.LOW_MEMORY) R.string.neogeo_low_memory else R.string.neogeo_bios_incomplete))
         }

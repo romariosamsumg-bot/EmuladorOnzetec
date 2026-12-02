@@ -31,18 +31,18 @@ A biblioteca, os núcleos, os saves, os perfis e o jogo em si são os mesmos.
 | Game Boy Color | gambatte | — | .gbc .zip .7z |
 | Game Boy Advance | mgba (mGBA) | vba_next (mais leve) | .gba .zip .7z — roda sem BIOS |
 | Atari 2600 | stella2014 (Stella 2014) | stella | .a26 .bin .zip .7z — um .bin de até 64 KB é Atari; maior, Mega Drive |
-| PlayStation 2 (**experimental**, só no app de celular, aparelhos de 64 bits) | armsx2 (ARMSX2, do PCSX2) com a BIOS; sem BIOS, play (Play!) | play | .iso .chd .cso .zso — BIOS do PS2 (4 MB) na pasta BIOS para o ARMSX2 |
+| PlayStation 2 (só no app de celular, aparelhos de 64 bits) | armsx2 (ARMSX2, do PCSX2) com a BIOS; sem BIOS, play (Play!) | play | .iso .chd .cso .zso — BIOS do PS2 (4 MB) na pasta BIOS para o ARMSX2 |
 
-**PlayStation 2 (experimental).** Só aparece no app de celular e em aparelhos de 64 bits (os
-núcleos de PS2 só existem para arm64), e o jogo abre com o aviso "alguns jogos podem ficar
-lentos". Os dois núcleos desenham com OpenGL ES 3 (o LibretroDroid não tem Vulkan): o app manda o
+**PlayStation 2.** Só aparece no app de celular e em aparelhos de 64 bits (os núcleos de PS2 só
+existem para arm64). Os dois núcleos desenham com OpenGL ES 3 (o LibretroDroid não tem Vulkan): o app manda o
 ARMSX2 usar o OpenGL. Com a BIOS do PS2 na biblioteca (arquivo de 4 MB com "scph", "ps2" ou
 "bios" no nome), o app a copia para `<system>/pcsx2/bios` e usa o ARMSX2; sem ela, usa o Play!,
 que roda sem BIOS. PS1 ou PS2? O app decide pela pasta ("PlayStation 2"), pela extensão (.cso e
 .zso só PS2), pelo `SYSTEM.CNF` da .iso ("BOOT2" = PS2) e pelo tamanho (.chd maior que um CD =
 PS2). Os jogos de PS2 aparecem pelo nome do arquivo (ainda sem banco de dados nem capas). No
 controle da tela, o direcional também move o analógico esquerdo; para o analógico direito, use
-um gamepad.
+um gamepad. A loja "Baixar jogos" aceita jogos de PS2 (`"console": "ps2"`): aparecem
+só no celular de 64 bits e vão para `Jogos/PlayStation 2`.
 
 ## Estado do desenvolvimento
 

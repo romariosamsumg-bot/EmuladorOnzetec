@@ -55,4 +55,12 @@ class StoreCatalogTest {
         assertEquals(0, StoreCatalog.parse(site, base, SystemRegistry)!!.entries.size)
         assertNull(StoreCatalog.parse("isto não é json", base, SystemRegistry))
     }
+
+    @Test
+    fun jogo_de_ps2_so_aparece_onde_o_ps2_existe() {
+        val ps2 = """{"jogos":[${jogo().replace("\"nes\"", "\"ps2\"")}]}"""
+        // Celular de 64 bits (com PS2): entra na loja; TV: fica de fora.
+        assertEquals("ps2", StoreCatalog.parse(ps2, base, SystemRegistry.withExperimental)!!.entries.single().system.value)
+        assertEquals(0, StoreCatalog.parse(ps2, base, SystemRegistry)!!.entries.size)
+    }
 }

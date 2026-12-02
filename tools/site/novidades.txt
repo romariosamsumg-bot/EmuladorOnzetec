@@ -1,5 +1,5 @@
 # Novidades da versão (uma por linha). Aparecem no aviso de atualização do app.
 # Linhas começando com # são ignoradas.
-Novo no celular: PlayStation 2 (experimental), em aparelhos de 64 bits
+Novo no celular: PlayStation 2, em aparelhos de 64 bits
 Com a BIOS do PS2 usa o ARMSX2; sem ela, o Play!, que roda sem BIOS
 No controle da tela, o direcional também move o analógico (e há L3 e R3)

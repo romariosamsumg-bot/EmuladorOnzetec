@@ -58,7 +58,7 @@ object StoreCatalog {
     private fun entry(o: JsonObject, baseUrl: String, systems: SystemCatalog): StoreEntry? {
         fun s(key: String) = o[key]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
         val title = s("titulo") ?: return null
-        val system = s("console")?.let { SystemId(it) }?.takeIf { systems.byId(it) != null } ?: return null
+        val system = s("console")?.let { SystemId(it) }?.takeIf { id -> systems.all.any { it.id == id } } ?: return null // só consoles deste aparelho
         val author = s("autor") ?: return null
         val license = s("licenca") ?: return null
         val source = s("fonte")?.takeIf { it.startsWith("https://") || it.startsWith("http://") } ?: return null
