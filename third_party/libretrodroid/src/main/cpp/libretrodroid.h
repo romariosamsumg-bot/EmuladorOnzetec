@@ -107,6 +107,7 @@ public:
     void onTouchEvent(float xAxis, float yAxis);
 
     void refreshAspectRatio();
+    void setAspectOverride(int mode, float value);
     float getAspectRatio();
 
     bool requiresVideoRefresh() const;
@@ -174,6 +175,11 @@ private:
     ImmersiveMode::Config immersiveModeConfig {};
 
     float defaultAspectRatio = 1.0;
+    // Proporção escolhida pelo app (ver LibretroDroid.setAspectOverride).
+    int aspectMode = 0;
+    float aspectValue = 0.0f;
+    unsigned baseWidth = 0;
+    unsigned baseHeight = 0;
     bool dirtyVideo = false;
 
     std::mutex coreLock;

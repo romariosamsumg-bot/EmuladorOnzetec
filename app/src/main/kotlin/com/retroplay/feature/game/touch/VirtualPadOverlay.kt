@@ -51,9 +51,11 @@ fun VirtualPadOverlay(
     scale: Float = 1f,
     offsets: Map<String, Pair<Float, Float>> = emptyMap(),
     style: DirectionStyle = DirectionStyle.CROSS,
+    /** Mira arrastando na tela (dois analógicos). */
+    aim: Boolean = false,
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
-        val model = remember(spec, maxWidth, maxHeight, scale, offsets, style) { VirtualPadModel(spec, maxWidth.value, maxHeight.value, scale, offsets, style) }
+        val model = remember(spec, maxWidth, maxHeight, scale, offsets, style, aim) { VirtualPadModel(spec, maxWidth.value, maxHeight.value, scale, offsets, style, aim) }
         var current by remember { mutableStateOf(PadState()) }
         val latest by rememberUpdatedState(onState)
         val measurer = rememberTextMeasurer()
@@ -214,6 +216,16 @@ fun DrawScope.drawPad(
         val dpressed = skin?.dpad?.let(::pressedOf) ?: pressedMinimal
         val rr = e.width / 2 * k
         when {
+            e.id == "lstick" || e.id == "rstick" -> {
+                val left = e.id == "lstick"
+                val kx = if (left) current.lx else current.rx
+                val ky = if (left) current.ly else current.ry
+                val knob = fill(skin?.stickBall ?: look.accent)
+                drawAnalog(center, rr, kx, ky, base, dline, knob)
+                // Rótulo discreto embaixo do pino: L / R.
+                val t = measurer.measure(if (left) "L" else "R", TextStyle(color = Color.White.copy(alpha = 0.55f * opacity.coerceAtLeast(0.6f)), fontSize = 12.sp, fontWeight = FontWeight.Bold))
+                drawText(t, topLeft = Offset(center.x - t.size.width / 2f, center.y + rr * 0.62f))
+            }
             e.id == "dpad" -> when (model.style) {
                 DirectionStyle.ARCADE -> drawStick(center, rr, current, base, line, fill(skin?.stickBall ?: look.accent))
                 DirectionStyle.ANALOG -> drawAnalog(center, rr, current.kx, current.ky, base, dline, fill(skin?.stickBall ?: look.accent))

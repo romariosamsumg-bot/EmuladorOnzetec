@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aspect_4_3">4:3</string>
+    <string name="aspect_16_9">16:9 (estirar)</string>
+    <string name="aspect_fill">Pantalla completa</string>
+    <string name="aspect_wide">Panorámico real (PS2)</string>
+    <string name="aspect_original_desc">La proporción que usa la consola</string>
+    <string name="aspect_pixel_desc">Píxeles cuadrados, imagen más nítida</string>
+    <string name="aspect_fill_desc">Ocupa toda la pantalla (puede deformar)</string>
+    <string name="aspect_wide_desc">Activa el panorámico del propio juego. Se aplica al reabrir el juego.</string>
+    <string name="aspect_wide_restart">Panorámico: cierra y abre el juego para aplicarlo</string>
+    <string name="menu_back">Volver</string>
+    <string name="menu_close">Cerrar menú</string>
+    <string name="menu_resume_short">Seguir</string>
+    <string name="menu_print_short">Captura</string>
+    <string name="menu_exit_short">Salir</string>
+    <string name="menu_group_game">Juego</string>
+    <string name="menu_group_image">Imagen</string>
+    <string name="menu_group_controls">Controles</string>
+    <string name="menu_group_advanced">Avanzado</string>
+    <string name="menu_controls_long">Configurar controles</string>
+    <string name="ctl_scope">Se aplica a</string>
+    <string name="ctl_scope_game">Solo este juego</string>
+    <string name="ctl_scope_system">Esta consola (%1$s)</string>
+    <string name="ctl_scope_global">Todas las consolas</string>
+    <string name="ctl_touch">Control en pantalla</string>
+    <string name="ctl_edit">Mover y cambiar tamaño de botones</string>
+    <string name="ctl_edit_desc">Arrastra los botones sobre el juego</string>
+    <string name="ctl_gamepad">Mando</string>
+    <string name="ctl_gamepad_buttons">Botones del mando</string>
+    <string name="ctl_gamepads_n">%1$d conectados</string>
+    <string name="ctl_no_gamepad">Ninguno conectado</string>
+    <string name="ctl_no_gamepad_hint">Ningún mando conectado. Conecta uno por Bluetooth o USB.</string>
+    <string name="ctl_connected">Conectado: %1$s</string>
+    <string name="ctl_remap">Configurar botones</string>
+    <string name="ctl_remap_desc">Pulsa cada botón del mando, uno por vez</string>
+    <string name="ctl_saved">Controles guardados</string>
+    <string name="set_touch_aim">Apuntar arrastrando (PS2)</string>
+    <string name="set_touch_aim_desc">Arrastrar el dedo en la zona libre mueve el stick derecho, para apuntar y girar la cámara.</string>
+</resources>

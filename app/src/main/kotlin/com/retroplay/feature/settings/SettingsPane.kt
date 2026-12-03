@@ -117,9 +117,10 @@ class SettingsPane(
         choice(AppSettings.TOUCH_PAD, R.string.set_touch_pad, R.string.set_touch_pad_desc)
         choice(AppSettings.TOUCH_PAD_OPACITY, R.string.set_touch_opacity, R.string.set_touch_opacity_desc)
         choice(AppSettings.TOUCH_DPAD, R.string.set_touch_dpad, R.string.set_touch_dpad_desc)
-        if (inGlobal) {
-            choice(AppSettings.TOUCH_STYLE, R.string.set_touch_style, R.string.set_touch_style_desc)
-            choice(AppSettings.TOUCH_SIZE, R.string.set_touch_size, R.string.set_touch_size_desc)
+        choice(AppSettings.TOUCH_STYLE, R.string.set_touch_style, R.string.set_touch_style_desc)
+        choice(AppSettings.TOUCH_SIZE, R.string.set_touch_size, R.string.set_touch_size_desc)
+        if (inGlobal || system == com.retroplay.domain.system.SystemRegistry.Ids.PLAYSTATION_2) {
+            bool(AppSettings.TOUCH_AIM, R.string.set_touch_aim, R.string.set_touch_aim_desc)
         }
         item(key = "touch_layout") {
             SettingRow(stringResource(R.string.set_touch_layout), stringResource(R.string.set_touch_layout_desc), null, "touch_layout") {
@@ -1073,7 +1074,7 @@ fun optionDetails(def: SettingDef.Choice): Map<String, String> = when (def) {
 fun optionLabels(def: SettingDef.Choice): Map<String, String> {
     val res: (String) -> Int? = when (def) {
         AppSettings.SHADER -> { v -> mapOf("none" to R.string.shader_none, "crt" to R.string.shader_crt, "lcd" to R.string.shader_lcd, "sharp" to R.string.shader_sharp, "smooth" to R.string.shader_smooth)[v] }
-        AppSettings.ASPECT -> { v -> if (v == "pixel") R.string.aspect_pixel else R.string.aspect_original }
+        AppSettings.ASPECT -> { v -> com.retroplay.feature.game.session.AspectChoice.of(v).label }
         AppSettings.AUDIO_LATENCY -> { v -> if (v == "low") R.string.latency_low else R.string.latency_normal }
         AppSettings.HOTKEY_MODIFIER -> { v -> if (v == "l3") R.string.mod_l3 else R.string.mod_select }
         AppSettings.MENU_COMBO -> { v -> mapOf("start_select" to R.string.combo_start_select, "l3_r3" to R.string.combo_l3_r3, "l1_r1_start" to R.string.combo_l1_r1_start, "off" to R.string.combo_off)[v] }

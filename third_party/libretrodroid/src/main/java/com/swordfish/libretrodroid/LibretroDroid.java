@@ -147,6 +147,12 @@ public class LibretroDroid {
 
     public static native void refreshAspectRatio();
 
+    /**
+     * Proporção escolhida pelo app (Onzetec): 0 = a do núcleo, 1 = [value] fixo,
+     * 2 = preencher a tela, 3 = pixels quadrados (largura/altura da imagem do jogo).
+     */
+    public static native void setAspectOverride(int mode, float value);
+
     public static native Controller[][] getControllers();
     public static native void setControllerType(int port, int type);
 }

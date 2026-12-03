@@ -354,6 +354,7 @@ class GLRetroView(
         }
         LibretroDroid.onSurfaceCreated()
         isGameLoaded = true
+        if (aspectMode != 0) LibretroDroid.setAspectOverride(aspectMode, aspectValue)
 
         KtUtils.runOnUIThread {
             lifecycle?.addObserver(RenderLifecycleObserver())
@@ -491,6 +492,16 @@ class GLRetroView(
             rumbleEventsSubject.emit(RumbleEvent(port, strengthWeak, strengthStrong))
         }
     }
+
+    /** Proporção escolhida pelo app (ver [LibretroDroid.setAspectOverride]). */
+    fun setAspectOverride(mode: Int, value: Float = 0f) {
+        aspectMode = mode
+        aspectValue = value
+        if (isGameLoaded) runOnEmulationThread(true) { LibretroDroid.setAspectOverride(mode, value) }
+    }
+
+    private var aspectMode = 0
+    private var aspectValue = 0f
 
     private fun refreshAspectRatio() {
         runOnEmulationThread(true) {

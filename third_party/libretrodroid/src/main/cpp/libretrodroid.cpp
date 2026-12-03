@@ -492,12 +492,34 @@ void LibretroDroid::step() {
 }
 
 float LibretroDroid::getAspectRatio() {
+    switch (aspectMode) {
+        case 1:
+            if (aspectValue > 0) return aspectValue;
+            break;
+        case 2:
+            return -1.0f; // preencher: o VideoLayout usa a proporção da tela
+        case 3: {
+            unsigned w = Environment::getInstance().getGameGeometryWidth();
+            unsigned h = Environment::getInstance().getGameGeometryHeight();
+            if (w == 0 || h == 0) { w = baseWidth; h = baseHeight; }
+            if (w > 0 && h > 0) return (float) w / (float) h;
+            break;
+        }
+        default:
+            break;
+    }
     float gameAspectRatio = Environment::getInstance().retrieveGameSpecificAspectRatio();
     return gameAspectRatio > 0 ? gameAspectRatio : defaultAspectRatio;
 }
 
 void LibretroDroid::refreshAspectRatio() {
-    video->updateAspectRatio(getAspectRatio());
+    if (video) video->updateAspectRatio(getAspectRatio());
+}
+
+void LibretroDroid::setAspectOverride(int mode, float value) {
+    aspectMode = mode;
+    aspectValue = value;
+    refreshAspectRatio();
 }
 
 void LibretroDroid::setRumbleEnabled(bool enabled) {
@@ -623,6 +645,8 @@ void LibretroDroid::afterGameLoad() {
     updateAudioSampleRateMultiplier();
 
     defaultAspectRatio = findDefaultAspectRatio(system_av_info);
+    baseWidth = system_av_info.geometry.base_width;
+    baseHeight = system_av_info.geometry.base_height;
 }
 
 float LibretroDroid::findDefaultAspectRatio(const retro_system_av_info& system_av_info) {

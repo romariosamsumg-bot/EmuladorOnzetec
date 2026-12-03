@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aspect_4_3">4:3</string>
+    <string name="aspect_16_9">16:9 (esticar)</string>
+    <string name="aspect_fill">Tela inteira</string>
+    <string name="aspect_wide">Widescreen real (PS2)</string>
+    <string name="aspect_original_desc">A proporção que o console usa</string>
+    <string name="aspect_pixel_desc">Pixels quadrados, imagem mais nítida</string>
+    <string name="aspect_fill_desc">Ocupa a tela toda (pode deformar)</string>
+    <string name="aspect_wide_desc">Liga a tela larga do próprio jogo. Vale ao reabrir o jogo.</string>
+    <string name="aspect_wide_restart">Widescreen: feche e abra o jogo para aplicar</string>
+    <string name="menu_back">Voltar</string>
+    <string name="menu_close">Fechar menu</string>
+    <string name="menu_resume_short">Continuar</string>
+    <string name="menu_print_short">Print</string>
+    <string name="menu_exit_short">Sair</string>
+    <string name="menu_group_game">Jogo</string>
+    <string name="menu_group_image">Imagem</string>
+    <string name="menu_group_controls">Controles</string>
+    <string name="menu_group_advanced">Avançado</string>
+    <string name="menu_controls_long">Configurar controles</string>
+    <string name="ctl_scope">Vale para</string>
+    <string name="ctl_scope_game">Só este jogo</string>
+    <string name="ctl_scope_system">Este console (%1$s)</string>
+    <string name="ctl_scope_global">Todos os consoles</string>
+    <string name="ctl_touch">Controle na tela</string>
+    <string name="ctl_edit">Mover e redimensionar botões</string>
+    <string name="ctl_edit_desc">Arraste os botões sobre o jogo</string>
+    <string name="ctl_gamepad">Gamepad</string>
+    <string name="ctl_gamepad_buttons">Botões do gamepad</string>
+    <string name="ctl_gamepads_n">%1$d conectados</string>
+    <string name="ctl_no_gamepad">Nenhum conectado</string>
+    <string name="ctl_no_gamepad_hint">Nenhum gamepad conectado. Ligue um por Bluetooth ou USB.</string>
+    <string name="ctl_connected">Conectado: %1$s</string>
+    <string name="ctl_remap">Configurar botões</string>
+    <string name="ctl_remap_desc">Aperte cada botão no gamepad, um por vez</string>
+    <string name="ctl_saved">Controles salvos</string>
+    <string name="set_touch_aim">Mirar arrastando (PS2)</string>
+    <string name="set_touch_aim_desc">Arrastar o dedo na tela livre move o analógico direito, como mirar e virar a câmera.</string>
+</resources>

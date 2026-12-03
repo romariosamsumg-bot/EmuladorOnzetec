@@ -11,7 +11,11 @@ import com.retroplay.domain.settings.SettingDef.Text
 object AppSettings {
     // ---- Vídeo
     val SHADER = Choice("video.shader", "none", listOf("none", "crt", "lcd", "sharp", "smooth"), scoped = true)
-    val ASPECT = Choice("video.aspect", "original", listOf("original", "pixel"), scoped = true)
+    /**
+     * Proporção da imagem: a do console, pixels quadrados, 4:3, 16:9 (esticada), tela cheia e
+     * "wide" (PS2/ARMSX2: patches de tela larga + 16:9; nos demais vale como 16:9).
+     */
+    val ASPECT = Choice("video.aspect", "original", listOf("original", "pixel", "4_3", "16_9", "fill", "wide"), scoped = true)
     val SHOW_FPS = Bool("video.fps", false)
     val LOW_POWER = Bool("video.low_power", false)
     /** Highlights: grava continuamente os últimos 15 s do jogo (vídeo) para salvar pelo menu. */
@@ -36,11 +40,11 @@ object AppSettings {
     /** Botões do controle que abrem o menu do jogo juntos (em qualquer ordem). */
     val MENU_COMBO = Choice("controls.menu_combo", "start_select", listOf("start_select", "l3_r3", "l1_r1_start", "off"))
     /** Controle na tela (celular): automático (some com controle físico), sempre ou nunca. */
-    val TOUCH_PAD = Choice("controls.touch_pad", "auto", listOf("auto", "always", "never"))
-    val TOUCH_PAD_OPACITY = Choice("controls.touch_opacity", "60", listOf("30", "45", "60", "80", "100"))
-    val TOUCH_HAPTICS = Bool("controls.touch_haptics", true)
+    val TOUCH_PAD = Choice("controls.touch_pad", "auto", listOf("auto", "always", "never"), scoped = true)
+    val TOUCH_PAD_OPACITY = Choice("controls.touch_opacity", "60", listOf("30", "45", "60", "80", "100"), scoped = true)
+    val TOUCH_HAPTICS = Bool("controls.touch_haptics", true, scoped = true)
     /** Controle na tela: "classic" (parecido com o original do console) ou "minimal" (translúcido). */
-    val TOUCH_STYLE = Choice("controls.touch_style", "classic", listOf("classic", "minimal"))
+    val TOUCH_STYLE = Choice("controls.touch_style", "classic", listOf("classic", "minimal"), scoped = true)
     /** Tipo de direcional na tela (global, por console ou por jogo); "auto" = o do console. */
     val TOUCH_DPAD = Choice(
         "controls.touch_dpad", "auto",
@@ -48,9 +52,14 @@ object AppSettings {
         scoped = true,
     )
     /** Tamanho dos botões na tela (%). */
-    val TOUCH_SIZE = Choice("controls.touch_size", "100", listOf("80", "90", "100", "115", "130"))
-    /** Posições personalizadas dos botões (por console): "A:12.0,-30.0;dpad:0.0,10.0". */
-    val TOUCH_LAYOUT = Text("controls.touch_layout", "")
+    val TOUCH_SIZE = Choice("controls.touch_size", "100", listOf("80", "90", "100", "115", "130"), scoped = true)
+    /** Posições personalizadas dos botões (por console ou jogo): "A:12.0,-30.0;dpad:0.0,10.0". */
+    val TOUCH_LAYOUT = Text("controls.touch_layout", "", scoped = true)
+    /**
+     * Mira arrastando na tela (consoles com dois analógicos, como o PS2): arrastar o dedo na
+     * área livre da direita move o analógico direito (câmera/mira).
+     */
+    val TOUCH_AIM = Bool("controls.touch_aim", true, scoped = true)
 
     /** Portas dos controles: "descritor=porta;..." */
     val PORTS = Text("controls.ports", "")

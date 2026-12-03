@@ -22,7 +22,9 @@ import android.view.PixelCopy
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.getValue
@@ -190,7 +192,16 @@ class GameActivity : ComponentActivity(), GameMenuActions {
     private var speed = 1
     private var lastFastSpeed = 2
     private var shader = ShaderChoice.DEFAULT
-    private var aspect: AspectChoice? = null
+    private var aspect = AspectChoice.ORIGINAL
+
+    // ---- central de controles (menu do jogo)
+    /** Onde as mudanças de controle são gravadas: este jogo, este console (padrão) ou todos. */
+    private var controlsScope: ScopeRef = ScopeRef.Global
+    private var controlsSnap = SettingsSnapshot()
+    private var padAim by mutableStateOf(false)
+    private var editingPad by mutableStateOf(false)
+    private var editOffsets by mutableStateOf<Map<String, Pair<Float, Float>>>(emptyMap())
+    private var remapping by mutableStateOf(false)
     private val fpsCounter = FpsCounter()
 
     // ---- rewind
@@ -226,7 +237,7 @@ class GameActivity : ComponentActivity(), GameMenuActions {
         gameKey = GameKey.of(sys.id, intent.getStringExtra(GameLauncher.EXTRA_FILE_NAME) ?: romUri.substringAfterLast('/'))
         fileName = intent.getStringExtra(GameLauncher.EXTRA_FILE_NAME) ?: romUri.substringAfterLast('/')
         gameId = intent.getLongExtra(GameLauncher.EXTRA_GAME_ID, -1)
-        aspect = if (CoreAspect.forCore(coreId) != null) AspectChoice.ORIGINAL else null
+        controlsScope = ScopeRef.system(sys.id)
         val loadSlot = intent.getIntExtra(GameLauncher.EXTRA_LOAD_SLOT, -1)
         lifecycleScope.launch { start(romUri, loadSlot) }
     }
@@ -345,6 +356,8 @@ class GameActivity : ComponentActivity(), GameMenuActions {
             variables = coreVariables(snap)
         }
         val view = GLRetroView(this, data).apply { isFocusable = false }
+        // Proporção escolhida pelo jogador (vale em qualquer núcleo).
+        CoreAspect.override(aspect).let { (mode, value) -> view.setAspectOverride(mode, value) }
         retroView = view
         container.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER))
         container.addView(overlay(), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -400,8 +413,7 @@ class GameActivity : ComponentActivity(), GameMenuActions {
             "smooth" -> ShaderChoice.SMOOTH
             else -> ShaderChoice.DEFAULT
         }
-        aspect = if (CoreAspect.forCore(coreId) == null) null
-        else if (snap.value(AppSettings.ASPECT, sys, gameKey) == "pixel") AspectChoice.PIXEL_PERFECT else AspectChoice.ORIGINAL
+        aspect = AspectChoice.of(snap.value(AppSettings.ASPECT, sys, gameKey))
         showFps = snap.value(AppSettings.SHOW_FPS)
         highlightsOn = snap.value(AppSettings.HIGHLIGHTS)
         audioOn = snap.value(AppSettings.AUDIO_ENABLED, sys, gameKey)
@@ -426,18 +438,26 @@ class GameActivity : ComponentActivity(), GameMenuActions {
         rewind = RewindBuffer(snap.value(AppSettings.REWIND_MB).toLong() * 1024 * 1024)
         autoSave = snap.value(AppSettings.AUTO_SAVE, sys, gameKey)
         slotCount = snap.value(AppSettings.SLOTS).toInt()
-        padMode = snap.value(AppSettings.TOUCH_PAD)
-        padOpacity = snap.value(AppSettings.TOUCH_PAD_OPACITY).toInt() / 100f
-        padSkin = if (com.retroplay.feature.game.touch.PadStyle.of(snap.value(AppSettings.TOUCH_STYLE)) == com.retroplay.feature.game.touch.PadStyle.CLASSIC) {
+        applyTouch(snap)
+    }
+
+    /** Controle na tela (lido por console e por jogo; muda pela central de controles). */
+    private fun applyTouch(snap: SettingsSnapshot) {
+        val sys = system.id
+        controlsSnap = snap
+        padMode = snap.value(AppSettings.TOUCH_PAD, sys, gameKey)
+        padOpacity = snap.value(AppSettings.TOUCH_PAD_OPACITY, sys, gameKey).toInt() / 100f
+        padSkin = if (com.retroplay.feature.game.touch.PadStyle.of(snap.value(AppSettings.TOUCH_STYLE, sys, gameKey)) == com.retroplay.feature.game.touch.PadStyle.CLASSIC) {
             com.retroplay.feature.game.touch.PadSkins.forSystem(sys)
         } else null
-        padScale = snap.value(AppSettings.TOUCH_SIZE).toInt() / 100f
+        padScale = snap.value(AppSettings.TOUCH_SIZE, sys, gameKey).toInt() / 100f
         padDirection = com.retroplay.feature.game.touch.DirectionStyle.resolve(
             snap.value(AppSettings.TOUCH_DPAD, sys, gameKey),
             stick = com.retroplay.feature.game.touch.PadSkins.forSystem(sys)?.stick == true,
         )
-        padOffsets = com.retroplay.feature.game.touch.PadLayoutCodec.decode(snap.value(AppSettings.TOUCH_LAYOUT, sys, null))
-        padHaptics = snap.value(AppSettings.TOUCH_HAPTICS)
+        padOffsets = com.retroplay.feature.game.touch.PadLayoutCodec.decode(snap.value(AppSettings.TOUCH_LAYOUT, sys, gameKey))
+        padHaptics = snap.value(AppSettings.TOUCH_HAPTICS, sys, gameKey)
+        padAim = snap.value(AppSettings.TOUCH_AIM, sys, gameKey)
         val sixButtons = snap.value(com.retroplay.domain.settings.ConsoleSettings.MD_PAD, sys, gameKey) == "6"
         padSpec = com.retroplay.feature.game.touch.VirtualPadSpecs.forSystem(system, sixButtons, arcadeNeoGeo)
         padVisible = when (padMode) {
@@ -459,8 +479,12 @@ class GameActivity : ComponentActivity(), GameMenuActions {
             view.sendMotionEvent(GLRetroView.MOTION_SOURCE_DPAD, next.dx.toFloat(), next.dy.toFloat(), 0)
             if (next.dx != 0 || next.dy != 0) pressedNew = true
         }
-        // PS2: muitos jogos 3D só andam com o analógico; o direcional da tela vira também o analógico esquerdo.
-        if (system.id == SystemRegistry.Ids.PLAYSTATION_2) {
+        if (padSpec?.dualAnalog == true) {
+            // Dois analógicos (PS2): cada um vai para o seu lado; o direcional fica separado.
+            if (next.lx != prev.lx || next.ly != prev.ly) view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, next.lx, next.ly, 0)
+            if (next.rx != prev.rx || next.ry != prev.ry) view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, next.rx, next.ry, 0)
+        } else if (system.id == SystemRegistry.Ids.PLAYSTATION_2) {
+            // PS2 sem os dois analógicos: o direcional da tela vira também o analógico esquerdo.
             fun stick(s: com.retroplay.feature.game.touch.PadState): Pair<Float, Float> {
                 if (s.kx != 0f || s.ky != 0f) return s.kx to s.ky
                 val d = if (s.dx != 0 && s.dy != 0) 0.7071f else 1f // diagonal: mesmo alcance que reto
@@ -482,7 +506,10 @@ class GameActivity : ComponentActivity(), GameMenuActions {
         if (view != null) {
             padState.buttons.forEach { view.sendKeyEvent(KeyEvent.ACTION_UP, RetroPadKeys.keyCodeFor(it), 0) }
             if (padState.dx != 0 || padState.dy != 0) view.sendMotionEvent(GLRetroView.MOTION_SOURCE_DPAD, 0f, 0f, 0)
-            if (::system.isInitialized && system.id == SystemRegistry.Ids.PLAYSTATION_2) view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, 0f, 0f, 0)
+            if (::system.isInitialized && system.id == SystemRegistry.Ids.PLAYSTATION_2) {
+                view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, 0f, 0f, 0)
+                view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, 0f, 0f, 0)
+            }
         }
         padState = com.retroplay.feature.game.touch.PadState()
     }
@@ -510,6 +537,8 @@ class GameActivity : ComponentActivity(), GameMenuActions {
         CoreAspect.forCore(coreId)?.let { opt ->
             if (aspect == AspectChoice.PIXEL_PERFECT) merged[opt.key] = opt.pixelPerfect
         }
+        // PS2 (ARMSX2): "Widescreen real" liga os patches de tela larga do jogo.
+        if (wideAvailable() && aspect == AspectChoice.WIDE) merged.putAll(CoreAspect.ps2Variables(aspect))
         return merged.map { (k, v) -> Variable(k, v) }.toTypedArray()
     }
 
@@ -548,7 +577,7 @@ class GameActivity : ComponentActivity(), GameMenuActions {
                         if (padVisible) {
                             com.retroplay.feature.game.touch.VirtualPadOverlay(
                                 spec, padOpacity, androidx.tv.material3.MaterialTheme.colorScheme.primary, ::onPadState,
-                                skin = padSkin, scale = padScale, offsets = padOffsets, style = padDirection,
+                                skin = padSkin, scale = padScale, offsets = padOffsets, style = padDirection, aim = padAim,
                             )
                         } else if (padMode == "auto" && DeviceKind.hasTouchscreen(this@GameActivity)) {
                             // Tocou na tela com o controle escondido: ele volta.
@@ -559,7 +588,23 @@ class GameActivity : ComponentActivity(), GameMenuActions {
                         Text("$fps FPS", color = Color.Yellow, modifier = Modifier.align(Alignment.TopEnd).padding(16.dp))
                     }
                     toast?.let { Text(it, color = Color.White, modifier = Modifier.align(Alignment.BottomCenter).padding(32.dp)) }
-                    menu?.let { GameMenu(it, this@GameActivity) }
+                    when {
+                        editingPad -> PadEditorOverlay()
+                        else -> menu?.let { GameMenu(it, this@GameActivity) }
+                    }
+                    if (remapping) {
+                        com.retroplay.feature.settings.RemapWizardDialog(
+                            target = system.displayName,
+                            buttons = system.controllerLayout.buttons.filter { it.retroPad !in com.retroplay.feature.game.touch.VirtualPadSpecs.DIRECTIONS },
+                            initial = MappingCodec.decode(controlsSnap.value(AppSettings.MAPPING, system.id, gameKey)),
+                            onDone = { map ->
+                                remapping = false
+                                saveControl(AppSettings.MAPPING, MappingCodec.encode(map).ifEmpty { null })
+                                flash(getString(R.string.remap_done))
+                            },
+                            onDismiss = { remapping = false },
+                        )
+                    }
                 }
                 }
             }
@@ -629,7 +674,14 @@ class GameActivity : ComponentActivity(), GameMenuActions {
         setPaused(true)
         hotkeys.reset()
         menuCombo.reset()
-        menu = GameMenuState(title = intent.getStringExtra(GameLauncher.EXTRA_TITLE) ?: fileName, system = system)
+        val mobile = !DeviceKind.isTv(this)
+        menu = GameMenuState(
+            title = intent.getStringExtra(GameLauncher.EXTRA_TITLE) ?: fileName,
+            system = system,
+            mobile = mobile,
+            // No toque nada fica aceso sozinho; com gamepad (ou na TV), o foco começa em Continuar.
+            focusFirst = !mobile || DeviceKind.hasGamepad(),
+        )
         UiFeel.play(com.retroplay.ui.feel.Sfx.TOGGLE_ON)
         refreshMenu()
         view.requestRender()
@@ -651,6 +703,8 @@ class GameActivity : ComponentActivity(), GameMenuActions {
             currentDisc = currentDisc,
             highlightSeconds = highlights?.availableSeconds ?: 0,
             highlightsOn = highlights != null,
+            controls = controlsState(),
+            choice = if ((page ?: current.page) == MenuPage.CHOICE) current.choice?.let { buildChoice(it.id) } else current.choice,
             coreOptions = if ((page ?: current.page) == MenuPage.CORE_OPTIONS) {
                 runCatching { currentCoreOptions() }.getOrDefault(emptyList())
             } else current.coreOptions,
@@ -757,19 +811,244 @@ class GameActivity : ComponentActivity(), GameMenuActions {
         }
     }
 
-    override fun cycleShader() {
-        shader = ShaderChoice.entries[(shader.ordinal + 1) % ShaderChoice.entries.size]
-        retroView?.shader = shaderConfig(shader)
-        retroView?.requestRender()
-        refreshMenu()
+    // ------------------------------------------------------------------ escolhas e controles
+
+    /** PS2 com ARMSX2: dá para ligar a tela larga do próprio jogo. */
+    private fun wideAvailable() = system.id == SystemRegistry.Ids.PLAYSTATION_2 && coreId == "armsx2"
+
+    private val scopeLabels: List<Pair<ScopeRef, String>>
+        get() = listOf(
+            ScopeRef.game(gameKey) to getString(R.string.ctl_scope_game),
+            ScopeRef.system(system.id) to getString(R.string.ctl_scope_system, system.displayName),
+            ScopeRef.Global to getString(R.string.ctl_scope_global),
+        )
+
+    private fun choiceOf(def: com.retroplay.domain.settings.SettingDef.Choice): Pair<String, List<Pair<String, String>>> {
+        val labels = labelsFor(def)
+        return controlsSnap.value(def, system.id, gameKey) to def.options.map { it to (labels[it] ?: it) }
     }
 
-    override fun cycleAspect() {
-        val option = CoreAspect.forCore(coreId) ?: return
-        aspect = if (aspect == AspectChoice.ORIGINAL) AspectChoice.PIXEL_PERFECT else AspectChoice.ORIGINAL
-        val value = if (aspect == AspectChoice.ORIGINAL) option.original else option.pixelPerfect
-        runCatching { retroView?.updateVariables(Variable(option.key, value)) }
-        refreshMenu()
+    /** Rótulos das escolhas de controle (os mesmos das Configurações). */
+    private fun labelsFor(def: com.retroplay.domain.settings.SettingDef.Choice): Map<String, String> = when (def) {
+        AppSettings.TOUCH_PAD -> mapOf("auto" to R.string.touch_auto, "always" to R.string.touch_always, "never" to R.string.touch_never).mapValues { getString(it.value) }
+        AppSettings.TOUCH_STYLE -> mapOf("classic" to getString(R.string.touch_style_classic), "minimal" to getString(R.string.touch_style_minimal))
+        AppSettings.TOUCH_DPAD -> mapOf(
+            "auto" to R.string.dpad_auto, "cross" to R.string.dpad_cross, "cross4" to R.string.dpad_cross4,
+            "arcade" to R.string.dpad_arcade, "analog" to R.string.dpad_analog, "floating" to R.string.dpad_floating,
+            "arrows" to R.string.dpad_arrows, "numpad" to R.string.dpad_numpad, "disc" to R.string.dpad_disc,
+            "swipe" to R.string.dpad_swipe, "tilt" to R.string.dpad_tilt,
+        ).mapValues { getString(it.value) }
+        AppSettings.TOUCH_PAD_OPACITY, AppSettings.TOUCH_SIZE -> def.options.associateWith { "$it%" }
+        else -> emptyMap()
+    }
+
+    private fun touchDef(id: String) = when (id) {
+        "pad_mode" -> AppSettings.TOUCH_PAD
+        "opacity" -> AppSettings.TOUCH_PAD_OPACITY
+        "size" -> AppSettings.TOUCH_SIZE
+        "style" -> AppSettings.TOUCH_STYLE
+        "dpad" -> AppSettings.TOUCH_DPAD
+        else -> null
+    }
+
+    private fun buildChoice(id: String): com.retroplay.feature.game.session.MenuChoice? {
+        val menuPage = MenuPage.MAIN
+        return when (id) {
+            "aspect" -> {
+                val list = AspectChoice.entries.filter { it != AspectChoice.WIDE || wideAvailable() }
+                com.retroplay.feature.game.session.MenuChoice(
+                    id, getString(R.string.menu_aspect), list.map { it.key to getString(it.label) }, aspect.key, menuPage,
+                    details = mapOf(
+                        AspectChoice.ORIGINAL.key to getString(R.string.aspect_original_desc),
+                        AspectChoice.PIXEL_PERFECT.key to getString(R.string.aspect_pixel_desc),
+                        AspectChoice.FILL.key to getString(R.string.aspect_fill_desc),
+                        AspectChoice.WIDE.key to getString(R.string.aspect_wide_desc),
+                    ),
+                )
+            }
+            "shader" -> com.retroplay.feature.game.session.MenuChoice(
+                id, getString(R.string.menu_shader), ShaderChoice.entries.map { it.key to getString(it.label) }, shader.key, menuPage,
+            )
+            "scope" -> com.retroplay.feature.game.session.MenuChoice(
+                id, getString(R.string.ctl_scope), scopeLabels.map { it.first.prefix to it.second }, controlsScope.prefix, MenuPage.CONTROLS,
+            )
+            else -> {
+                val def = touchDef(id) ?: return null
+                val (selected, options) = choiceOf(def)
+                val title = getString(
+                    when (id) {
+                        "pad_mode" -> R.string.set_touch_pad
+                        "opacity" -> R.string.set_touch_opacity
+                        "size" -> R.string.set_touch_size
+                        "style" -> R.string.set_touch_style
+                        else -> R.string.set_touch_dpad
+                    },
+                )
+                val details = if (def == AppSettings.TOUCH_DPAD) mapOf(
+                    "auto" to R.string.dpad_auto_desc, "cross" to R.string.dpad_cross_desc, "cross4" to R.string.dpad_cross4_desc,
+                    "arcade" to R.string.dpad_arcade_desc, "analog" to R.string.dpad_analog_desc, "floating" to R.string.dpad_floating_desc,
+                    "arrows" to R.string.dpad_arrows_desc, "numpad" to R.string.dpad_numpad_desc, "disc" to R.string.dpad_disc_desc,
+                    "swipe" to R.string.dpad_swipe_desc, "tilt" to R.string.dpad_tilt_desc,
+                ).mapValues { getString(it.value) } else emptyMap()
+                com.retroplay.feature.game.session.MenuChoice(id, title, options, selected, MenuPage.CONTROLS, details)
+            }
+        }
+    }
+
+    private fun controlsState(): com.retroplay.feature.game.session.ControlsState {
+        val snap = controlsSnap
+        val sys = system.id
+        fun label(def: com.retroplay.domain.settings.SettingDef.Choice) = choiceOf(def).let { (v, opts) -> opts.firstOrNull { it.first == v }?.second ?: v }
+        val pads = InputDevice.getDeviceIds().toList().mapNotNull { InputDevice.getDevice(it) }.filter { d ->
+            !d.isVirtual && (d.sources and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD || d.sources and InputDevice.SOURCE_JOYSTICK == InputDevice.SOURCE_JOYSTICK)
+        }.map { it.name }.distinct()
+        return com.retroplay.feature.game.session.ControlsState(
+            touch = !DeviceKind.isTv(this) && DeviceKind.hasTouchscreen(this),
+            scope = scopeLabels.firstOrNull { it.first == controlsScope }?.second.orEmpty(),
+            padMode = label(AppSettings.TOUCH_PAD),
+            opacity = label(AppSettings.TOUCH_PAD_OPACITY),
+            size = label(AppSettings.TOUCH_SIZE),
+            style = label(AppSettings.TOUCH_STYLE),
+            dpad = label(AppSettings.TOUCH_DPAD),
+            haptics = snap.value(AppSettings.TOUCH_HAPTICS, sys, gameKey),
+            aimAvailable = padSpec?.dualAnalog == true,
+            aim = snap.value(AppSettings.TOUCH_AIM, sys, gameKey),
+            gamepads = pads,
+            remapped = MappingCodec.decode(snap.value(AppSettings.MAPPING, sys, gameKey)).size,
+        )
+    }
+
+    override fun openChoice(id: String) {
+        val current = menu ?: return
+        val choice = buildChoice(id) ?: return
+        menu = current.copy(page = MenuPage.CHOICE, choice = choice)
+    }
+
+    override fun choose(id: String, value: String) {
+        when (id) {
+            "aspect" -> setAspect(AspectChoice.of(value))
+            "shader" -> {
+                shader = ShaderChoice.of(value)
+                retroView?.shader = shaderConfig(shader)
+                retroView?.requestRender()
+                ioScope.launch { settings.set(AppSettings.SHADER, ScopeRef.system(system.id), value) }
+            }
+            "scope" -> {
+                controlsScope = scopeLabels.firstOrNull { it.first.prefix == value }?.first ?: controlsScope
+                refreshMenu(MenuPage.CONTROLS)
+                return
+            }
+            else -> {
+                val def = touchDef(id) ?: return
+                saveControl(def, value)
+                refreshMenu(MenuPage.CONTROLS)
+                return
+            }
+        }
+        refreshMenu(MenuPage.MAIN)
+    }
+
+    /** Proporção: o app ajusta a imagem na hora; "pixels quadrados" também avisa o núcleo. */
+    private fun setAspect(choice: AspectChoice) {
+        val before = aspect
+        aspect = choice
+        val view = retroView
+        CoreAspect.override(choice).let { (mode, value) -> view?.setAspectOverride(mode, value) }
+        CoreAspect.forCore(coreId)?.let { opt ->
+            val v = if (choice == AspectChoice.PIXEL_PERFECT) opt.pixelPerfect else opt.original
+            runCatching { view?.updateVariables(Variable(opt.key, v)) }
+        }
+        if (wideAvailable() && (choice == AspectChoice.WIDE) != (before == AspectChoice.WIDE)) {
+            // Os patches de tela larga do ARMSX2 só valem quando o jogo é aberto de novo.
+            runCatching { view?.updateVariables(*CoreAspect.ps2Variables(choice).map { Variable(it.key, it.value) }.toTypedArray()) }
+            flash(getString(R.string.aspect_wide_restart))
+        }
+        view?.requestRender()
+        ioScope.launch { settings.set(AppSettings.ASPECT, ScopeRef.system(system.id), choice.key) }
+    }
+
+    override fun toggle(id: String) {
+        val def = when (id) {
+            "haptics" -> AppSettings.TOUCH_HAPTICS
+            "aim" -> AppSettings.TOUCH_AIM
+            else -> return
+        }
+        saveControl(def, !controlsSnap.value(def, system.id, gameKey))
+    }
+
+    /**
+     * Grava uma configuração de controle no nível escolhido em "Vale para" e limpa os níveis
+     * mais específicos (para a escolha valer de verdade), depois aplica no jogo.
+     */
+    private fun <T : Any> saveControl(def: com.retroplay.domain.settings.SettingDef<T>, value: T?) {
+        val scope = controlsScope
+        val narrower = when (scope) {
+            ScopeRef.Global -> listOf(ScopeRef.system(system.id), ScopeRef.game(gameKey))
+            ScopeRef.system(system.id) -> listOf(ScopeRef.game(gameKey))
+            else -> emptyList()
+        }
+        ioScope.launch {
+            settings.set(def, scope, value)
+            narrower.forEach { settings.set(def, it, null) }
+            val snap = settings.current()
+            withContext(Dispatchers.Main) {
+                applyTouch(snap)
+                if (def == AppSettings.MAPPING) applyMapping(snap)
+                refreshMenu()
+            }
+        }
+    }
+
+    private fun applyMapping(snap: SettingsSnapshot) {
+        val custom = MappingCodec.decode(snap.value(AppSettings.MAPPING, system.id, gameKey))
+        router = InputRouter(
+            gamepadMap = MappingCodec.gamepadMap(custom, snap.value(AppSettings.NINTENDO_LAYOUT)),
+            remoteMap = if (snap.value(AppSettings.REMOTE_AS_GAMEPAD)) InputRouter.DEFAULT_REMOTE else emptyMap(),
+        )
+    }
+
+    override fun editPad() {
+        editOffsets = padOffsets
+        editingPad = true
+    }
+
+    override fun remap() {
+        remapping = true
+    }
+
+    override fun resetRemap() = saveControl(AppSettings.MAPPING, null)
+
+    /** Editor do controle na tela sobre o jogo pausado: arrastar, Salvar, Restaurar, Cancelar. */
+    @androidx.compose.runtime.Composable
+    private fun PadEditorOverlay() {
+        val spec = padSpec ?: run { editingPad = false; return }
+        androidx.activity.compose.BackHandler { editingPad = false }
+        val look = com.retroplay.feature.game.touch.PadLook(padSkin, padOpacity, androidx.tv.material3.MaterialTheme.colorScheme.primary)
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)).testTag("pad_editor")) {
+            com.retroplay.feature.game.touch.VirtualPadEditor(spec, look, padScale, editOffsets, onChange = { editOffsets = it }, style = padDirection)
+            androidx.compose.foundation.layout.Column(
+                Modifier.align(Alignment.Center),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+            ) {
+                Text(androidx.compose.ui.res.stringResource(R.string.touch_editor_hint), color = Color.White)
+                Text(controlsState().scope, color = Color.White.copy(alpha = 0.7f))
+                androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                    com.retroplay.ui.tv.Button(onClick = {
+                        saveControl(AppSettings.TOUCH_LAYOUT, com.retroplay.feature.game.touch.PadLayoutCodec.encode(editOffsets).ifEmpty { null })
+                        padOffsets = editOffsets
+                        editingPad = false
+                        flash(getString(R.string.ctl_saved))
+                    }, modifier = Modifier.testTag("touch_save")) { Text(androidx.compose.ui.res.stringResource(R.string.save)) }
+                    com.retroplay.ui.tv.OutlinedButton(onClick = { editOffsets = emptyMap() }, modifier = Modifier.testTag("touch_reset")) {
+                        Text(androidx.compose.ui.res.stringResource(R.string.touch_reset))
+                    }
+                    com.retroplay.ui.tv.OutlinedButton(onClick = { editingPad = false }, modifier = Modifier.testTag("touch_cancel")) {
+                        Text(androidx.compose.ui.res.stringResource(R.string.cancel))
+                    }
+                }
+            }
+        }
     }
 
     override fun toggleFps() {

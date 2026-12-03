@@ -1,5 +1,7 @@
 # Novidades da versão (uma por linha). Aparecem no aviso de atualização do app.
 # Linhas começando com # são ignoradas.
-PS2: o ARMSX2 sem a BIOS agora avisa, em vez de fechar o app
-PS2: o padrão é o Play! (roda sem BIOS); com a BIOS, o ARMSX2
-Se um jogo fechar sozinho, o motivo vai para o registro de erros (Ajustes → Sobre)
+Menu do jogo novo no celular: botão voltar, atalhos grandes e opções em grupos
+Controles: central de ajustes dentro do jogo (por jogo, console ou todos)
+Proporção em todos os consoles: original, pixel perfeito, 4:3, 16:9 e tela inteira
+PS2: dois analógicos na tela, direcional separado e mirar arrastando
+PS2 com ARMSX2: widescreen real do próprio jogo

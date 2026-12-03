@@ -418,8 +418,20 @@ O app responde a cada ação com som, movimento e vibração, como um console:
   salva o automático e volta direto para o Início) · Continuar · Salvar estado
   (espaços 1–9, com miniatura e data) · Carregar estado (inclui o automático) · Rewind ·
   Voltar 5 segundos · Reiniciar · Inserir ficha (Arcade) · Acelerar (2x/4x/8x) · Shader (CRT,
-  LCD, Nítido) · Proporção (original ou pixel perfeito, no SNES e Mega Drive/Master System) ·
-  Controles · Opções do núcleo · Mostrar FPS · **Tirar print** · **Highlight**.
+  LCD, Nítido) · **Proporção** (em todos os núcleos: original, pixel perfeito, 4:3, 16:9, tela
+  inteira; no PS2 com ARMSX2, widescreen real) · **Controles** · Opções do núcleo · Mostrar FPS ·
+  **Tirar print** · **Highlight**.
+- **Menu do jogo no celular**: painel lateral com ✕ (fechar) e ← (voltar um passo; o gesto
+  Voltar faz o mesmo), atalhos grandes (Continuar, Salvar, Carregar, Print, Sair) e grupos com
+  ícones (Jogo, Imagem, Controles, Avançado). Funciona por toque e por gamepad.
+- **Central de controles** (menu do jogo → Controles): "Vale para" este jogo, este console ou
+  todos; controle na tela (quando aparece, mover/redimensionar botões sobre o jogo, transparência,
+  tamanho, modelo, direcional, vibração, mira do PS2) e gamepad (conectados, configurar botões,
+  restaurar o padrão).
+- **Proporção**: aplicada pelo app no LibretroDroid (`setAspectOverride`), então vale em qualquer
+  núcleo; "pixel perfeito" também avisa os núcleos que têm essa opção.
+- **PS2 com dois analógicos** no controle da tela (direcional separado, L3/R3) e **mirar
+  arrastando** na área livre da direita (analógico direito).
 - **Highlight**: enquanto você joga, o app guarda continuamente os últimos 15 s de vídeo (360p,
   24 quadros/s) **e do som do jogo** (~7 MB de memória). O som vem de um "grampo" no motor de
   emulação: o app usa uma cópia modificada do LibretroDroid (`third_party/libretrodroid`, GPL-3.0),
@@ -442,7 +454,8 @@ Categorias à esquerda, opções à direita (nome, descrição e valor atual). T
   **Configurações deste jogo**) vale só para aquele jogo. A linha mostra **● Personalizado aqui**
   quando o valor foi mudado naquele nível, ou "Herdado do global/console". Na lista de valores,
   **Usar o valor herdado** desfaz a personalização.
-- **Vídeo**: filtro (Nenhum, CRT, LCD, Nítido, Suave), proporção (original ou pixel perfeito),
+- **Vídeo**: filtro (Nenhum, CRT, LCD, Nítido, Suave), proporção (original, pixel perfeito, 4:3,
+  16:9, tela inteira, widescreen real no PS2),
   mostrar FPS, modo econômico.
 - **Áudio**: som do jogo, latência (baixa/normal), silenciar no menu.
 - **Controles**: controles conectados com perfil (Xbox, PlayStation, 8BitDo, genérico) e porta

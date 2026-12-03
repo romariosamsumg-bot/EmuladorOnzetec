@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="aspect_4_3">4:3</string>
+    <string name="aspect_16_9">16:9 (stretch)</string>
+    <string name="aspect_fill">Full screen</string>
+    <string name="aspect_wide">True widescreen (PS2)</string>
+    <string name="aspect_original_desc">The console\'s own aspect ratio</string>
+    <string name="aspect_pixel_desc">Square pixels, sharper image</string>
+    <string name="aspect_fill_desc">Fills the whole screen (may distort)</string>
+    <string name="aspect_wide_desc">Turns on the game\'s own widescreen. Applies when you reopen the game.</string>
+    <string name="aspect_wide_restart">Widescreen: close and reopen the game to apply</string>
+    <string name="menu_back">Back</string>
+    <string name="menu_close">Close menu</string>
+    <string name="menu_resume_short">Resume</string>
+    <string name="menu_print_short">Screenshot</string>
+    <string name="menu_exit_short">Exit</string>
+    <string name="menu_group_game">Game</string>
+    <string name="menu_group_image">Picture</string>
+    <string name="menu_group_controls">Controls</string>
+    <string name="menu_group_advanced">Advanced</string>
+    <string name="menu_controls_long">Set up controls</string>
+    <string name="ctl_scope">Applies to</string>
+    <string name="ctl_scope_game">This game only</string>
+    <string name="ctl_scope_system">This console (%1$s)</string>
+    <string name="ctl_scope_global">All consoles</string>
+    <string name="ctl_touch">On-screen controller</string>
+    <string name="ctl_edit">Move and resize buttons</string>
+    <string name="ctl_edit_desc">Drag the buttons over the game</string>
+    <string name="ctl_gamepad">Gamepad</string>
+    <string name="ctl_gamepad_buttons">Gamepad buttons</string>
+    <string name="ctl_gamepads_n">%1$d connected</string>
+    <string name="ctl_no_gamepad">None connected</string>
+    <string name="ctl_no_gamepad_hint">No gamepad connected. Pair one over Bluetooth or USB.</string>
+    <string name="ctl_connected">Connected: %1$s</string>
+    <string name="ctl_remap">Set up buttons</string>
+    <string name="ctl_remap_desc">Press each button on the gamepad, one at a time</string>
+    <string name="ctl_saved">Controls saved</string>
+    <string name="set_touch_aim">Drag to aim (PS2)</string>
+    <string name="set_touch_aim_desc">Dragging a finger on the free screen area moves the right stick, to aim and turn the camera.</string>
+</resources>

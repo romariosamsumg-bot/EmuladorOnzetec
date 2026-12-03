@@ -129,6 +129,24 @@ class VirtualPadOverlayTest {
         }
     }
 
+    @Test
+    fun ps2_dois_analogicos_na_tela() {
+        compose.setContent {
+            RetroPlayTheme {
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.background(Color(0xFF2A3A4A))) {
+                    TvCanvas {
+                        VirtualPadOverlay(
+                            VirtualPadSpecs.forSystem(SystemRegistry.PLAYSTATION_2), 0.8f, Color(0xFFFF7A1A), onState = {},
+                            skin = PadSkins.forSystem(SystemRegistry.Ids.PLAYSTATION_2), aim = true,
+                        )
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        screenshot("pad_ps2_dois_analogicos")
+    }
+
     private fun screenshot(name: String) {
         if (System.getProperty("retroplay.screenshots") != "true") return
         val dir = File("build/screenshots/phone").apply { mkdirs() }

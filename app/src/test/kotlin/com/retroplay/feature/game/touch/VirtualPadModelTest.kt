@@ -136,4 +136,32 @@ class VirtualPadModelTest {
         assertEquals(mapOf("A" to (-300f to -100f), "✕" to (1.3f to 2f)), PadLayoutCodec.decode(enc))
         assertTrue(PadLayoutCodec.decode("lixo;x:1").isEmpty())
     }
+
+    @Test
+    fun ps2_dois_analogicos_direcional_e_mira() {
+        val spec = VirtualPadSpecs.forSystem(SystemRegistry.PLAYSTATION_2)
+        assertTrue(spec.dualAnalog)
+        val m = VirtualPadModel(spec, w, h, aim = true)
+        val l = m.leftStick!!
+        val r = m.rightStick!!
+        // Direcional em cima à esquerda, analógico esquerdo embaixo; botões em cima à direita.
+        assertTrue(m.dpad.y < l.y && m.dpad.x < w / 2 && r.x > w / 2)
+        // Analógico esquerdo: arrastar para a direita a partir de onde tocou.
+        val left = m.state(listOf(Touch(l.x + l.width * 0.4f, l.y, startX = l.x, startY = l.y)))
+        assertTrue(left.lx > 0.3f && left.ly == 0f && left.dx == 0 && left.dy == 0)
+        // Analógico direito: para cima.
+        val right = m.state(listOf(Touch(r.x, r.y - r.width * 0.4f, startX = r.x, startY = r.y)))
+        assertTrue(right.ry < -0.3f && right.rx == 0f)
+        // Direcional continua separado dos analógicos.
+        val d = m.state(listOf(Touch(m.dpad.x + m.dpad.width * 0.35f, m.dpad.y)))
+        assertEquals(1, d.dx)
+        assertTrue(d.lx == 0f && d.rx == 0f)
+        // Mira: arrastar na área livre da direita mexe o analógico direito.
+        val free = Touch(w * 0.62f, h * 0.55f, startX = w * 0.58f, startY = h * 0.55f)
+        assertTrue(m.state(listOf(free)).rx > 0.2f)
+        assertEquals(0f, VirtualPadModel(spec, w, h, aim = false).state(listOf(free)).rx)
+        // L3 e R3 estão na tela.
+        val buttons = m.elements.mapNotNull { it.button }.toSet()
+        assertTrue(RetroPadButton.L3 in buttons && RetroPadButton.R3 in buttons)
+    }
 }

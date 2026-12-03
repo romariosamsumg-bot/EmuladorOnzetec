@@ -19,6 +19,12 @@ data class VirtualPadSpec(
     val shoulders: List<ConsoleButton> = emptyList(),
     /** Botões pequenos no centro de baixo (Select/Start/Ficha/Pause). */
     val center: List<ConsoleButton> = emptyList(),
+    /**
+     * Dois analógicos (PS2): direcional em cima à esquerda, analógico esquerdo e direito embaixo,
+     * como no DualShock. [stickButtons] = L3 e R3 (apertar os analógicos), ao lado de cada um.
+     */
+    val dualAnalog: Boolean = false,
+    val stickButtons: List<ConsoleButton> = emptyList(),
 )
 
 object VirtualPadSpecs {
@@ -58,8 +64,11 @@ object VirtualPadSpecs {
             SystemRegistry.Ids.PLAYSTATION_2 -> VirtualPadSpec(
                 face = listOf(listOf(of(RetroPadButton.X), of(RetroPadButton.A), of(RetroPadButton.B), of(RetroPadButton.Y))),
                 diamond = true,
+                // Uma fileira em cima: L1 L2 ... R2 R1.
                 shoulders = listOf(of(RetroPadButton.L), of(RetroPadButton.R), of(RetroPadButton.L2), of(RetroPadButton.R2)),
-                center = listOf(of(RetroPadButton.SELECT), of(RetroPadButton.L3), of(RetroPadButton.R3), of(RetroPadButton.START)),
+                center = listOf(of(RetroPadButton.SELECT), of(RetroPadButton.START)),
+                dualAnalog = true,
+                stickButtons = listOf(of(RetroPadButton.L3), of(RetroPadButton.R3)),
             )
             SystemRegistry.Ids.PLAYSTATION -> VirtualPadSpec(
                 // △ em cima, ○ à direita, ✕ embaixo, □ à esquerda.
@@ -158,7 +167,8 @@ data class PadElement(
 /**
  * Saída do controle num instante: botões pressionados, direcional (-1, 0, 1) e menu.
  * [kx]/[ky]: posição do pino (analógico, alavanca), de -1 a 1; [ox]/[oy]: onde o analógico
- * flutuante nasceu (dp), ou null.
+ * flutuante nasceu (dp), ou null. [lx]/[ly] e [rx]/[ry]: analógicos esquerdo e direito (PS2),
+ * de -1 a 1; [lox]/[loy] e [rox]/[roy]: onde o dedo encostou em cada um (o pino nasce ali).
  */
 data class PadState(
     val buttons: Set<RetroPadButton> = emptySet(),
@@ -169,6 +179,16 @@ data class PadState(
     val ky: Float = 0f,
     val ox: Float? = null,
     val oy: Float? = null,
+    val lx: Float = 0f,
+    val ly: Float = 0f,
+    val rx: Float = 0f,
+    val ry: Float = 0f,
+    val lox: Float? = null,
+    val loy: Float? = null,
+    val rox: Float? = null,
+    val roy: Float? = null,
+    /** O analógico direito está sendo movido pela mira (arrastar na tela), não pelo pino. */
+    val aiming: Boolean = false,
 )
 
 /**
@@ -182,9 +202,15 @@ class VirtualPadModel(
     val scale: Float = 1f,
     offsets: Map<String, Pair<Float, Float>> = emptyMap(),
     val style: DirectionStyle = DirectionStyle.CROSS,
+    /** Mira: arrastar na área livre da direita move o analógico direito (só com [VirtualPadSpec.dualAnalog]). */
+    val aim: Boolean = false,
 ) {
     val elements: List<PadElement>
     val dpad: PadElement
+    /** Analógicos esquerdo e direito (PS2), ou null. */
+    val leftStick: PadElement?
+    val rightStick: PadElement?
+    private val dual = spec.dualAnalog
 
     init {
         val s = scale.coerceIn(0.6f, 1.5f)
@@ -201,9 +227,29 @@ class VirtualPadModel(
             PadElement(b.label, PadShape.CIRCLE, x, y, buttonR * 2, buttonR * 2, b.label, b.retroPad, b.highlighted)
 
         val list = ArrayList<PadElement>()
-        list += PadElement("dpad", PadShape.CIRCLE, EDGE + dpadR, height - EDGE - dpadR, dpadR * 2, dpadR * 2, "")
+        // Dois analógicos: ombros numa fileira só, direcional e botões em cima, analógicos embaixo.
+        val top = if (spec.dualAnalog) EDGE + shH + 12f else 0f
+        if (spec.dualAnalog) {
+            val dR = dpadR * DUAL_DPAD
+            val stickR = STICK_RADIUS * s
+            list += PadElement("dpad", PadShape.CIRCLE, EDGE + dR, top + dR, dR * 2, dR * 2, "")
+            val lx = EDGE + dR + stickR + 40f * s
+            val rx = width - (EDGE + clusterR * 2 + stickR * 0.2f)
+            val sy = height - EDGE / 2 - stickR
+            list += PadElement("lstick", PadShape.CIRCLE, lx, sy, stickR * 2, stickR * 2, "")
+            list += PadElement("rstick", PadShape.CIRCLE, rx, sy, stickR * 2, stickR * 2, "")
+            val small = STICK_BUTTON_RADIUS * s
+            spec.stickButtons.getOrNull(0)?.let { b ->
+                list += PadElement(b.label, PadShape.CIRCLE, lx + stickR * 0.9f, sy - stickR * 0.95f, small * 2, small * 2, b.label, b.retroPad)
+            }
+            spec.stickButtons.getOrNull(1)?.let { b ->
+                list += PadElement(b.label, PadShape.CIRCLE, rx - stickR * 0.9f, sy - stickR * 0.95f, small * 2, small * 2, b.label, b.retroPad)
+            }
+        } else {
+            list += PadElement("dpad", PadShape.CIRCLE, EDGE + dpadR, height - EDGE - dpadR, dpadR * 2, dpadR * 2, "")
+        }
         val cx = width - EDGE - clusterR
-        val cy = height - EDGE - clusterR
+        val cy = if (spec.dualAnalog) top + clusterR else height - EDGE - clusterR
         if (spec.diamond && spec.face.firstOrNull()?.size == 4) {
             val (top, right, bottom, left) = spec.face.first()
             listOf(top to (0f to -spacing), right to (spacing to 0f), bottom to (0f to spacing), left to (-spacing to 0f)).forEach { (b, o) ->
@@ -220,15 +266,22 @@ class VirtualPadModel(
                 }
             }
         }
+        val centerW = if (spec.dualAnalog) pillW * 0.84f else pillW
         spec.center.forEachIndexed { i, b ->
-            val x = width / 2 + (i - (spec.center.size - 1) / 2f) * (pillW + 24f)
-            list += PadElement(b.label, PadShape.PILL, x, height - EDGE / 2 - pillH / 2, pillW, pillH, b.label, b.retroPad, b.highlighted)
+            val x = width / 2 + (i - (spec.center.size - 1) / 2f) * (centerW + 24f)
+            list += PadElement(b.label, PadShape.PILL, x, height - EDGE / 2 - pillH / 2, centerW, pillH, b.label, b.retroPad, b.highlighted)
         }
         // Ombros: pares (esquerdo, direito) em fileiras de cima para baixo (L1 R1, depois L2 R2).
+        // Com dois analógicos, numa fileira só: L1 L2 na esquerda, R2 R1 na direita.
         spec.shoulders.forEachIndexed { i, b ->
+            val inner = (i / 2) * (shW + SHOULDER_GAP)
             val x = if (i % 2 == 0) EDGE + shW / 2 else width - EDGE - shW / 2
             val y = EDGE + shH / 2 + (i / 2) * (shH + SHOULDER_GAP)
-            list += PadElement(b.label, PadShape.PILL, x, y, shW, shH, b.label, b.retroPad)
+            if (spec.dualAnalog) {
+                list += PadElement(b.label, PadShape.PILL, if (i % 2 == 0) x + inner else x - inner, EDGE + shH / 2, shW, shH, b.label, b.retroPad)
+            } else {
+                list += PadElement(b.label, PadShape.PILL, x, y, shW, shH, b.label, b.retroPad)
+            }
         }
         list += PadElement("menu", PadShape.CIRCLE, width / 2, EDGE / 2 + MENU_RADIUS, MENU_RADIUS * 2, MENU_RADIUS * 2, "☰")
         // Posições personalizadas, sempre dentro da tela.
@@ -240,6 +293,8 @@ class VirtualPadModel(
             )
         }
         dpad = placed.first { it.id == "dpad" }
+        leftStick = placed.firstOrNull { it.id == "lstick" }
+        rightStick = placed.firstOrNull { it.id == "rstick" }
         // Setas e teclado numérico: botões de direção em volta do centro do direcional (movem juntos).
         elements = placed + directionButtons(dpad, style)
     }
@@ -277,13 +332,56 @@ class VirtualPadModel(
         var ox: Float? = null
         var oy: Float? = null
         var menu = false
+        var lx = 0f; var ly = 0f; var rx = 0f; var ry = 0f
+        var lox: Float? = null; var loy: Float? = null; var rox: Float? = null; var roy: Float? = null
+        var aiming = false
         val r = dpad.width / 2
-        val others = elements.filter { it !== dpad && it.dir == null }
+        val others = elements.filter { it !== dpad && it.dir == null && it !== leftStick && it !== rightStick }
+        /** Analógico: o pino nasce onde o dedo encostou (dentro da área do analógico) e segue o dedo. */
+        fun stick(s: PadElement, t: Touch): Triple<Float, Float, Pair<Float, Float>> {
+            val sr = s.width / 2
+            val vx = t.x - t.startX
+            val vy = t.y - t.startY
+            val len = hypot(vx, vy)
+            if (len < sr * STICK_DEADZONE) return Triple(0f, 0f, t.startX to t.startY)
+            val k = minOf(1f, len / (sr * 0.8f))
+            return Triple(vx / len * k, vy / len * k, t.startX to t.startY)
+        }
         fun merge(d: Pair<Int, Int>) {
             if (d.first != 0) dx = d.first
             if (d.second != 0) dy = d.second
         }
         for (t in touches) {
+            if (dual) {
+                val ls = leftStick
+                val rs = rightStick
+                if (ls != null && hypot(t.startX - ls.x, t.startY - ls.y) <= ls.width / 2 * STICK_ZONE &&
+                    others.none { it.hit(t.startX, t.startY, 0f) }
+                ) {
+                    val (x, y, o) = stick(ls, t); lx = x; ly = y; lox = o.first; loy = o.second
+                    continue
+                }
+                if (rs != null && hypot(t.startX - rs.x, t.startY - rs.y) <= rs.width / 2 * STICK_ZONE &&
+                    others.none { it.hit(t.startX, t.startY, 0f) }
+                ) {
+                    val (x, y, o) = stick(rs, t); rx = x; ry = y; rox = o.first; roy = o.second
+                    continue
+                }
+                // Mira: arrastar na área livre da direita é o analógico direito (relativo a onde encostou).
+                if (aim && t.startX > width * 0.5f && t.startY > EDGE + SHOULDER_H &&
+                    elements.none { it.hit(t.startX, t.startY, HIT_MARGIN) }
+                ) {
+                    val vx = (t.x - t.startX) / AIM_RANGE
+                    val vy = (t.y - t.startY) / AIM_RANGE
+                    val len = hypot(vx, vy)
+                    if (len > 0.08f) {
+                        val k = minOf(1f, len) / len
+                        rx = vx * k; ry = vy * k
+                    }
+                    aiming = true
+                    continue
+                }
+            }
             when (style) {
                 DirectionStyle.FLOATING, DirectionStyle.SWIPE -> if (inDirectionZone(t.startX, t.startY, others)) {
                     val vx = t.x - t.startX
@@ -327,12 +425,13 @@ class VirtualPadModel(
             val hit = others.filter { it.hit(t.x, t.y, HIT_MARGIN) }.minByOrNull { hypot(t.x - it.x, t.y - it.y) } ?: continue
             if (hit.id == "menu") menu = true else hit.button?.let(buttons::add)
         }
-        return PadState(buttons, dx, dy, menu, kx, ky, ox, oy)
+        return PadState(buttons, dx, dy, menu, kx, ky, ox, oy, lx, ly, rx, ry, lox, loy, rox, roy, aiming)
     }
 
     /** Analógico flutuante / deslizar: metade esquerda, abaixo do topo, fora dos outros botões. */
     private fun inDirectionZone(x: Float, y: Float, others: List<PadElement>): Boolean =
-        x < width * 0.45f && y > height * 0.22f && others.none { it.hit(x, y, HIT_MARGIN) }
+        x < width * 0.45f && y > height * 0.22f && others.none { it.hit(x, y, HIT_MARGIN) } &&
+            leftStick?.let { hypot(x - it.x, y - it.y) > it.width / 2 * STICK_ZONE } != false
 
     /** Elemento mais perto de um toque (editor de posições). */
     fun elementAt(px: Float, py: Float): PadElement? =
@@ -354,6 +453,15 @@ class VirtualPadModel(
         const val MENU_RADIUS = 24f
         const val HIT_MARGIN = 10f
         const val SWIPE_DEADZONE = 16f
+        /** Dois analógicos: direcional menor (70%), analógicos e botões L3/R3. */
+        const val DUAL_DPAD = 0.7f
+        const val STICK_RADIUS = 64f
+        const val STICK_BUTTON_RADIUS = 21f
+        /** Área de toque do analógico (o dedo pode encostar um pouco fora do círculo). */
+        const val STICK_ZONE = 1.35f
+        const val STICK_DEADZONE = 0.12f
+        /** Mira: arrastar este tanto (dp) a partir de onde encostou = analógico no máximo. */
+        const val AIM_RANGE = 70f
 
         /** Só 4 direções: vale o eixo mais forte. */
         fun direction4(dx: Float, dy: Float, radius: Float = DPAD_RADIUS): Pair<Int, Int> {
