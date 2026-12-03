@@ -1,0 +1,29 @@
+name: Conferir assinatura oficial
+on:
+  push:
+    branches: [codex/verificar-assinatura-oficial-301]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Conferir certificado da versão 1.19.2
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -eu
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then echo "::error::Configuração de assinatura ausente: $name"; exit 1; fi
+          done
+          umask 077
+          file="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$file"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$file"
+          digest=$(keytool -exportcert -keystore "$file" -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" | sha256sum | cut -d' ' -f1)
+          [[ "$digest" == "91f2972aed98241fb2efb39cfb9e78641c8c53dc42fa993da3df8bbeb8f7d787" ]] || { echo "::error::O certificado difere da edição oficial."; exit 1; }
+          echo "Certificado oficial confirmado."
