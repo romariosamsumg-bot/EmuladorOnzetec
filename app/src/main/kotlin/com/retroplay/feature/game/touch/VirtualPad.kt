@@ -78,8 +78,8 @@ object VirtualPadSpecs {
                 shoulders = listOf(of(RetroPadButton.L), of(RetroPadButton.R), of(RetroPadButton.L2), of(RetroPadButton.R2)),
                 center = listOf(of(RetroPadButton.SELECT), of(RetroPadButton.START)),
             )
-            // Nintendinho, Game Boy e Game Boy Color: B e A lado a lado (A à direita), Select e Start.
-            SystemRegistry.Ids.NES, SystemRegistry.Ids.GAME_BOY, SystemRegistry.Ids.GAME_BOY_COLOR -> VirtualPadSpec(
+            // Nintendinho: B e A lado a lado (A à direita), Select e Start.
+            SystemRegistry.Ids.NES -> VirtualPadSpec(
                 face = listOf(listOf(of(RetroPadButton.B), of(RetroPadButton.A))),
                 center = listOf(of(RetroPadButton.SELECT), of(RetroPadButton.START)),
             )

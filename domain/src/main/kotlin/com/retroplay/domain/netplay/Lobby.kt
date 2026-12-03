@@ -160,7 +160,10 @@ class LobbyHost(
             }
         } else null
         if (index == null) {
-            runCatching { ch.send(ControlMessage.of(LobbyMsg.REJECT, "why" to (reject ?: RejectReason.FULL).name)) }
+            // Junto vai o jogo da sala: quem não tem o arquivo certo vê qual jogo precisa.
+            runCatching {
+                ch.send(ControlMessage.of(LobbyMsg.REJECT, "why" to (reject ?: RejectReason.FULL).name, "title" to title, "sys" to system, "fp" to fingerprint))
+            }
             ch.close()
             return
         }
@@ -227,7 +230,8 @@ class LobbyHost(
 sealed interface LobbyClientState {
     data object Connecting : LobbyClientState
     data class Joined(val index: Int, val core: String = "") : LobbyClientState
-    data class Rejected(val reason: RejectReason) : LobbyClientState
+    /** Recusado; [title], [system] e [fingerprint] dizem qual é o jogo da sala. */
+    data class Rejected(val reason: RejectReason, val title: String = "", val system: String = "", val fingerprint: String = "") : LobbyClientState
     data class Started(val index: Int, val start: NetplayStart) : LobbyClientState
     /** A sala fechou ou a conexão caiu. */
     data object Closed : LobbyClientState
@@ -276,7 +280,10 @@ class LobbyClient(
                     when (msg.type) {
                         LobbyMsg.WELCOME -> { index = msg.int("i", -1); _state.value = LobbyClientState.Joined(index, msg["core"].orEmpty()) }
                         LobbyMsg.REJECT -> {
-                            _state.value = LobbyClientState.Rejected(runCatching { RejectReason.valueOf(msg["why"].orEmpty()) }.getOrDefault(RejectReason.UNKNOWN))
+                            _state.value = LobbyClientState.Rejected(
+                                runCatching { RejectReason.valueOf(msg["why"].orEmpty()) }.getOrDefault(RejectReason.UNKNOWN),
+                                msg["title"].orEmpty(), msg["sys"].orEmpty(), msg["fp"].orEmpty(),
+                            )
                             break
                         }
                         LobbyMsg.PLAYERS -> _players.value = playersFrom(msg)

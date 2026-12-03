@@ -62,13 +62,14 @@ fun MobileNetplay(nav: MobileNav, viewModel: NetplayViewModel = hiltViewModel())
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     LaunchGamesEffect(viewModel.launcher)
     var askAddress by remember { mutableStateOf(false) }
+    var picking by remember { mutableStateOf(false) }
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         topBar = { TopAppBar(title = { Text(stringResource(R.string.np_play_with_friends)) }, navigationIcon = { BackButton(nav) }) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().testTag("screen_netplay")) {
             when (ui.mode) {
-                NetplayMode.BROWSE -> Browse(ui, viewModel, onAddress = { askAddress = true })
+                NetplayMode.BROWSE -> Browse(ui, viewModel, onAddress = { askAddress = true }, onPick = { picking = true })
                 NetplayMode.HOSTING -> Hosting(ui, onStart = viewModel::startGame, onClose = viewModel::leave)
                 NetplayMode.JOINING, NetplayMode.JOINED -> Joined(ui, onLeave = viewModel::leave)
             }
@@ -77,6 +78,34 @@ fun MobileNetplay(nav: MobileNav, viewModel: NetplayViewModel = hiltViewModel())
     if (askAddress) AddressDialog(onDismiss = { askAddress = false }) { address ->
         askAddress = false
         viewModel.joinAddress(address)
+    }
+    if (picking) GamePicker(ui.games, onDismiss = { picking = false }, onAdd = { picking = false; nav.library() }) { g ->
+        picking = false
+        viewModel.pickGame(g)
+    }
+    ui.missing?.let { m ->
+        AlertDialog(
+            onDismissRequest = viewModel::dismissProblem,
+            icon = { Icon(painterResource(R.drawable.ic_ui_netplay), null) },
+            title = { Text(stringResource(R.string.np_missing_title)) },
+            text = {
+                Column(Modifier.testTag("np_missing"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                            Text(m.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("np_missing_title"))
+                            if (m.systemName.isNotEmpty()) Text(m.systemName, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    Hint(stringResource(if (m.otherVersion) R.string.np_missing_other_version else R.string.np_missing_body))
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { viewModel.dismissProblem(); nav.library() }, modifier = Modifier.testTag("np_missing_add")) {
+                    Text(stringResource(R.string.mobile_add_games))
+                }
+            },
+            dismissButton = { TextButton(onClick = viewModel::dismissProblem) { Text(stringResource(R.string.np_close)) } },
+        )
     }
     ui.problem?.let { p ->
         AlertDialog(
@@ -100,7 +129,7 @@ private fun problemText(p: NetplayProblem) = when (p) {
 }
 
 @Composable
-private fun Browse(ui: NetplayUi, vm: NetplayViewModel, onAddress: () -> Unit) {
+private fun Browse(ui: NetplayUi, vm: NetplayViewModel, onAddress: () -> Unit, onPick: () -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val game = ui.game
         if (game != null) item(key = "game") {
@@ -117,8 +146,15 @@ private fun Browse(ui: NetplayUi, vm: NetplayViewModel, onAddress: () -> Unit) {
                     if (!supported) Caption(stringResource(R.string.np_problem_unsupported))
                 }
             }
-        } else item(key = "hint") {
-            Hint(stringResource(R.string.np_pick_game_hint))
+        } else item(key = "pick") {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Hint(stringResource(R.string.np_how))
+                    Button(onClick = onPick, enabled = ui.ready, modifier = Modifier.fillMaxWidth().testTag("np_create")) {
+                        Text(stringResource(R.string.np_create))
+                    }
+                }
+            }
         }
         item(key = "h_rooms") {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -144,10 +180,9 @@ private fun RoomCard(r: RoomUi, onJoin: () -> Unit) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(r.room.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Caption(stringResource(R.string.np_room_line, r.room.hostName.ifBlank { "?" }, r.room.players, r.room.maxPlayers))
-                if (!r.sameGame) Caption(stringResource(R.string.np_other_game), color = MaterialTheme.colorScheme.error)
             }
             Spacer(Modifier.width(12.dp))
-            FilledTonalButton(onClick = onJoin, enabled = r.sameGame && !r.full) {
+            FilledTonalButton(onClick = onJoin, enabled = !r.full, modifier = Modifier.testTag("np_join_${r.room.code}")) {
                 Text(stringResource(if (r.full) R.string.np_full else R.string.np_join))
             }
         }
@@ -236,3 +271,24 @@ private fun AddressDialog(onDismiss: () -> Unit, onJoin: (String) -> Unit) {
 @Composable
 private fun Hint(text: String) =
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+/** Escolher o jogo da sala (só os que dá para jogar em grupo). */
+@Composable
+private fun GamePicker(games: List<com.retroplay.domain.library.Game>, onDismiss: () -> Unit, onAdd: () -> Unit, onPick: (com.retroplay.domain.library.Game) -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.np_pick_title)) },
+        text = {
+            if (games.isEmpty()) Hint(stringResource(R.string.np_pick_empty))
+            else LazyColumn(Modifier.fillMaxWidth().testTag("np_pick_list")) {
+                items(games, key = { it.id }) { g ->
+                    TextButton(onClick = { onPick(g) }, modifier = Modifier.fillMaxWidth().testTag("np_pick_${g.id}")) {
+                        Text(g.title, modifier = Modifier.fillMaxWidth(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        },
+        confirmButton = { if (games.isEmpty()) TextButton(onClick = onAdd) { Text(stringResource(R.string.mobile_add_games)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.np_cancel)) } },
+    )
+}

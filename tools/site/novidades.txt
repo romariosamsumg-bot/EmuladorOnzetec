@@ -1,6 +1,7 @@
 # Novidades da versão (uma por linha). Aparecem no aviso de atualização do app.
 # Linhas começando com # são ignoradas.
-Jogar com amigos (celular): até 4 pessoas, cada uma no seu celular, no mesmo Wi-Fi
-Crie a sala na tela do jogo; os amigos veem a sala sozinhos ou entram pelo endereço
-Todos precisam ter o mesmo arquivo do jogo; o jogo nunca é enviado entre os celulares
-Na partida em grupo: selo com jogadores e atraso, aviso de espera e pausa para todos
+Jogar com amigos agora fica na Início: botão laranja no topo, no lugar do perfil
+Criar sala sem abrir um jogo antes: escolha o jogo na hora
+Sem o jogo da sala? Um aviso mostra o nome do jogo e o console certos
+Highlight agora se chama Destaque, e Print virou Screenshot
+Game Boy e Game Boy Color saíram: o Game Boy Advance continua

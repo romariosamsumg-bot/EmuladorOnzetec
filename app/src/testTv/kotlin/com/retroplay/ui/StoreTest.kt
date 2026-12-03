@@ -36,8 +36,8 @@ import javax.inject.Inject
 internal fun fakeEntries() = listOf(
     StoreEntry("nes/Exemplo A.nes", "Exemplo A", SystemId("nes"), "2024", "Estúdio Fictício", "CC BY 4.0", "https://exemplo.invalid/a",
         "Jogo de plataforma fictício usado só nos testes.", null, "https://exemplo.invalid/a.nes", "Exemplo A.nes", 40_976, "a".repeat(64)),
-    StoreEntry("gb/Exemplo B.gb", "Exemplo B", SystemId("gb"), "2023", "Autora Fictícia", "MIT", "https://exemplo.invalid/b",
-        "Quebra-cabeça fictício usado só nos testes.", null, "https://exemplo.invalid/b.gb", "Exemplo B.gb", 262_144, "b".repeat(64)),
+    StoreEntry("gba/Exemplo B.gba", "Exemplo B", SystemId("gba"), "2023", "Autora Fictícia", "MIT", "https://exemplo.invalid/b",
+        "Quebra-cabeça fictício usado só nos testes.", null, "https://exemplo.invalid/b.gba", "Exemplo B.gba", 262_144, "b".repeat(64)),
     StoreEntry("megadrive/Exemplo C.md", "Exemplo C", SystemId("megadrive"), "2022", "Grupo Fictício", "Freeware", "https://exemplo.invalid/c",
         null, null, "https://exemplo.invalid/c.md", "Exemplo C.md", 1_048_576, "c".repeat(64)),
 )
@@ -107,7 +107,7 @@ class StoreTest {
         countIs(3)
         screenshot("45_loja_lista")
         // Filtro por console.
-        click("store_sys_gb")
+        click("store_sys_gba")
         countIs(1)
         click("store_sys_all")
         // Busca pelo teclado do controle (nome do jogo ou do autor): "grupo".

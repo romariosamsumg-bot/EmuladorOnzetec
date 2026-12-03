@@ -47,6 +47,14 @@ enum class NetplayMode { BROWSE, HOSTING, JOINING, JOINED }
 /** Por que não deu para entrar ou criar a sala. */
 enum class NetplayProblem { DIFFERENT_GAME, FULL, VERSION, STARTED, UNREACHABLE, CLOSED, NO_GAME, PORT_BUSY, UNSUPPORTED }
 
+/** Quem quer entrar não tem o jogo da sala: o aviso recomenda o jogo certo. */
+data class MissingGame(
+    val title: String,
+    val systemName: String,
+    /** Tem um jogo com o mesmo nome, mas o arquivo é de outra versão (região, revisão…). */
+    val otherVersion: Boolean,
+)
+
 data class NetplayUi(
     val game: Game? = null,
     val system: GameSystem? = null,
@@ -60,6 +68,9 @@ data class NetplayUi(
     val hostName: String = "",
     val problem: NetplayProblem? = null,
     val localAddress: String? = null,
+    val missing: MissingGame? = null,
+    /** Jogos da biblioteca que dá para jogar em grupo (para criar a sala sem abrir um jogo antes). */
+    val games: List<Game> = emptyList(),
 )
 
 /**
@@ -100,6 +111,12 @@ class NetplayViewModel @Inject constructor(
             }
             _ui.update { it.copy(ready = true) }
             startListening()
+            val playable = withContext(Dispatchers.IO) {
+                runCatching { library.observeAll().first() }.getOrDefault(emptyList())
+                    .filter { g -> g.systemId?.let { Netplay.supports(it) } == true }
+                    .sortedBy { it.title.lowercase() }
+            }
+            _ui.update { it.copy(games = playable) }
         }
     }
 
@@ -122,7 +139,24 @@ class NetplayViewModel @Inject constructor(
         }
     }
 
-    fun dismissProblem() = _ui.update { it.copy(problem = null) }
+    fun dismissProblem() = _ui.update { it.copy(problem = null, missing = null) }
+
+    /** Escolhe o jogo da sala (quando a tela foi aberta pela Início, sem jogo). */
+    fun pickGame(game: Game) {
+        val system = game.systemId?.let { catalog.byId(it) } ?: return
+        viewModelScope.launch {
+            _ui.update { it.copy(game = game, system = system, ready = false) }
+            fingerprint = withContext(Dispatchers.IO) { RomFingerprint.of(context, game.uri, game.sizeBytes) }
+            refreshRooms()
+            _ui.update { it.copy(ready = true) }
+            createRoom()
+        }
+    }
+
+    private fun refreshRooms() {
+        val fp = fingerprint
+        _ui.update { s -> s.copy(rooms = s.rooms.map { it.copy(sameGame = fp == null || it.room.fingerprint == fp) }) }
+    }
 
     // ------------------------------------------------------------------ anfitrião
 
@@ -168,24 +202,58 @@ class NetplayViewModel @Inject constructor(
 
     // ------------------------------------------------------------------ convidado
 
-    fun join(room: RoomInfo) = joinAddress(room.address, room.port, room.system)
+    /**
+     * Entra numa sala achada no Wi-Fi. Se o jogo aberto não for o da sala, procura na biblioteca o
+     * mesmo arquivo; se não houver, mostra qual jogo é preciso ter.
+     */
+    fun join(room: RoomInfo) {
+        viewModelScope.launch {
+            val current = _ui.value.game
+            if (current != null && fingerprint == room.fingerprint) {
+                connect(room.address, room.port, current, room.fingerprint)
+                return@launch
+            }
+            val found = findGame(SystemId(room.system), room.fingerprint)
+            if (found != null) connect(room.address, room.port, found, room.fingerprint)
+            else showMissing(room.title, room.system)
+        }
+    }
 
-    fun joinAddress(address: String, port: Int = Netplay.LOBBY_PORT, systemHint: String? = null) {
+    /** Entra pelo endereço (quando a sala não aparece na lista). */
+    fun joinAddress(address: String, port: Int = Netplay.LOBBY_PORT) {
         val target = address.trim()
         if (target.isEmpty()) return
+        _ui.value.rooms.firstOrNull { it.room.address == target }?.let { return join(it.room) }
         viewModelScope.launch {
-            // Sem jogo aberto (procurando salas): acha na biblioteca o arquivo igual ao da sala.
+            val game = _ui.value.game
+            // Sem jogo escolhido: a sala recusa e diz qual é o jogo; aí procuramos na biblioteca.
+            connect(target, port, game, if (game != null) fingerprint.orEmpty() else "")
+        }
+    }
+
+    private suspend fun showMissing(title: String, systemId: String) {
+        val system = catalog.byId(SystemId(systemId))
+        val norm = title.normalized()
+        val other = norm.isNotEmpty() && withContext(Dispatchers.IO) {
+            runCatching { library.observeAll().first() }.getOrDefault(emptyList()).any { g -> g.systemId?.value == systemId && g.title.normalized() == norm }
+        }
+        leaveQuietly()
+        _ui.update {
+            it.copy(
+                mode = NetplayMode.BROWSE, players = emptyList(), problem = null,
+                missing = MissingGame(title.ifBlank { "?" }, system?.displayName.orEmpty(), other),
+            )
+        }
+    }
+
+    private fun connect(target: String, port: Int, game: Game?, fp: String) {
+        viewModelScope.launch {
             val me = me()
-            val game = _ui.value.game ?: systemHint?.let { sys ->
-                val room = _ui.value.rooms.firstOrNull { it.room.address == target }?.room
-                room?.let { findGame(SystemId(sys), it.fingerprint) }
-            }
-            val fp = (if (_ui.value.game != null) fingerprint else game?.let { g -> withContext(Dispatchers.IO) { RomFingerprint.of(context, g.uri, g.sizeBytes) } })
-            if (game == null || fp == null) { _ui.update { it.copy(problem = NetplayProblem.NO_GAME) }; return@launch }
-            val system = game.systemId?.let { catalog.byId(it) } ?: return@launch
-            if (!Netplay.supports(system.id)) { _ui.update { it.copy(problem = NetplayProblem.UNSUPPORTED) }; return@launch }
+            val system = game?.systemId?.let { catalog.byId(it) }
+            if (system != null && !Netplay.supports(system.id)) { _ui.update { it.copy(problem = NetplayProblem.UNSUPPORTED) }; return@launch }
             leaveQuietly()
-            _ui.update { it.copy(game = game, system = system, mode = NetplayMode.JOINING, problem = null, players = emptyList()) }
+            if (game != null && game.id != _ui.value.game?.id) fingerprint = fp
+            _ui.update { it.copy(game = game ?: it.game, system = system ?: it.system, mode = NetplayMode.JOINING, problem = null, missing = null, players = emptyList()) }
             val c = withContext(Dispatchers.IO) { LobbyClient(target, me, fp, port) }
             client = c
             clientJob = viewModelScope.launch {
@@ -195,7 +263,11 @@ class NetplayViewModel @Inject constructor(
                     when (st) {
                         LobbyClientState.Connecting -> Unit
                         is LobbyClientState.Joined -> { core = st.core; _ui.update { it.copy(mode = NetplayMode.JOINED, myIndex = st.index) } }
-                        is LobbyClientState.Rejected -> fail(
+                        is LobbyClientState.Rejected -> if (st.reason == RejectReason.DIFFERENT_GAME && st.fingerprint.isNotEmpty()) {
+                            leaveQuietly()
+                            val found = findGame(SystemId(st.system), st.fingerprint)
+                            if (found != null) connect(target, port, found, st.fingerprint) else showMissing(st.title, st.system)
+                        } else fail(
                             when (st.reason) {
                                 RejectReason.DIFFERENT_GAME -> NetplayProblem.DIFFERENT_GAME
                                 RejectReason.FULL -> NetplayProblem.FULL
@@ -249,10 +321,14 @@ class NetplayViewModel @Inject constructor(
 
     private suspend fun findGame(system: SystemId, fp: String): Game? = withContext(Dispatchers.IO) {
         val size = fp.substringBefore('-').toLongOrNull() ?: return@withContext null
-        library.observeGames(system).first()
+        runCatching { library.observeGames(system).first() }.getOrDefault(emptyList())
             .filter { it.sizeBytes == size }
             .firstOrNull { RomFingerprint.of(context, it.uri, it.sizeBytes) == fp }
     }
+
+    /** Nome sem região/revisão e pontuação, para achar "o mesmo jogo, outra versão". */
+    private fun String.normalized(): String =
+        lowercase().replace(Regex("[(\\[].*?[)\\]]"), " ").replace(Regex("[^a-z0-9]+"), " ").trim()
 
     private suspend fun me(): LobbyPlayer {
         val p = runCatching { profiles.active.first() }.getOrNull()

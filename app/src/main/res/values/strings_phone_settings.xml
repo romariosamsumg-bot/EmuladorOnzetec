@@ -31,6 +31,6 @@
     <string name="adv_network_desc">Envio de jogos pela rede</string>
     <string name="adv_storage_desc">Espaço usado, backup e limpeza</string>
     <string name="mobile_tab_library_short">Jogos</string>
-    <string name="settings_media_desc">Prints e vídeos dos seus jogos</string>
+    <string name="settings_media_desc">Screenshots e vídeos dos seus jogos</string>
     <string name="scope_hint_phone">Escolha um console para mudar só ele.</string>
 </resources>

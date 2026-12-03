@@ -29,8 +29,6 @@ object SystemRegistry : SystemCatalog {
         val ARCADE = SystemId("arcade")
         val PLAYSTATION = SystemId("psx")
         val NES = SystemId("nes")
-        val GAME_BOY = SystemId("gb")
-        val GAME_BOY_COLOR = SystemId("gbc")
         val GBA = SystemId("gba")
         val ATARI_2600 = SystemId("atari2600")
         /** Experimental: só no app de celular, em aparelhos de 64 bits (ver [SystemRegistry.withExperimental]). */
@@ -186,7 +184,6 @@ object SystemRegistry : SystemCatalog {
         folderAliases = setOf("playstation", "psx", "ps1", "psone", "playstation1", "sonyplaystation", "ps"),
     )
 
-    private val gambatte = CoreDescriptor("gambatte", "Gambatte", "Preciso e leve. Recomendado.")
     private fun twoButtons() = ControllerLayout(
         listOf(ConsoleButton("B", B), ConsoleButton("A", A), ConsoleButton("Select", SELECT), ConsoleButton("Start", START)),
     )
@@ -207,36 +204,6 @@ object SystemRegistry : SystemCatalog {
         coverAspect = 0.73f,
         libretroDatabaseName = "Nintendo - Nintendo Entertainment System",
         folderAliases = setOf("nes", "nintendinho", "famicom", "nintendo", "nintendoentertainmentsystem", "fc"),
-    )
-
-    val GAME_BOY = GameSystem(
-        id = Ids.GAME_BOY,
-        displayName = "Game Boy",
-        shortName = "GB",
-        releaseYear = 1989,
-        extensions = setOf("gb", "zip", "7z"),
-        cores = listOf(gambatte),
-        controllerLayout = twoButtons(),
-        accentColor = 0xFF8BAC0F,
-        iconKey = "handheld",
-        coverAspect = 0.97f,
-        libretroDatabaseName = "Nintendo - Game Boy",
-        folderAliases = setOf("gb", "gameboy", "dmg"),
-    )
-
-    val GAME_BOY_COLOR = GameSystem(
-        id = Ids.GAME_BOY_COLOR,
-        displayName = "Game Boy Color",
-        shortName = "GBC",
-        releaseYear = 1998,
-        extensions = setOf("gbc", "zip", "7z"),
-        cores = listOf(gambatte),
-        controllerLayout = twoButtons(),
-        accentColor = 0xFF7B3FC4,
-        iconKey = "handheld",
-        coverAspect = 0.97f,
-        libretroDatabaseName = "Nintendo - Game Boy Color",
-        folderAliases = setOf("gbc", "gameboycolor", "gameboycolour", "cgb"),
     )
 
     val GBA = GameSystem(
@@ -328,7 +295,7 @@ object SystemRegistry : SystemCatalog {
     /** Consoles experimentais (ainda fora de [all]). */
     val experimental: List<GameSystem> = listOf(PLAYSTATION_2)
 
-    override val all: List<GameSystem> = listOf(SNES, MEGA_DRIVE, MASTER_SYSTEM, ARCADE, PLAYSTATION, NES, GAME_BOY, GAME_BOY_COLOR, GBA, ATARI_2600)
+    override val all: List<GameSystem> = listOf(SNES, MEGA_DRIVE, MASTER_SYSTEM, ARCADE, PLAYSTATION, NES, GBA, ATARI_2600)
 
     /** Acha também os experimentais (jogos de PS2 já na biblioteca continuam com nome e capa). */
     override fun byId(id: SystemId): GameSystem? = all.firstOrNull { it.id == id } ?: experimental.firstOrNull { it.id == id }

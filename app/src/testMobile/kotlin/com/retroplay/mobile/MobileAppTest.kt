@@ -141,6 +141,20 @@ class MobileAppTest {
     }
 
     @Test
+    fun jogar_com_amigos_pela_inicio_escolhe_o_jogo() {
+        seed()
+        waitFor("hero")
+        tap("home_friends")
+        waitFor("screen_netplay")
+        node("np_searching").assertIsDisplayed()
+        screenshot("31_amigos_pela_inicio")
+        tap("np_create")
+        waitFor("np_pick_list")
+        node("np_pick_1").assertIsDisplayed()
+        screenshot("32_amigos_escolher_jogo")
+    }
+
+    @Test
     fun abas_consoles_busca_favoritos_e_ajustes() {
         seed()
         tap("tab_library")
@@ -304,15 +318,15 @@ class MobileAppTest {
                     "https://exemplo.invalid/a", "Jogo fictício usado só nos testes.", null, "https://exemplo.invalid/a.nes", "Exemplo A.nes", 40_976, "a".repeat(64),
                 ),
                 com.retroplay.feature.store.StoreEntry(
-                    "gb/Exemplo B.gb", "Exemplo B", com.retroplay.domain.system.SystemId("gb"), "2023", "Autora Fictícia", "MIT",
-                    "https://exemplo.invalid/b", null, null, "https://exemplo.invalid/b.gb", "Exemplo B.gb", 262_144, "b".repeat(64),
+                    "gba/Exemplo B.gba", "Exemplo B", com.retroplay.domain.system.SystemId("gba"), "2023", "Autora Fictícia", "MIT",
+                    "https://exemplo.invalid/b", null, null, "https://exemplo.invalid/b.gba", "Exemplo B.gba", 262_144, "b".repeat(64),
                 ),
             ),
         )
         waitFor("store_list")
-        tap("store_action_gb/Exemplo B.gb")
+        tap("store_action_gba/Exemplo B.gba")
         compose.waitUntil(5_000) { compose.onAllNodes(androidx.compose.ui.test.hasText("Baixando 50%"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         screenshot("19_loja_lista")
-        assertEquals(listOf("gb/Exemplo B.gb"), store.requested)
+        assertEquals(listOf("gba/Exemplo B.gba"), store.requested)
     }
 }

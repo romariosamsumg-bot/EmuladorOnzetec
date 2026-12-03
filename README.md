@@ -27,8 +27,6 @@ A biblioteca, os núcleos, os saves, os perfis e o jogo em si são os mesmos.
 | Arcade (fliperama, inclusive Neo Geo) | mame2000 (MAME 0.37) | fbneo, mame2003_plus | .zip .7z (romsets) — jogos de Neo Geo exigem `neogeo.zip` |
 | PlayStation | pcsx_rearmed (PCSX ReARMed) | — | .chd .pbp .cue (+ trilhas .bin) .iso .m3u .zip .7z — BIOS recomendada (`scph5501.bin`) |
 | Nintendinho (NES / Famicom) | fceumm (FCEUmm) | nestopia | .nes .unf .unif .zip .7z |
-| Game Boy | gambatte | — | .gb .zip .7z (colorido automático nos jogos com paleta oficial) |
-| Game Boy Color | gambatte | — | .gbc .zip .7z |
 | Game Boy Advance | mgba (mGBA) | vba_next (mais leve) | .gba .zip .7z — roda sem BIOS |
 | Atari 2600 | stella2014 (Stella 2014) | stella | .a26 .bin .zip .7z — um .bin de até 64 KB é Atari; maior, Mega Drive |
 | PlayStation 2 (só no app de celular, aparelhos de 64 bits) | armsx2 (ARMSX2, do PCSX2) com a BIOS; sem BIOS, play (Play!) | play | .iso .chd .cso .zso — BIOS do PS2 (4 MB) na pasta BIOS para o ARMSX2 |
@@ -118,8 +116,9 @@ Para atualizar, instale o APK novo por cima (os jogos, saves e configurações f
    visibilidade e vibração.
 
 7. **Jogar com amigos** (até 4 celulares no mesmo Wi-Fi, cada um com o mesmo arquivo do jogo):
-   em Detalhes, **Jogar com amigos → Criar sala**; os amigos entram em **Ajustes → Jogar com
-   amigos** (a sala aparece sozinha, ou use **Entrar pelo endereço**). O jogo nunca é enviado entre
+   na Início, o botão redondo laranja do topo abre **Jogar com amigos → Criar sala** (escolha o
+   jogo); os amigos abrem o mesmo botão e a sala aparece sozinha (ou use **Entrar pelo endereço**).
+   Quem não tiver o jogo vê um aviso com o nome do jogo e o console que precisa adicionar. O jogo nunca é enviado entre
    os celulares: cada um roda o seu, e só os botões vão pela rede (modo lockstep, portas 45710–45712).
    Não vale para PlayStation 2.
 
@@ -337,8 +336,8 @@ Transferir jogos, Configurações e **Sair**.
 - **Sair do app**: o item **Sair** do menu, ou **Voltar** com o foco no menu já na Início, abre
   "Sair do Onzetec Games?" com o foco em **Cancelar** (para não fechar sem querer). No celular,
   Voltar na Início faz a mesma pergunta, e há **Sair** no fim dos Ajustes.
-- **Mídia**: prints e highlights salvos durante os jogos, do mais novo para o mais antigo, com
-  filtros Tudo / Prints / Highlights. OK abre em tela cheia (o highlight toca em repetição) com
+- **Mídia**: screenshots e destaques salvos durante os jogos, do mais novo para o mais antigo, com
+  filtros Tudo / Screenshots / Destaques. OK abre em tela cheia (o destaque toca em repetição) com
   Fechar e Apagar; no celular também **Compartilhar**. No celular, a Mídia fica no ícone ▶ da
   barra de cima da Início e em Ajustes. Os arquivos ficam também na galeria: Imagens/Onzetec
   Games e Filmes/Onzetec Games (Android 10+; no 8 e 9, na pasta do app).
@@ -402,7 +401,7 @@ O app responde a cada ação com som, movimento e vibração, como um console:
 
 - **Sons próprios** (originais, gerados por `tools/sound/build_sounds.py`): "tic" ao mover o foco,
   "toc" grave ao bater na borda (não há para onde ir), sons de escolher, voltar, ligar/desligar,
-  sucesso (salvou, print, highlight), erro (PIN errado, falha) e um som de **abrir o jogo**.
+  sucesso (salvou, screenshot, destaque), erro (PIN errado, falha) e um som de **abrir o jogo**.
   Tocados com SoundPool (já carregados na memória, sem atraso).
 - **Música de fundo** original nos menus (loop de 40 s, 96 BPM): entra e sai com fade, para ao
   abrir um jogo e continua do mesmo ponto na volta; pausa se outro app tocar som.
@@ -428,9 +427,9 @@ O app responde a cada ação com som, movimento e vibração, como um console:
   Voltar 5 segundos · Reiniciar · Inserir ficha (Arcade) · Acelerar (2x/4x/8x) · Shader (CRT,
   LCD, Nítido) · **Proporção** (em todos os núcleos: original, pixel perfeito, 4:3, 16:9, tela
   inteira; no PS2 com ARMSX2, widescreen real) · **Controles** · Opções do núcleo · Mostrar FPS ·
-  **Tirar print** · **Highlight**.
+  **Tirar screenshot** · **Destaque**.
 - **Menu do jogo no celular**: painel lateral com ✕ (fechar) e ← (voltar um passo; o gesto
-  Voltar faz o mesmo), atalhos grandes (Continuar, Salvar, Carregar, Print, Sair) e grupos com
+  Voltar faz o mesmo), atalhos grandes (Continuar, Salvar, Carregar, Screenshot, Sair) e grupos com
   ícones (Jogo, Imagem, Controles, Avançado). Funciona por toque e por gamepad.
 - **Central de controles** (menu do jogo → Controles): "Vale para" este jogo, este console ou
   todos; controle na tela (quando aparece, mover/redimensionar botões sobre o jogo, transparência,
@@ -440,12 +439,12 @@ O app responde a cada ação com som, movimento e vibração, como um console:
   núcleo; "pixel perfeito" também avisa os núcleos que têm essa opção.
 - **PS2 com dois analógicos** no controle da tela (direcional separado, L3/R3) e **mirar
   arrastando** na área livre da direita (analógico direito).
-- **Highlight**: enquanto você joga, o app guarda continuamente os últimos 15 s de vídeo (360p,
+- **Destaque**: enquanto você joga, o app guarda continuamente os últimos 15 s de vídeo (360p,
   24 quadros/s) **e do som do jogo** (~7 MB de memória). O som vem de um "grampo" no motor de
   emulação: o app usa uma cópia modificada do LibretroDroid (`third_party/libretrodroid`, GPL-3.0),
-  sem pedir nenhuma permissão. No menu, **Highlight → 5, 10 ou 15 segundos** salva
+  sem pedir nenhuma permissão. No menu, **Destaque → 5, 10 ou 15 segundos** salva
   esse trecho em MP4 na **Mídia**. O tempo com o menu aberto não entra no vídeo. Se o aparelho
-  for fraco e o jogo ficar lento, desligue em Configurações → Vídeo → Highlights.
+  for fraco e o jogo ficar lento, desligue em Configurações → Vídeo → Destaques.
 - **Save automático** ao sair pelo menu e ao apertar Home na TV; ao voltar, o menu aparece.
   Nos detalhes do jogo, **Continuar do save** abre direto no último save; "Continuar jogando"
   na tela inicial mostra a miniatura do último save e o tempo jogado.
@@ -614,7 +613,7 @@ gera o ícone adaptativo (com versão monocromática para os ícones temáticos)
 faixa preta entre eles, ficam em `tools/brand/`:
 
 - `consoles_grid.png`: Super Nintendo, Mega Drive (em cima); Master System, Arcade (embaixo).
-- `consoles_grid2.png`: Nintendinho, Game Boy (em cima); Game Boy Color, Game Boy Advance (embaixo).
+- `consoles_grid2.png`: Nintendinho e Game Boy Advance.
 
 O PlayStation e o Atari 2600 vêm de imagens à parte (`console_psx.png`, `console_atari2600.png`),
 cortadas no centro. Para trocar, substitua o arquivo e rode

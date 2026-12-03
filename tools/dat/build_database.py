@@ -3,8 +3,8 @@
 
 Fontes (baixadas para um cache local na primeira execução):
   * libretro-database (CC BY-SA 4.0): DATs No-Intro + metadados (gênero, ano, desenvolvedora,
-    editora, jogadores) de SNES, Mega Drive, Master System, Nintendinho, Game Boy, Game Boy
-    Color, Game Boy Advance e Atari 2600;
+    editora, jogadores) de SNES, Mega Drive, Master System, Nintendinho, Game Boy Advance
+    e Atari 2600;
   * PlayStation: DAT Redump do libretro-database (nome, região e código do disco, ex.: SLUS-00594;
     o app lê o código do SYSTEM.CNF da imagem, sem calcular o CRC de CDs de 700 MB);
   * Arcade: DAT do MAME 0.37b5 (núcleo MAME 2000) e DAT "Arcade only" do FinalBurn Neo (nomes
@@ -38,8 +38,6 @@ SYSTEMS = {
     "arcade": "MAME",
     "psx": "Sony - PlayStation",
     "nes": "Nintendo - Nintendo Entertainment System",
-    "gb": "Nintendo - Game Boy",
-    "gbc": "Nintendo - Game Boy Color",
     "gba": "Nintendo - Game Boy Advance",
     "atari2600": "Atari - 2600",
 }

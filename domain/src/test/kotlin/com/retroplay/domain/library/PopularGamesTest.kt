@@ -66,7 +66,7 @@ class PopularGamesTest {
 
     @Test
     fun geral_inclui_todo_console_mesmo_sem_jogo_da_lista() {
-        val gb = SystemRegistry.Ids.GAME_BOY
+        val gb = SystemRegistry.Ids.ATARI_2600
         val games = listOf(
             game(1, snes, "Super Mario World"),
             game(2, snes, "Jogo Obscuro"),

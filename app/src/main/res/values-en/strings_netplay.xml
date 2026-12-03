@@ -46,4 +46,10 @@
     <string name="np_problem_closed">The room was closed.</string>
     <string name="np_problem_no_game">This game is not on your phone. Add the same file to your library and try again.</string>
     <string name="np_problem_unsupported">This console cannot be played in a group yet.</string>
+    <string name="np_missing_title">You need this game</string>
+    <string name="np_missing_body">To play together, everyone needs the same game file. Add this game to your library and join the room again.</string>
+    <string name="np_missing_other_version">You have this game, but a different version (another region or revision). To play together, add the same file the room creator is using.</string>
+    <string name="np_close">Close</string>
+    <string name="np_pick_title">Choose the room\'s game</string>
+    <string name="np_pick_empty">No games in your library yet. Add a game to create a room.</string>
 </resources>

@@ -81,18 +81,6 @@ object PadSkins {
             dpad = Color(0xFF1C1C1F), dpadLine = Color(0xFF4A4A50),
             pill = Color(0xFF3B3B40),
         )
-        // Game Boy: botões A/B magenta-escuro.
-        SystemRegistry.Ids.GAME_BOY -> PadSkin(
-            face = emptyMap(), faceDefault = Color(0xFF8E2154),
-            dpad = Color(0xFF26262B), dpadLine = Color(0xFF55555C),
-            pill = Color(0xFF6E6E78),
-        )
-        // Game Boy Color: corpo roxo, botões escuros.
-        SystemRegistry.Ids.GAME_BOY_COLOR -> PadSkin(
-            face = emptyMap(), faceDefault = Color(0xFF2B2140),
-            dpad = Color(0xFF2B2140), dpadLine = Color(0xFF6A4FA0),
-            pill = Color(0xFF5A3F94),
-        )
         // Game Boy Advance: botões lilás-claros com letras escuras, gatilhos L/R.
         SystemRegistry.Ids.GBA -> PadSkin(
             face = emptyMap(), faceDefault = Color(0xFFCFCBE6), faceTextDefault = Color(0xFF2B2650),

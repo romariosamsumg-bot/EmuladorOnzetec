@@ -55,7 +55,6 @@ import com.retroplay.domain.library.CoverUrls
 import com.retroplay.domain.library.Game
 import com.retroplay.domain.library.HomeRow
 import com.retroplay.domain.library.RowType
-import com.retroplay.domain.profile.Profile
 import com.retroplay.domain.system.GameSystem
 import com.retroplay.domain.system.SystemRegistry
 import com.retroplay.feature.home.HomeState
@@ -63,14 +62,13 @@ import com.retroplay.feature.home.HomeViewModel
 import com.retroplay.feature.home.genreName
 import com.retroplay.feature.home.rowTitle
 import com.retroplay.feature.play.LaunchGamesEffect
-import com.retroplay.feature.profiles.ProfileAvatar
 import com.retroplay.navigation.TopLevelDestination
 import com.retroplay.ui.components.consoleCover
 import java.io.File
 import com.retroplay.core.ui.R as UiR
 
 @Composable
-fun MobileHome(nav: MobileNav, profile: Profile?, onSwitchProfile: (() -> Unit)?, viewModel: HomeViewModel = hiltViewModel()) {
+fun MobileHome(nav: MobileNav, viewModel: HomeViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchGamesEffect(viewModel.launcher)
     val update = com.retroplay.feature.update.rememberUpdateBanner(hiltViewModel())
@@ -78,8 +76,7 @@ fun MobileHome(nav: MobileNav, profile: Profile?, onSwitchProfile: (() -> Unit)?
         update = update,
         onMedia = nav::media,
         state = state,
-        profile = profile,
-        onSwitchProfile = onSwitchProfile,
+        onFriends = { nav.netplay() },
         onPlay = viewModel::play,
         onOpenGame = { nav.game(it.id) },
         onOpenConsole = { nav.console(it.id.value) },
@@ -94,8 +91,7 @@ fun MobileHomeContent(
     state: HomeState,
     update: com.retroplay.feature.update.UpdateBannerModel? = null,
     onMedia: () -> Unit = {},
-    profile: Profile?,
-    onSwitchProfile: (() -> Unit)?,
+    onFriends: () -> Unit = {},
     onPlay: (Game) -> Unit,
     onOpenGame: (Game) -> Unit,
     onOpenConsole: (GameSystem) -> Unit,
@@ -120,9 +116,16 @@ fun MobileHomeContent(
                     IconButton(onClick = onAddGames, modifier = Modifier.testTag("home_add_games")) {
                         Icon(painterResource(UiR.drawable.ic_nav_transfer), contentDescription = stringResource(R.string.mobile_add_games))
                     }
-                    if (profile != null && onSwitchProfile != null) {
-                        IconButton(onClick = onSwitchProfile, modifier = Modifier.testTag("home_profile")) {
-                            ProfileAvatar(profile, 30.dp)
+                    // Jogar com amigos em destaque: círculo na cor do app, no lugar do antigo atalho de perfil.
+                    IconButton(onClick = onFriends, modifier = Modifier.testTag("home_friends")) {
+                        Box(
+                            Modifier.size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.ic_ui_netplay), contentDescription = stringResource(R.string.np_play_with_friends),
+                                tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(22.dp),
+                            )
                         }
                     }
                 },

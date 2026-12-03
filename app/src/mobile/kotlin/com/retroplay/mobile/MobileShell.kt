@@ -147,7 +147,7 @@ fun MobileShell(
             popEnterTransition = { fadeIn(tween(160)) },
             popExitTransition = { fadeOut(tween(160)) },
         ) {
-            composable<HomeRoute> { MobileHome(nav, profile, onSwitchProfile) }
+            composable<HomeRoute> { MobileHome(nav) }
             composable<SearchRoute> { MobileSearch(nav) }
             composable<LibraryRoute> { MobileLibraryBrowser(nav) }
             composable<ConsoleDetailRoute> { MobileConsolePage(nav) }

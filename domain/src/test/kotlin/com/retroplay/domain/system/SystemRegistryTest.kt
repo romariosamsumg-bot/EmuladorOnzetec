@@ -11,7 +11,7 @@ class SystemRegistryTest {
     @Test
     fun `registro contem exatamente os 10 consoles suportados`() {
         assertEquals(
-            listOf("snes", "megadrive", "mastersystem", "arcade", "psx", "nes", "gb", "gbc", "gba", "atari2600"),
+            listOf("snes", "megadrive", "mastersystem", "arcade", "psx", "nes", "gba", "atari2600"),
             SystemRegistry.all.map { it.id.value },
         )
     }

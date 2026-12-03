@@ -189,12 +189,6 @@ fun MobileSettings(
                         "settings_media", icon = R.drawable.ic_gm_image, onClick = nav::media,
                     )
                 }
-                item(key = "netplay") {
-                    PhoneRow(
-                        stringResource(R.string.np_play_with_friends), stringResource(R.string.np_settings_desc),
-                        "settings_netplay", icon = R.drawable.ic_ui_group, onClick = { nav.netplay() },
-                    )
-                }
                 item(key = "h_prefs") { PhoneSectionHeader(stringResource(R.string.settings_group_prefs)) }
                 items(SIMPLE, key = { it.first.name }) { (page, icon, desc) ->
                     PhoneRow(stringResource(page.title), stringResource(desc), "page_${page.name}", icon = icon) {

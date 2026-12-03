@@ -49,7 +49,7 @@ class NetplayNetworkTest {
         val wrong = LobbyClient("127.0.0.1", LobbyPlayer(-1, "Caio"), "outro-jogo", port)
         withTimeout(5_000) {
             assertEquals(LobbyClientState.Joined(1), bob.state.first { it is LobbyClientState.Joined })
-            assertEquals(LobbyClientState.Rejected(RejectReason.DIFFERENT_GAME), wrong.state.first { it is LobbyClientState.Rejected })
+            assertEquals(LobbyClientState.Rejected(RejectReason.DIFFERENT_GAME, "Super Jogo", "snes", "fp-1"), wrong.state.first { it is LobbyClientState.Rejected })
             bob.players.first { list -> list.map { it.name } == listOf("Ana", "Bia") }
             host.players.first { list -> list.any { it.index == 1 && it.rttMs != null } }
         }

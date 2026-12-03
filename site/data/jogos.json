@@ -6,8 +6,6 @@
     "snes": { "nome": "Super Nintendo", "pacote": null },
     "megadrive": { "nome": "Mega Drive", "pacote": null },
     "mastersystem": { "nome": "Master System", "pacote": null },
-    "gb": { "nome": "Game Boy", "pacote": null },
-    "gbc": { "nome": "Game Boy Color", "pacote": null },
     "gba": { "nome": "Game Boy Advance", "pacote": null },
     "atari2600": { "nome": "Atari 2600", "pacote": null },
     "psx": { "nome": "PlayStation", "pacote": null },

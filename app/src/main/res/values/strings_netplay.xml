@@ -46,4 +46,10 @@
     <string name="np_problem_closed">A sala foi fechada.</string>
     <string name="np_problem_no_game">Este jogo não está no seu celular. Adicione o mesmo arquivo à biblioteca e tente de novo.</string>
     <string name="np_problem_unsupported">Este console ainda não dá para jogar em grupo.</string>
+    <string name="np_missing_title">Você precisa deste jogo</string>
+    <string name="np_missing_body">Para jogar junto, todos precisam ter o mesmo arquivo do jogo. Adicione este jogo à sua biblioteca e entre na sala de novo.</string>
+    <string name="np_missing_other_version">Você tem este jogo, mas de outra versão (região ou revisão diferente). Para jogar junto, adicione o mesmo arquivo de quem criou a sala.</string>
+    <string name="np_close">Fechar</string>
+    <string name="np_pick_title">Escolha o jogo da sala</string>
+    <string name="np_pick_empty">Nenhum jogo na biblioteca ainda. Adicione um jogo para criar uma sala.</string>
 </resources>
