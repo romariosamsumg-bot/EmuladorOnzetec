@@ -293,7 +293,7 @@ object SystemRegistry : SystemCatalog {
      * com OpenGL ES 3 (o LibretroDroid não tem Vulkan):
      * - ARMSX2 (do PCSX2): o mais compatível; precisa da BIOS do PS2 em `<system>/pcsx2/bios`.
      * - Play!: roda sem BIOS (imita o sistema do console), mas menos jogos funcionam.
-     * Sem BIOS na biblioteca, o app usa o Play! (a não ser que o usuário escolha outro).
+     * Padrão: Play!. Com a BIOS na biblioteca, o app usa o ARMSX2 (a não ser que o usuário escolha outro).
      */
     val PLAYSTATION_2 = GameSystem(
         id = Ids.PLAYSTATION_2,
@@ -303,8 +303,8 @@ object SystemRegistry : SystemCatalog {
         // Sem .zip/.7z: os discos têm de 1 a 4 GB (extrair a cada partida não é viável).
         extensions = setOf("iso", "chd", "cso", "zso"),
         cores = listOf(
-            CoreDescriptor("armsx2", "ARMSX2", "O mais compatível (baseado no PCSX2). Precisa da BIOS do PS2."),
             CoreDescriptor("play", "Play!", "Roda sem BIOS; menos jogos funcionam."),
+            CoreDescriptor("armsx2", "ARMSX2", "O mais compatível (baseado no PCSX2). Precisa da BIOS do PS2."),
         ),
         identification = IdentificationStrategy.DISC_SERIAL,
         controllerLayout = ControllerLayout(

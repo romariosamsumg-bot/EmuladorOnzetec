@@ -48,8 +48,8 @@ class PlayLauncher(
     private val cores: CoreRepository,
     private val catalog: SystemCatalog,
     private val settings: SettingsRepository? = null,
-    /** Há BIOS deste console na biblioteca? (PS2: sem BIOS, o padrão vira o Play!) */
-    private val hasBios: suspend (com.retroplay.domain.system.SystemId) -> Boolean = { true },
+    /** Há BIOS deste console na biblioteca? (PS2: com BIOS, o padrão vira o ARMSX2) */
+    private val hasBios: suspend (com.retroplay.domain.system.SystemId) -> Boolean = { false },
 ) {
     private val _launches = Channel<LaunchRequest>(Channel.BUFFERED)
     val launches: Flow<LaunchRequest> = _launches.receiveAsFlow()
@@ -74,8 +74,9 @@ class PlayLauncher(
         val chosen = chooseCore(system, snap, gameKey, coreHint)
         val userPicked = !snap?.get(AppSettings.CORE, com.retroplay.domain.settings.ScopeRef.game(gameKey)).isNullOrEmpty() ||
             !snap?.value(AppSettings.CORE, system.id).isNullOrEmpty()
-        return if (system.id == com.retroplay.domain.system.SystemRegistry.Ids.PLAYSTATION_2 && !userPicked && !hasBios(system.id)) {
-            system.cores.firstOrNull { it.id == "play" } ?: chosen
+        // PS2: o padrão é o Play! (roda sem BIOS); com a BIOS na biblioteca, o ARMSX2 (mais compatível).
+        return if (system.id == com.retroplay.domain.system.SystemRegistry.Ids.PLAYSTATION_2 && !userPicked && hasBios(system.id)) {
+            system.cores.firstOrNull { it.id == "armsx2" } ?: chosen
         } else chosen
     }
 

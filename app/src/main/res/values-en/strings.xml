@@ -396,4 +396,5 @@
     <string name="about_help">Manual and help</string>
     <string name="about_help_desc">How each part of the app works, recommendations, tips and FAQ.</string>
     <string name="help_qr_body">Point your phone camera at the code to read the manual on your phone.</string>
+    <string name="ps2_bios_needed">ARMSX2 needs the PlayStation 2 BIOS. Put your console\'s BIOS (a 4 MB file) in Games/BIOS, or pick the Play! core in the game settings.</string>
 </resources>

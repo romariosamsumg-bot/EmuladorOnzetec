@@ -1,5 +1,5 @@
 # Novidades da versão (uma por linha). Aparecem no aviso de atualização do app.
 # Linhas começando com # são ignoradas.
-PlayStation 2 no celular (aparelhos de 64 bits), com capa própria
-Com a BIOS do PS2 usa o ARMSX2; sem ela, o Play!, que roda sem BIOS
-No controle da tela, o direcional também move o analógico (e há L3 e R3)
+PS2: o ARMSX2 sem a BIOS agora avisa, em vez de fechar o app
+PS2: o padrão é o Play! (roda sem BIOS); com a BIOS, o ARMSX2
+Se um jogo fechar sozinho, o motivo vai para o registro de erros (Ajustes → Sobre)

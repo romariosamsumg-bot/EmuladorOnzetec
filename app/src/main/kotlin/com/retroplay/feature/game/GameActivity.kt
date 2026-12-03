@@ -238,6 +238,13 @@ class GameActivity : ComponentActivity(), GameMenuActions {
             showErrorAndExit(getString(R.string.game_error_core_missing, core.displayName))
             return
         }
+        // PS2: o ARMSX2 não roda sem a BIOS do console (fechava o app). Avisa em vez de abrir.
+        if (system.id == SystemRegistry.Ids.PLAYSTATION_2 && coreId == "armsx2" &&
+            withContext(Dispatchers.IO) { library.observeBios().first().none { it.system == system.id } }
+        ) {
+            showErrorAndExit(getString(R.string.ps2_bios_needed))
+            return
+        }
         val systemDir = File(filesDir, "system").apply { mkdirs() }
         isArcade = system.identification == IdentificationStrategy.ARCADE_ROMSET
         val warnings = mutableListOf<ArcadeWarning>()
@@ -316,6 +323,14 @@ class GameActivity : ComponentActivity(), GameMenuActions {
         val snap = settings.current()
         applySettings(snap)
 
+        // Registro do fechamento: se o núcleo cair, o motivo e as mensagens dele vão para o registro de erros.
+        withContext(Dispatchers.IO) {
+            com.retroplay.diagnostics.GameCrashLog.collect(this@GameActivity)
+            com.retroplay.diagnostics.GameCrashLog.startGame(
+                this@GameActivity,
+                "${system.displayName} · núcleo ${core.displayName} (${coreId}) · ${fileName} · ${prepared.length() / (1024 * 1024)} MB",
+            )
+        }
         val data = GLRetroViewData(this).apply {
             coreFilePath = installed.libraryPath
             gameFilePath = prepared.absolutePath
@@ -1043,6 +1058,7 @@ class GameActivity : ComponentActivity(), GameMenuActions {
     private var wasPausedBySystem = false
 
     override fun onDestroy() {
+        if (isFinishing) com.retroplay.diagnostics.GameCrashLog.finishGame(this)
         highlights?.release()
         highlights = null
         super.onDestroy()

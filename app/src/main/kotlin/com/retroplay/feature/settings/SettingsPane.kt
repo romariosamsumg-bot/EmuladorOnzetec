@@ -493,6 +493,7 @@ class SettingsPane(
             val launcher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
                 if (uri == null) return@rememberLauncherForActivityResult
                 val ok = runCatching {
+                    runCatching { com.retroplay.diagnostics.GameCrashLog.collect(context) }
                     context.contentResolver.openOutputStream(uri)!!.use { out ->
                         out.write(ErrorLog.header(versionName(context), AbiDetector.detect()?.abiName).toByteArray())
                         if (logFile.isFile) logFile.inputStream().use { it.copyTo(out) }

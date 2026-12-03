@@ -37,6 +37,10 @@ class RetroPlayApplication : Application(), Configuration.Provider, SingletonIma
     override fun onCreate() {
         super.onCreate()
         ErrorLog.install(this)
+        // Processo principal: registra fechamentos do jogo por erro do núcleo (ver GameCrashLog).
+        if (android.os.Build.VERSION.SDK_INT < 28 || getProcessName() == packageName) {
+            Thread { runCatching { com.retroplay.diagnostics.GameCrashLog.collect(this) } }.start()
+        }
     }
 
     // WorkManager é inicializado sob demanda (inicializador padrão removido no manifest).
