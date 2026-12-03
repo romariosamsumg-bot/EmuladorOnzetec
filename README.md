@@ -100,7 +100,7 @@ Para atualizar, instale o APK novo por cima (os jogos, saves e configurações f
 1. Baixe o **`OnzetecGames-Celular.apk`** no celular e abra-o. O Android pede para **permitir
    instalar apps desta fonte** (do navegador ou do gerenciador de arquivos): permita e instale.
    Ele é um app separado do de TV (pode ter os dois no mesmo aparelho).
-2. As telas funcionam **em pé ou deitado**: Início, Buscar, Biblioteca, Favoritos e Ajustes ficam
+2. As telas funcionam **em pé ou deitado**: Início, Buscar, Jogos (Biblioteca), Favoritos e Ajustes ficam
    na barra de baixo (na lateral, com o celular deitado). O jogo abre sempre deitado, em tela cheia.
 3. **Adicionar jogos** (ícone ⇧ na Início, ou Ajustes → Adicionar jogos): toque em **Escolher
    arquivos** e marque um ou vários jogos baixados (Downloads, Drive, cartão de memória). O
@@ -112,7 +112,9 @@ Para atualizar, instale o APK novo por cima (os jogos, saves e configurações f
    Pause; Arcade com A–F e **Ficha**; PlayStation com △○✕□, L1/L2/R1/R2), Select/Start embaixo e
    **☰** no topo para o menu. Vale usar vários dedos. Ele **some sozinho** quando você usa um
    controle físico e volta ao tocar na tela.
-6. Ajustes em **Ajustes → Controles**: controle na tela, modelo clássico, tamanho, posições,
+6. **Ajustes** tem as opções simples na frente (Imagem e som, Controles, Jogo e saves, Aparência)
+   e as de quem já conhece emuladores em **Ajustes → Avançado** (por console, núcleos, BIOS, rede).
+   Em **Ajustes → Controles**: controle na tela, modelo clássico, tamanho, posições,
    visibilidade e vibração.
 
 Quem usava o APK único antigo no celular: instale o app de celular e, se quiser levar os saves,

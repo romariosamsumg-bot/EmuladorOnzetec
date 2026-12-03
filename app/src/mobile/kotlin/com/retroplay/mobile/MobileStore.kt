@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -78,7 +80,7 @@ fun MobileStore(nav: MobileNav, viewModel: StoreViewModel = hiltViewModel()) {
                         value = query, onValueChange = viewModel::setQuery, singleLine = true,
                         placeholder = { Text(stringResource(R.string.store_search_hint)) },
                         leadingIcon = { Icon(painterResource(UiR.drawable.ic_nav_search), null) },
-                        trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { viewModel.setQuery("") }) { Text("✕") } },
+                        trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { viewModel.setQuery("") }) { Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_gm_close), contentDescription = stringResource(R.string.lib_clear)) } },
                         shape = RoundedCornerShape(28.dp),
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).testTag("store_search"),
                     )
@@ -132,7 +134,11 @@ private fun StoreCard(item: StoreItem, vm: StoreViewModel, nav: MobileNav) {
                 )
                 e.description?.let { Caption(it) }
                 Caption(
-                    stringResource(R.string.store_size, Formatter.formatShortFileSize(context, e.sizeBytes)) + " · " + stringResource(R.string.store_license, e.license),
+                    listOfNotNull(
+                        Formatter.formatShortFileSize(context, e.sizeBytes),
+                        // Licença só quando é um nome curto conhecido (ex.: "MIT", "CC BY 4.0"), não um aviso.
+                        e.license.trim().takeIf { it.isNotEmpty() && it.length <= 24 && !it.contains("não", true) && !it.contains("not ", true) },
+                    ).joinToString(" · "),
                     Modifier.testTag("store_size_${e.id}"),
                 )
                 Box(Modifier.padding(top = 4.dp)) { Action(item, vm, nav) }
@@ -146,7 +152,7 @@ private fun Action(item: StoreItem, vm: StoreViewModel, nav: MobileNav) {
     val e = item.entry
     val tag = "store_action_${e.id}"
     item.installedGameId?.let { id ->
-        Button(onClick = { nav.game(id) }, modifier = Modifier.testTag(tag)) { Text("▶ " + stringResource(R.string.store_play)) }
+        Button(onClick = { nav.game(id) }, modifier = Modifier.testTag(tag)) { ButtonIcon(R.drawable.ic_gm_play); Text(stringResource(R.string.store_play)) }
         return
     }
     when (val d = item.download) {
@@ -160,8 +166,14 @@ private fun Action(item: StoreItem, vm: StoreViewModel, nav: MobileNav) {
         DownloadState.Verifying, DownloadState.Done -> Caption(stringResource(R.string.store_verifying), Modifier.testTag(tag))
         is DownloadState.Failed -> Column {
             Caption(failText(d.reason), Modifier.testTag("store_fail_${e.id}"), color = MaterialTheme.colorScheme.error)
-            FilledTonalButton(onClick = { vm.download(e) }, modifier = Modifier.testTag(tag)) { Text("⬇ " + stringResource(R.string.store_retry)) }
+            FilledTonalButton(onClick = { vm.download(e) }, modifier = Modifier.testTag(tag)) { ButtonIcon(R.drawable.ic_ui_download); Text(stringResource(R.string.store_retry)) }
         }
-        null -> FilledTonalButton(onClick = { vm.download(e) }, modifier = Modifier.testTag(tag)) { Text("⬇ " + stringResource(R.string.store_download)) }
+        null -> FilledTonalButton(onClick = { vm.download(e) }, modifier = Modifier.testTag(tag)) { ButtonIcon(R.drawable.ic_ui_download); Text(stringResource(R.string.store_download)) }
     }
+}
+
+@Composable
+private fun ButtonIcon(icon: Int) {
+    Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp))
+    Spacer(Modifier.width(8.dp))
 }

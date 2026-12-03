@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="mobile_add_games">Add games</string>
-    <string name="mobile_add_games_desc">Pick files on your phone, the Games folder and other folders</string>
+    <string name="mobile_add_games_desc">From your phone, the store or a folder</string>
     <string name="mobile_browse_consoles">See all consoles</string>
     <string name="mobile_empty_body">Tap Add games and pick the files you downloaded to your phone. They show up here with name, cover and info.</string>
     <string name="mobile_pick_file">Add</string>
@@ -28,4 +28,27 @@
     <string name="media_share">Share</string>
     <string name="mobile_profiles_hint">Tap your profile to start</string>
     <string name="mobile_profiles_manage_hint">Tap a profile to change its name, avatar or color</string>
+    <string name="mobile_import_short">Downloads, Drive or memory card. .zip files work too.</string>
+    <string name="mobile_store_row">Free games you can download</string>
+    <string name="mobile_folder_row_ready">Copy games to %1$s and they show up on their own</string>
+    <string name="mobile_folder_row_locked">Tap to let the app read this folder</string>
+    <string name="mobile_add_folder">Add another folder</string>
+    <string name="mobile_add_folder_desc">From the phone or the memory card</string>
+    <string name="mobile_more_ways">Other ways</string>
+    <string name="mobile_your_folders">Folders the app reads</string>
+    <string name="mobile_scan">Check</string>
+    <string name="mobile_checked_now">checked just now</string>
+    <string name="mobile_checked_at">checked %1$s</string>
+    <string name="mobile_needs_system">Choose the console for these files</string>
+    <plurals name="mobile_library_count">
+        <item quantity="one">%1$d game in the library</item>
+        <item quantity="many">%1$d games in the library</item>
+        <item quantity="other">%1$d games in the library</item>
+    </plurals>
+    <plurals name="mobile_folder_info_file">
+        <item quantity="one">%1$d game · phone storage</item>
+        <item quantity="many">%1$d games · phone storage</item>
+        <item quantity="other">%1$d games · phone storage</item>
+    </plurals>
+    <string name="mobile_library_empty">No games in the library yet</string>
 </resources>

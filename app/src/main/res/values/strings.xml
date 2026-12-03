@@ -133,7 +133,7 @@
     <!-- Fase 4: interface streaming -->
     <string name="play">Jogar</string>
     <string name="add_favorite">＋ Favoritos</string>
-    <string name="remove_favorite">✓ Nos favoritos</string>
+    <string name="remove_favorite">Nos favoritos</string>
     <string name="hero_continue">Continue de onde parou</string>
     <string name="spot_played">Jogado %1$s</string>
     <string name="hero_featured">Em destaque</string>
@@ -303,7 +303,7 @@
         <item quantity="other">%1$d jogos</item>
     </plurals>
     <string name="console_no_games">nenhum jogo</string>
-    <string name="details_trailer">▶ Ver trailer</string>
+    <string name="details_trailer">Ver trailer</string>
     <string name="details_trailer_none">Nenhum app de vídeo ou navegador para abrir o trailer.</string>
     <string name="details_scenes">Cenas e trailer</string>
     <string name="details_summary_source">Resumo: %1$s</string>

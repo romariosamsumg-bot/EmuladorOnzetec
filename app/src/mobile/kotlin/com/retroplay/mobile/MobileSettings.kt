@@ -46,6 +46,13 @@ import com.retroplay.feature.settings.ScopeSelector
 import com.retroplay.feature.settings.SettingsCategory
 import com.retroplay.feature.settings.SettingsPane
 import com.retroplay.feature.settings.SettingsViewModel
+import com.retroplay.feature.settings.SimplePage
+import com.retroplay.domain.settings.ScopeRef
+import com.retroplay.ui.components.PhoneRow
+import com.retroplay.ui.components.PhoneSectionHeader
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.res.painterResource
 
 /**
  * Ajustes no celular: lista de categorias → página da categoria (as mesmas opções da TV, com toque).
@@ -69,7 +76,8 @@ fun MobileSettings(
     LaunchedEffect(viewModel) {
         viewModel.formattedMessages.collect { (res, args) -> Toast.makeText(context, resources.getString(res, *args.toTypedArray()), Toast.LENGTH_LONG).show() }
     }
-    var open by rememberSaveable { mutableStateOf<String?>(null) }
+    // Pilha de telas: "simple:X" (ajustes simples), "advanced" (lista técnica), "cat:X" (categoria).
+    var stack by rememberSaveable { mutableStateOf(listOf<String>()) }
     var unlocked by rememberSaveable { mutableStateOf(false) }
     var dialog by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
     val snap = snapshot ?: run { Box(Modifier.fillMaxSize().testTag("screen_settings")); return }
@@ -78,9 +86,13 @@ fun MobileSettings(
         LockedSettings(pin) { unlocked = true }
         return
     }
-    val categories = if (game != null) GAME_CATEGORIES else SettingsCategory.entries
-    val category = open?.let { name -> categories.firstOrNull { it.name == name } }
-    BackHandler(enabled = category != null) { open = null }
+    val top = stack.lastOrNull()
+    val category = top?.takeIf { it.startsWith("cat:") }?.removePrefix("cat:")?.let { n -> SettingsCategory.entries.firstOrNull { it.name == n } }
+    val simple = top?.takeIf { it.startsWith("simple:") }?.removePrefix("simple:")?.let { n -> SimplePage.entries.firstOrNull { it.name == n } }
+    val advanced = top == "advanced"
+    fun push(page: String) { stack = stack + page }
+    fun pop() { stack = stack.dropLast(1) }
+    BackHandler(enabled = stack.isNotEmpty()) { pop() }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),
@@ -88,15 +100,19 @@ fun MobileSettings(
             TopAppBar(
                 title = {
                     Text(
-                        category?.let { stringResource(it.title) }
-                            ?: game?.let { stringResource(R.string.game_settings) }
-                            ?: stringResource(R.string.settings_title),
+                        when {
+                            category != null -> stringResource(category.title)
+                            simple != null -> stringResource(simple.title)
+                            advanced -> stringResource(R.string.settings_advanced)
+                            game != null -> stringResource(R.string.game_settings)
+                            else -> stringResource(R.string.settings_title)
+                        },
                     )
                 },
                 navigationIcon = {
-                    if (category != null) {
-                        androidx.compose.material3.IconButton(onClick = { open = null }, modifier = Modifier.testTag("settings_back")) {
-                            Text("←", style = MaterialTheme.typography.titleLarge)
+                    if (stack.isNotEmpty()) {
+                        IconButton(onClick = ::pop, modifier = Modifier.testTag("settings_back")) {
+                            Icon(painterResource(R.drawable.ic_gm_back), contentDescription = stringResource(R.string.menu_back))
                         }
                     } else if (game != null) {
                         BackButton(nav)
@@ -105,83 +121,103 @@ fun MobileSettings(
             )
         },
     ) { padding ->
-        if (category == null) {
-            LazyColumn(Modifier.padding(padding).fillMaxSize().testTag("screen_settings"), contentPadding = PaddingValues(bottom = 24.dp)) {
-                if (game == null) {
-                    if (profile != null && onSwitchProfile != null) {
-                        item(key = "profile") {
-                            ListItem(
-                                headlineContent = { Text(profile.name) },
-                                supportingContent = { Text(stringResource(R.string.mobile_switch_profile)) },
-                                leadingContent = { ProfileAvatar(profile, 40.dp) },
-                                modifier = Modifier.testTag("settings_profile").clickableRow(onSwitchProfile),
-                            )
+        val listModifier = Modifier.padding(padding).fillMaxSize()
+        when {
+            category != null || simple != null -> {
+                val pane = SettingsPane(
+                    snap = snap,
+                    scope = if (simple != null) ScopeRef.Global else scope,
+                    system = if (simple != null) null else viewModel.scopeSystem(),
+                    gameKey = if (simple != null) null else viewModel.scopeGameKey(),
+                    vm = viewModel,
+                    openDialog = { dialog = it },
+                    closeDialog = { dialog = null },
+                    onOpenTransfer = nav::library,
+                )
+                val listState = rememberLazyListState()
+                LaunchedEffect(top, scope) { listState.scrollToItem(0) }
+                Column(listModifier) {
+                    if (category?.scoped == true) Column(Modifier.padding(horizontal = 16.dp)) { ScopeSelector(viewModel, scope, game) }
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxWidth().weight(1f).testTag("settings_list"),
+                        contentPadding = PaddingValues(bottom = 48.dp),
+                    ) {
+                        with(pane) {
+                            if (simple != null) simple(simple) else content(category!!)
                         }
-                    }
-                    item(key = "add") {
-                        ListItem(
-                            headlineContent = { Text(stringResource(R.string.mobile_add_games)) },
-                            supportingContent = { Text(stringResource(R.string.mobile_add_games_desc)) },
-                            modifier = Modifier.testTag("settings_add_games").clickableRow(nav::library),
-                        )
-                    }
-                    item(key = "media") {
-                        ListItem(
-                            headlineContent = { Text(stringResource(R.string.media_title)) },
-                            supportingContent = { Text(stringResource(R.string.media_prints) + " · " + stringResource(R.string.media_highlights)) },
-                            modifier = Modifier.testTag("settings_media").clickableRow(nav::media),
-                        )
-                    }
-                    item(key = "div") { HorizontalDivider(Modifier.padding(vertical = 4.dp)) }
-                } else {
-                    item(key = "game") { Caption(stringResource(R.string.scope_game, game!!.title), Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
-                }
-                items(categories, key = { it.name }) { c ->
-                    ListItem(
-                        headlineContent = { Text(stringResource(c.title)) },
-                        trailingContent = { Text("›", style = MaterialTheme.typography.titleLarge) },
-                        modifier = Modifier.testTag("cat_${c.name}").clickableRow {
-                            viewModel.selectCategory(c)
-                            open = c.name
-                        },
-                    )
-                }
-                if (game == null && onExit != null) {
-                    item(key = "exit") {
-                        HorizontalDivider(Modifier.padding(vertical = 4.dp))
-                        ListItem(
-                            headlineContent = { Text(stringResource(R.string.nav_exit), color = MaterialTheme.colorScheme.error) },
-                            modifier = Modifier.testTag("settings_exit").clickableRow(onExit),
-                        )
                     }
                 }
             }
-        } else {
-            val pane = SettingsPane(
-                snap = snap,
-                scope = scope,
-                system = viewModel.scopeSystem(),
-                gameKey = viewModel.scopeGameKey(),
-                vm = viewModel,
-                openDialog = { dialog = it },
-                closeDialog = { dialog = null },
-                onOpenTransfer = nav::library,
-            )
-            val listState = rememberLazyListState()
-            LaunchedEffect(category, scope) { listState.scrollToItem(0) }
-            Column(Modifier.padding(padding).fillMaxSize().padding(horizontal = 12.dp)) {
-                if (category.scoped) ScopeSelector(viewModel, scope, game)
-                // As linhas e janelas das opções são as mesmas da TV (funcionam com toque).
-                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-                    // Em pé, o valor ocupa no máximo ~35% da linha (quebra em 2 linhas) e o nome cabe.
-                    val valueWidth = if (maxWidth < 600.dp) maxWidth * 0.36f else 320.dp
-                    androidx.compose.runtime.CompositionLocalProvider(LocalSettingValueWidth provides valueWidth) {
-                        LazyColumn(
-                            state = listState,
-                            modifier = Modifier.fillMaxSize().testTag("settings_list"),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                            contentPadding = PaddingValues(bottom = 48.dp),
-                        ) { with(pane) { content(category) } }
+            advanced -> LazyColumn(listModifier.testTag("settings_advanced"), contentPadding = PaddingValues(bottom = 24.dp)) {
+                item(key = "hint") {
+                    Text(
+                        stringResource(R.string.settings_advanced_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
+                items(ADVANCED, key = { it.first.name }) { (c, icon, desc) ->
+                    PhoneRow(stringResource(c.title), stringResource(desc), "cat_${c.name}", icon = icon) {
+                        viewModel.selectCategory(c)
+                        push("cat:${c.name}")
+                    }
+                }
+            }
+            game != null -> LazyColumn(listModifier.testTag("screen_settings"), contentPadding = PaddingValues(bottom = 24.dp)) {
+                item(key = "game") { Caption(stringResource(R.string.scope_game, game!!.title), Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
+                items(GAME_CATEGORIES, key = { it.name }) { c ->
+                    val (_, icon, desc) = ADVANCED.first { it.first == c }
+                    PhoneRow(stringResource(c.title), stringResource(desc), "cat_${c.name}", icon = icon) {
+                        viewModel.selectCategory(c)
+                        push("cat:${c.name}")
+                    }
+                }
+            }
+            else -> LazyColumn(listModifier.testTag("screen_settings"), contentPadding = PaddingValues(bottom = 24.dp)) {
+                if (profile != null && onSwitchProfile != null) {
+                    item(key = "profile") { ProfileCard(profile, onSwitchProfile) }
+                }
+                item(key = "h_games") { PhoneSectionHeader(stringResource(R.string.settings_group_games)) }
+                item(key = "add") {
+                    PhoneRow(stringResource(R.string.mobile_add_games), stringResource(R.string.mobile_add_games_desc), "settings_add_games", icon = R.drawable.ic_ui_file_add, onClick = nav::library)
+                }
+                item(key = "media") {
+                    PhoneRow(
+                        stringResource(R.string.media_title), stringResource(R.string.settings_media_desc),
+                        "settings_media", icon = R.drawable.ic_gm_image, onClick = nav::media,
+                    )
+                }
+                item(key = "h_prefs") { PhoneSectionHeader(stringResource(R.string.settings_group_prefs)) }
+                items(SIMPLE, key = { it.first.name }) { (page, icon, desc) ->
+                    PhoneRow(stringResource(page.title), stringResource(desc), "page_${page.name}", icon = icon) {
+                        viewModel.selectScope(ScopeRef.Global)
+                        push("simple:${page.name}")
+                    }
+                }
+                item(key = "parental") {
+                    PhoneRow(stringResource(R.string.cat_parental), stringResource(R.string.simple_parental_desc), "cat_PARENTAL", icon = R.drawable.ic_ui_lock) {
+                        viewModel.selectCategory(SettingsCategory.PARENTAL)
+                        push("cat:PARENTAL")
+                    }
+                }
+                item(key = "h_more") { PhoneSectionHeader(stringResource(R.string.settings_group_more)) }
+                item(key = "advanced") {
+                    PhoneRow(stringResource(R.string.settings_advanced), stringResource(R.string.settings_advanced_desc), "settings_advanced_open", icon = R.drawable.ic_ui_wrench) {
+                        viewModel.selectScope(ScopeRef.Global)
+                        push("advanced")
+                    }
+                }
+                item(key = "about") {
+                    PhoneRow(stringResource(R.string.cat_about), stringResource(R.string.simple_about_desc), "cat_ABOUT", icon = R.drawable.ic_ui_info) {
+                        viewModel.selectCategory(SettingsCategory.ABOUT)
+                        push("cat:ABOUT")
+                    }
+                }
+                if (onExit != null) {
+                    item(key = "exit") {
+                        PhoneRow(stringResource(R.string.nav_exit), null, "settings_exit", icon = R.drawable.ic_gm_exit, onClick = onExit)
                     }
                 }
             }
@@ -189,3 +225,44 @@ fun MobileSettings(
     }
     dialog?.invoke()
 }
+
+/** Cartão do perfil no topo dos Ajustes: avatar, nome e trocar. */
+@Composable
+private fun ProfileCard(profile: Profile, onSwitch: () -> Unit) {
+    androidx.compose.material3.Card(
+        onClick = onSwitch,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).testTag("settings_profile"),
+    ) {
+        androidx.compose.foundation.layout.Row(Modifier.padding(16.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            ProfileAvatar(profile, 52.dp)
+            Column(Modifier.weight(1f).padding(start = 16.dp)) {
+                Text(profile.name, style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.mobile_switch_profile), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+            }
+        }
+    }
+}
+
+/** Ajustes simples: página, ícone e resumo. */
+private val SIMPLE = listOf(
+    Triple(SimplePage.IMAGE_SOUND, R.drawable.ic_gm_image, R.string.simple_image_sound_desc),
+    Triple(SimplePage.CONTROLS, R.drawable.ic_gm_gamepad, R.string.simple_controls_desc),
+    Triple(SimplePage.PLAY, R.drawable.ic_gm_save, R.string.simple_play_desc),
+    Triple(SimplePage.APPEARANCE, R.drawable.ic_ui_palette, R.string.simple_appearance_desc),
+)
+
+/** Avançado: as categorias completas (com ajustes por console). */
+private val ADVANCED = listOf(
+    Triple(SettingsCategory.VIDEO, R.drawable.ic_gm_aspect, R.string.adv_video_desc),
+    Triple(SettingsCategory.AUDIO, R.drawable.ic_ui_volume, R.string.adv_audio_desc),
+    Triple(SettingsCategory.CONTROLS, R.drawable.ic_gm_gamepad, R.string.adv_controls_desc),
+    Triple(SettingsCategory.EMULATION, R.drawable.ic_gm_tune, R.string.adv_emulation_desc),
+    Triple(SettingsCategory.BIOS, R.drawable.ic_ui_key, R.string.adv_bios_desc),
+    Triple(SettingsCategory.LIBRARY, R.drawable.ic_ui_library, R.string.adv_library_desc),
+    Triple(SettingsCategory.CORES, R.drawable.ic_ui_chip, R.string.adv_cores_desc),
+    Triple(SettingsCategory.INTERFACE, R.drawable.ic_ui_tv, R.string.adv_interface_desc),
+    Triple(SettingsCategory.NETWORK, R.drawable.ic_ui_wifi, R.string.adv_network_desc),
+    Triple(SettingsCategory.STORAGE, R.drawable.ic_ui_storage, R.string.adv_storage_desc),
+)

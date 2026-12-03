@@ -213,16 +213,20 @@ private fun DetailsBody(
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to background.copy(alpha = 0.35f), 0.4f to Color.Transparent, 1f to background)))
             }
             Row(Modifier.statusBarsPadding().padding(4.dp).fillMaxWidth()) {
-                RoundIcon("←", "back", onBack)
+                RoundIcon(R.drawable.ic_gm_back, stringResource(R.string.menu_back), "back", onClick = onBack)
                 Spacer(Modifier.weight(1f))
                 // UI otimista: a estrela muda na hora (com som e vibração); o banco confirma depois.
                 var favorite by remember(game.id, game.isFavorite) { mutableStateOf(game.isFavorite) }
-                RoundIcon(if (favorite) "★" else "☆", "details_favorite") {
+                RoundIcon(
+                    if (favorite) R.drawable.ic_ui_star else R.drawable.ic_ui_star_outline,
+                    stringResource(R.string.lib_f_fav), "details_favorite",
+                    tint = if (favorite) MaterialTheme.colorScheme.primary else Color.White,
+                ) {
                     favorite = !favorite
                     com.retroplay.ui.feel.UiFeel.toggle(favorite)
                     onFavorite()
                 }
-                RoundIcon("⋮", "details_options", onOptions)
+                RoundIcon(R.drawable.ic_ui_more, stringResource(R.string.game_options), "details_options", onClick = onOptions)
             }
             GameCover(
                 system = system, game = game, title = game.title,
@@ -272,7 +276,11 @@ private fun DetailsBody(
             }
             Text(stringResource(R.string.details_scenes), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
             Row(Modifier.horizontalScroll(rememberScrollState()).testTag("details_scenes"), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                FilledTonalButton(onClick = onTrailer, modifier = Modifier.testTag("details_trailer")) { Text(stringResource(R.string.details_trailer)) }
+                FilledTonalButton(onClick = onTrailer, modifier = Modifier.testTag("details_trailer")) {
+                    Icon(painterResource(R.drawable.ic_gm_play), null, Modifier.size(18.dp))
+                    androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp))
+                    Text(stringResource(R.string.details_trailer))
+                }
                 listOf(CoverType.TITLE, CoverType.SNAP).filter { it in game.availableCovers }.forEach { t ->
                     AsyncImage(
                         model = CoverUrls.url(system, game, t), contentDescription = null, contentScale = ContentScale.Crop,
@@ -286,9 +294,9 @@ private fun DetailsBody(
 }
 
 @Composable
-private fun RoundIcon(symbol: String, tag: String, onClick: () -> Unit) {
+private fun RoundIcon(icon: Int, description: String, tag: String, tint: Color = Color.White, onClick: () -> Unit) {
     IconButton(onClick = onClick, modifier = Modifier.padding(2.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.4f)).testTag(tag)) {
-        Text(symbol, style = MaterialTheme.typography.titleLarge, color = Color.White)
+        Icon(painterResource(icon), contentDescription = description, tint = tint)
     }
 }
 

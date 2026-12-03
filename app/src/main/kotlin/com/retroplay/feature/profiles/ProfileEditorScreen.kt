@@ -99,7 +99,9 @@ fun ProfileEditorScreen(
                 val nameFocus = rememberInitialFocus()
                 Label(R.string.profile_name)
                 Button(onClick = { editingName = true }, modifier = Modifier.focusRequester(nameFocus).testTag("profile_name")) {
-                    Text("$name  ✎", maxLines = 1)
+                    Text(name, maxLines = 1)
+                    androidx.compose.foundation.layout.Spacer(Modifier.size(10.dp))
+                    androidx.tv.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_gm_edit), null, Modifier.size(18.dp))
                 }
                 Label(R.string.profile_avatar)
                 Avatars.ALL.chunked(7).forEach { row ->

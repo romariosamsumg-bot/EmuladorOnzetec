@@ -32,14 +32,13 @@
 
     <!-- Vídeo -->
     <string name="set_shader">Filtro de imagem</string>
-    <string name="set_shader_desc">Efeito visual aplicado à imagem do jogo.</string>
+    <string name="set_shader_desc">Deixa a imagem com cara de TV antiga, tela de portátil ou mais lisa.</string>
     <string name="set_aspect">Proporção</string>
-    <string name="set_aspect_desc">Original (4:3) ou pixel perfeito, sem correção de proporção.</string>
+    <string name="set_aspect_desc">Como a imagem do jogo ocupa a tela.</string>
     <string name="set_fps">Mostrar FPS</string>
     <string name="set_fps_desc">Exibe os quadros por segundo no canto da tela.</string>
     <string name="set_low_power">Modo econômico</string>
     <string name="set_low_power_desc">Não redesenha quadros repetidos. Gasta menos processador.</string>
-    <string name="video_note">Esticar a imagem, intensidade das scanlines, rotação e VSync não são oferecidos pelo motor de emulação (LibretroDroid).</string>
 
     <!-- Áudio -->
     <string name="set_audio">Som do jogo</string>
@@ -50,7 +49,6 @@
     <string name="latency_normal">Normal</string>
     <string name="set_mute_menu">Silenciar no menu</string>
     <string name="set_mute_menu_desc">Corta o som enquanto o menu do jogo está aberto.</string>
-    <string name="audio_note">Volume, taxa de amostragem e sincronização dinâmica ficam a cargo do sistema e do motor de emulação.</string>
 
     <!-- Controles -->
     <string name="controls_connected">Controles conectados</string>
@@ -118,7 +116,6 @@
     <string name="coreopts_empty">Abra um jogo com este núcleo uma vez para carregar a lista de opções.</string>
     <string name="core_options_reset">Restaurar padrões</string>
     <string name="core_options_reset_done">Opções do núcleo restauradas.</string>
-    <string name="emulation_note">Pular quadros e run-ahead não são suportados pelo motor de emulação (LibretroDroid).</string>
 
     <!-- BIOS -->
     <string name="bios_header">BIOS do Neo Geo (neogeo.zip)</string>
@@ -347,7 +344,7 @@
     <string name="key_shift">Maiúsc.</string>
     <!-- Controle na tela (celular) -->
     <string name="set_touch_pad">Controle na tela</string>
-    <string name="set_touch_pad_desc">No celular: botões na tela durante o jogo.</string>
+    <string name="set_touch_pad_desc">Quando os botões aparecem na tela durante o jogo.</string>
     <string name="touch_auto">Automático (some com controle físico)</string>
     <string name="touch_always">Sempre</string>
     <string name="touch_never">Nunca</string>
@@ -378,13 +375,13 @@
     <string name="profile_edit_row">Editar perfil</string>
     <string name="profile_edit_row_desc">Avatar, nome e cor do tema do perfil atual.</string>
     <string name="set_touch_style">Modelo do controle na tela</string>
-    <string name="set_touch_style_desc">Clássico: parecido com o controle original de cada console (cores e formato dos botões). Simples: translúcido.</string>
+    <string name="set_touch_style_desc">Clássico imita o controle de cada console. Simples é transparente.</string>
     <string name="touch_style_classic">Clássico (como o original)</string>
     <string name="touch_style_minimal">Simples</string>
     <string name="set_touch_size">Tamanho dos botões na tela</string>
     <string name="set_touch_size_desc">Aumente se os botões estiverem pequenos para os seus dedos.</string>
     <string name="set_touch_layout">Posições dos botões na tela</string>
-    <string name="set_touch_layout_desc">Arraste cada botão para onde preferir, em cada console. Vários dedos funcionam ao mesmo tempo.</string>
+    <string name="set_touch_layout_desc">Arraste os botões para onde ficar mais confortável.</string>
     <string name="touch_editor_hint">Arraste os botões e o direcional com o dedo.</string>
     <string name="touch_reset">Restaurar padrão</string>
     <string name="feel_header">Sons e vibração</string>
@@ -395,9 +392,9 @@
     <string name="set_music_volume">Volume da música</string>
     <string name="set_music_volume_desc">Altura da música de fundo.</string>
     <string name="set_haptics">Vibração</string>
-    <string name="set_haptics_desc">Vibra o celular, ou faz o controle tremer, ao escolher, ao bater na borda e ao abrir um jogo.</string>
+    <string name="set_haptics_desc">Vibra ao tocar nos menus e ao abrir um jogo.</string>
     <string name="set_touch_dpad">Direcional na tela</string>
-    <string name="set_touch_dpad_desc">Como o personagem anda pelo controle na tela: cruz, alavanca de fliperama, analógico, setas, deslizar, inclinar o celular…</string>
+    <string name="set_touch_dpad_desc">Cruz, alavanca, analógico, setas, deslizar ou inclinar o celular.</string>
     <string name="dpad_auto">Padrão do console</string>
     <string name="dpad_cross">Cruz (8 direções)</string>
     <string name="dpad_cross4">Cruz só 4 direções</string>

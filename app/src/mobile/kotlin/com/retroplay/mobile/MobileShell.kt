@@ -172,7 +172,11 @@ private fun tabFeel() {
 
 /** Rótulos curtos que cabem na barra do celular ("Ajustes" em vez de "Configurações"). */
 private fun tabLabel(dest: TopLevelDestination): Int =
-    if (dest == TopLevelDestination.SETTINGS) R.string.mobile_tab_settings else dest.labelRes
+    when (dest) {
+        TopLevelDestination.SETTINGS -> R.string.mobile_tab_settings
+        TopLevelDestination.LIBRARY -> R.string.mobile_tab_library_short
+        else -> dest.labelRes
+    }
 
 /** Atalhos de navegação usados pelas telas do celular. */
 class MobileNav(private val controller: NavHostController) {

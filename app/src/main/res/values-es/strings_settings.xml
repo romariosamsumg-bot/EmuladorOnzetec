@@ -29,14 +29,13 @@
     <string name="confirm">Confirmar</string>
 
     <string name="set_shader">Filtro de imagen</string>
-    <string name="set_shader_desc">Efecto visual aplicado a la imagen del juego.</string>
+    <string name="set_shader_desc">Da a la imagen aspecto de TV antigua, de portátil o más suave.</string>
     <string name="set_aspect">Proporción</string>
-    <string name="set_aspect_desc">Original (4:3) o píxel perfecto, sin corrección de proporción.</string>
+    <string name="set_aspect_desc">Cómo la imagen del juego ocupa la pantalla.</string>
     <string name="set_fps">Mostrar FPS</string>
     <string name="set_fps_desc">Muestra los cuadros por segundo en la esquina.</string>
     <string name="set_low_power">Modo ahorro</string>
     <string name="set_low_power_desc">No redibuja cuadros repetidos. Usa menos procesador.</string>
-    <string name="video_note">Estirar la imagen, intensidad de scanlines, rotación y VSync no los ofrece el motor de emulación (LibretroDroid).</string>
 
     <string name="set_audio">Sonido del juego</string>
     <string name="set_audio_desc">Activa o desactiva el audio del juego.</string>
@@ -46,7 +45,6 @@
     <string name="latency_normal">Normal</string>
     <string name="set_mute_menu">Silenciar en el menú</string>
     <string name="set_mute_menu_desc">Corta el sonido mientras el menú del juego está abierto.</string>
-    <string name="audio_note">El volumen, la frecuencia de muestreo y la sincronización dinámica dependen del sistema y del motor de emulación.</string>
 
     <string name="controls_connected">Controles conectados</string>
     <string name="controls_none">No hay mandos conectados. En el móvil, usa el mando en pantalla; en la TV, el control remoto también sirve.</string>
@@ -111,7 +109,6 @@
     <string name="coreopts_empty">Abre un juego con este núcleo una vez para cargar la lista de opciones.</string>
     <string name="core_options_reset">Restaurar predeterminados</string>
     <string name="core_options_reset_done">Opciones del núcleo restauradas.</string>
-    <string name="emulation_note">Saltar cuadros y run-ahead no los admite el motor de emulación (LibretroDroid).</string>
 
     <string name="bios_header">BIOS de Neo Geo (neogeo.zip)</string>
     <string name="bios_ok">Encontrada y completa</string>
@@ -327,7 +324,7 @@
     <string name="smb_note">La contraseña se queda solo en esta TV, fuera de la copia. Los juegos se copian a la TV al jugar.</string>
     <string name="key_shift">Mayús.</string>
     <string name="set_touch_pad">Mando en pantalla</string>
-    <string name="set_touch_pad_desc">En el móvil: botones en la pantalla durante el juego.</string>
+    <string name="set_touch_pad_desc">Cuándo aparecen los botones en pantalla durante el juego.</string>
     <string name="touch_auto">Automático (se oculta con un mando físico)</string>
     <string name="touch_always">Siempre</string>
     <string name="touch_never">Nunca</string>
@@ -358,13 +355,13 @@
     <string name="profile_edit_row">Editar perfil</string>
     <string name="profile_edit_row_desc">Avatar, nombre y color del tema del perfil actual.</string>
     <string name="set_touch_style">Modelo del mando en pantalla</string>
-    <string name="set_touch_style_desc">Clásico: parecido al mando original de cada consola (colores y forma de los botones). Simple: translúcido.</string>
+    <string name="set_touch_style_desc">Clásico imita el mando de cada consola. Simple es transparente.</string>
     <string name="touch_style_classic">Clásico (como el original)</string>
     <string name="touch_style_minimal">Simple</string>
     <string name="set_touch_size">Tamaño de los botones en pantalla</string>
     <string name="set_touch_size_desc">Auméntalo si los botones te quedan pequeños.</string>
     <string name="set_touch_layout">Posiciones de los botones en pantalla</string>
-    <string name="set_touch_layout_desc">Arrastra cada botón donde prefieras, por consola. Varios dedos funcionan a la vez.</string>
+    <string name="set_touch_layout_desc">Arrastra los botones donde te resulte más cómodo.</string>
     <string name="touch_editor_hint">Arrastra los botones y la cruceta con el dedo.</string>
     <string name="touch_reset">Restaurar</string>
     <string name="feel_header">Sonidos y vibración</string>
@@ -375,9 +372,9 @@
     <string name="set_music_volume">Volumen de la música</string>
     <string name="set_music_volume_desc">Volumen de la música de fondo.</string>
     <string name="set_haptics">Vibración</string>
-    <string name="set_haptics_desc">Vibra el celular, o hace temblar el control, al elegir, al llegar a un borde y al abrir un juego.</string>
+    <string name="set_haptics_desc">Vibra al tocar los menús y al abrir un juego.</string>
     <string name="set_touch_dpad">Dirección en pantalla</string>
-    <string name="set_touch_dpad_desc">Cómo se mueve el personaje con el control en pantalla: cruceta, palanca arcade, analógico, flechas, deslizar, inclinar el celular…</string>
+    <string name="set_touch_dpad_desc">Cruceta, palanca, analógico, flechas, deslizar o inclinar el móvil.</string>
     <string name="dpad_auto">El de la consola</string>
     <string name="dpad_cross">Cruceta (8 direcciones)</string>
     <string name="dpad_cross4">Cruceta solo 4 direcciones</string>

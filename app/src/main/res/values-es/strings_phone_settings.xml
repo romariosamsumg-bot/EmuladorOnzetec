@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="simple_image_sound">Imagen y sonido</string>
+    <string name="simple_image_sound_desc">Filtro, proporción y sonido del juego</string>
+    <string name="simple_controls_desc">Control en pantalla y mando</string>
+    <string name="simple_play">Juego y partidas</string>
+    <string name="simple_play_desc">Guardar al salir, rebobinar, acelerar</string>
+    <string name="simple_appearance">Apariencia y sonidos</string>
+    <string name="simple_appearance_desc">Idioma, tema, música y vibración</string>
+    <string name="simple_parental_desc">PIN y contenido bloqueado</string>
+    <string name="simple_about_desc">Versión, ayuda y registro de errores</string>
+    <string name="simple_h_image">Imagen</string>
+    <string name="simple_h_sound">Sonido</string>
+    <string name="simple_h_record">Grabación</string>
+    <string name="simple_h_touch">Botones en pantalla</string>
+    <string name="settings_group_games">Tus juegos</string>
+    <string name="settings_group_prefs">Preferencias</string>
+    <string name="settings_group_more">Más</string>
+    <string name="settings_advanced">Avanzado</string>
+    <string name="settings_advanced_desc">Para quien ya usa emuladores: por consola, núcleos, BIOS, red</string>
+    <string name="settings_advanced_hint">Aquí puedes cambiar cada consola por separado. Lo que no cambies sigue los ajustes simples.</string>
+    <string name="adv_video_desc">Filtro y proporción por consola, FPS, ahorro</string>
+    <string name="adv_audio_desc">Sonido por consola y latencia</string>
+    <string name="adv_controls_desc">Botones, turbo, zona muerta, atajos, puertos</string>
+    <string name="adv_emulation_desc">Núcleo de cada consola, rebobinado, partidas, opciones</string>
+    <string name="adv_bios_desc">Archivos de sistema de Arcade, PS1 y PS2</string>
+    <string name="adv_library_desc">Revisar carpetas, duplicados, reconstruir</string>
+    <string name="adv_cores_desc">Descargar y actualizar los motores de emulación</string>
+    <string name="adv_interface_desc">Perfiles, portadas y filas del inicio</string>
+    <string name="adv_network_desc">Envío de juegos por la red</string>
+    <string name="adv_storage_desc">Espacio usado, copia de seguridad y limpieza</string>
+    <string name="mobile_tab_library_short">Juegos</string>
+    <string name="settings_media_desc">Capturas y videos de tus juegos</string>
+    <string name="scope_hint_phone">Elige una consola para cambiar solo esa.</string>
+</resources>

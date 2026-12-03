@@ -2,7 +2,7 @@
 <!-- Textos só do app de celular. -->
 <resources>
     <string name="mobile_add_games">Adicionar jogos</string>
-    <string name="mobile_add_games_desc">Escolher arquivos do celular, pasta Jogos e outras pastas</string>
+    <string name="mobile_add_games_desc">Do celular, da loja ou de uma pasta</string>
     <string name="mobile_browse_consoles">Ver todos os consoles</string>
     <string name="mobile_empty_body">Toque em Adicionar jogos e escolha os arquivos baixados no celular. Eles aparecem aqui com nome, capa e informações.</string>
     <string name="mobile_pick_file">Adicionar</string>
@@ -31,4 +31,27 @@
     <string name="media_share">Compartilhar</string>
     <string name="mobile_profiles_hint">Toque no seu perfil para entrar</string>
     <string name="mobile_profiles_manage_hint">Toque num perfil para mudar o nome, o avatar ou a cor</string>
+    <string name="mobile_import_short">Downloads, Drive ou cartão de memória. Arquivos .zip também valem.</string>
+    <string name="mobile_store_row">Jogos gratuitos liberados para baixar</string>
+    <string name="mobile_folder_row_ready">Copie jogos para %1$s e eles aparecem sozinhos</string>
+    <string name="mobile_folder_row_locked">Toque para permitir que o app leia essa pasta</string>
+    <string name="mobile_add_folder">Adicionar outra pasta</string>
+    <string name="mobile_add_folder_desc">Do celular ou do cartão de memória</string>
+    <string name="mobile_more_ways">Outras formas</string>
+    <string name="mobile_your_folders">Pastas lidas pelo app</string>
+    <string name="mobile_scan">Verificar</string>
+    <string name="mobile_checked_now">verificado agora</string>
+    <string name="mobile_checked_at">verificado %1$s</string>
+    <string name="mobile_needs_system">Escolha o console destes arquivos</string>
+    <plurals name="mobile_library_count">
+        <item quantity="one">%1$d jogo na biblioteca</item>
+        <item quantity="many">%1$d jogos na biblioteca</item>
+        <item quantity="other">%1$d jogos na biblioteca</item>
+    </plurals>
+    <plurals name="mobile_folder_info_file">
+        <item quantity="one">%1$d jogo · armazenamento do celular</item>
+        <item quantity="many">%1$d jogos · armazenamento do celular</item>
+        <item quantity="other">%1$d jogos · armazenamento do celular</item>
+    </plurals>
+    <string name="mobile_library_empty">Nenhum jogo na biblioteca ainda</string>
 </resources>

@@ -248,6 +248,8 @@ fun GameDetailsScreen(
                 Text(stringResource(R.string.details_scenes), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag("details_scenes")) {
                     OutlinedButton(onClick = onTrailer, modifier = Modifier.testTag("details_trailer")) {
+                        androidx.tv.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_gm_play), null, Modifier.size(18.dp))
+                        androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp))
                         Text(stringResource(R.string.details_trailer))
                     }
                     scenes.forEach { t ->

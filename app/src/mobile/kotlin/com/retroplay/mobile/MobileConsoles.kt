@@ -216,7 +216,7 @@ fun filterLabel(f: GameFilter) = when (f) {
 @Composable
 fun BackButton(nav: MobileNav) {
     IconButton(onClick = { nav.back() }, modifier = Modifier.testTag("back")) {
-        Text("←", style = MaterialTheme.typography.titleLarge)
+        Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_gm_back), contentDescription = androidx.compose.ui.res.stringResource(R.string.menu_back))
     }
 }
 

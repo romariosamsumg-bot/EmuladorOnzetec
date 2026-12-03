@@ -152,13 +152,28 @@ class MobileAppTest {
         node("game_1").assertDoesNotExist()
 
         tap("tab_settings")
-        waitFor("cat_VIDEO")
+        waitFor("page_CONTROLS")
         screenshot("08_ajustes")
-        tap("cat_CONTROLS")
+        tap("page_CONTROLS")
         waitFor("settings_list")
         screenshot("09_ajustes_controles")
         tap("settings_back")
+        waitFor("page_IMAGE_SOUND")
+        tap("page_IMAGE_SOUND")
+        waitFor("settings_list")
+        screenshot("09b_ajustes_imagem_som")
+        tap("settings_back")
+        // Avançado: as categorias técnicas, com ajuste por console.
+        tap("settings_advanced_open")
         waitFor("cat_VIDEO")
+        screenshot("09c_ajustes_avancado")
+        tap("cat_VIDEO")
+        waitFor("settings_list")
+        screenshot("09d_avancado_video")
+        tap("settings_back")
+        waitFor("cat_VIDEO")
+        tap("settings_back")
+        waitFor("page_CONTROLS")
     }
 
     @Test
@@ -214,7 +229,7 @@ class MobileAppTest {
     @Test
     fun direcional_na_tela_explica_cada_opcao() {
         tap("tab_settings")
-        tap("cat_CONTROLS")
+        tap("page_CONTROLS")
         waitFor("settings_list")
         compose.onNodeWithTag("settings_list").performScrollToNode(hasTestTag("set_controls.touch_dpad"))
         tap("set_controls.touch_dpad")

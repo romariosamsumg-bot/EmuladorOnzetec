@@ -20,7 +20,7 @@ fun MobileTheme(content: @Composable () -> Unit) {
         onPrimaryContainer = tv.onSurface,
         secondary = primary,
         onSecondary = tv.onPrimary,
-        secondaryContainer = primary.copy(alpha = 0.22f).compositeOver(tv.surface),
+        secondaryContainer = tv.onSurface.copy(alpha = 0.12f).compositeOver(tv.surface),
         onSecondaryContainer = tv.onSurface,
         tertiary = primary,
         background = tv.background,
@@ -43,6 +43,7 @@ fun MobileTheme(content: @Composable () -> Unit) {
         // usa preto por padrão, que some no fundo escuro.
         androidx.compose.runtime.CompositionLocalProvider(
             androidx.compose.material3.LocalContentColor provides scheme.onBackground,
+            com.retroplay.ui.components.LocalPhoneUi provides true,
             content = content,
         )
     }

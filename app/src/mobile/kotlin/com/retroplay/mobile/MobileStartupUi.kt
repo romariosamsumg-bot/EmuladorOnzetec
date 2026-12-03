@@ -149,7 +149,7 @@ fun MobileProfilePicker(profiles: List<Profile>, onPick: (Profile) -> Unit, onAd
                                 Modifier.align(Alignment.BottomEnd).size(34.dp).clip(CircleShape)
                                     .background(MaterialTheme.colorScheme.onBackground),
                                 contentAlignment = Alignment.Center,
-                            ) { Text("✎", fontSize = 16.sp, color = MaterialTheme.colorScheme.background) }
+                            ) { androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_gm_edit), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.background) }
                         }
                     }
                 }

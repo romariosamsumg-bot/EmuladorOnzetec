@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -97,13 +98,14 @@ fun MobileMedia(nav: MobileNav, viewModel: MediaViewModel = hiltViewModel()) {
                             Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp)).background(Color(0xFF101016))) {
                                 MediaThumbnail(item, Modifier.fillMaxSize())
                                 if (item.isVideo) {
-                                    Text(
-                                        "▶ " + (formatClip(item.durationMs) ?: ""),
-                                        color = Color.White,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp)
+                                    androidx.compose.foundation.layout.Row(
+                                        Modifier.align(Alignment.BottomEnd).padding(6.dp)
                                             .clip(RoundedCornerShape(6.dp)).background(Color.Black.copy(alpha = 0.7f)).padding(horizontal = 6.dp, vertical = 2.dp),
-                                    )
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_gm_play), null, Modifier.size(14.dp), tint = Color.White)
+                                        formatClip(item.durationMs)?.let { Text(" " + it, color = Color.White, style = MaterialTheme.typography.labelMedium) }
+                                    }
                                 }
                             }
                             Text(item.gameName, style = MaterialTheme.typography.labelLarge, maxLines = 1, modifier = Modifier.padding(top = 6.dp))

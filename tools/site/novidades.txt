@@ -1,7 +1,7 @@
 # Novidades da versão (uma por linha). Aparecem no aviso de atualização do app.
 # Linhas começando com # são ignoradas.
-Menu do jogo novo no celular: botão voltar, atalhos grandes e opções em grupos
-Controles: central de ajustes dentro do jogo (por jogo, console ou todos)
-Proporção em todos os consoles: original, pixel perfeito, 4:3, 16:9 e tela inteira
-PS2: dois analógicos na tela, direcional separado e mirar arrastando
-PS2 com ARMSX2: widescreen real do próprio jogo
+Ajustes do celular mais simples: Imagem e som, Controles, Jogo e saves, Aparência
+Opções de quem já usa emuladores agora ficam em Ajustes → Avançado
+Visual de celular: ícones de verdade, chaves liga/desliga e textos mais curtos
+Adicionar jogos reorganizado: Escolher arquivos em destaque e o resto em linhas
+Aviso de atualização e destaque da Início mais limpos e fáceis de ler

@@ -68,8 +68,12 @@ fun TvUpdateBanner(model: UpdateBannerModel, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        androidx.tv.material3.Icon(
+            androidx.compose.ui.res.painterResource(com.retroplay.R.drawable.ic_ui_update), null,
+            tint = MaterialTheme.colorScheme.primary, modifier = Modifier.height(28.dp),
+        )
         Column(Modifier.weight(1f)) {
-            Text("⬆ " + model.title, style = MaterialTheme.typography.titleMedium)
+            Text(model.title, style = MaterialTheme.typography.titleMedium)
             Text(model.body, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
             model.progress?.let { p ->
                 Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {

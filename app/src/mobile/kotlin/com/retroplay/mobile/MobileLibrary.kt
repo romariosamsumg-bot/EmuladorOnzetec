@@ -15,6 +15,15 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
+import com.retroplay.ui.components.PhoneSectionHeader
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -138,11 +147,11 @@ fun MobileLibrary(
     ) { padding ->
         LazyColumn(
             Modifier.padding(padding).fillMaxSize().testTag("screen_library"),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            contentPadding = PaddingValues(bottom = 24.dp),
         ) {
+            // 1) A ação principal: escolher arquivos já baixados no celular.
             item {
-                Block(stringResource(R.string.mobile_import_title), stringResource(R.string.mobile_import_body)) {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(
                         onClick = {
                             try { filePicker.launch(arrayOf("*/*")) } catch (e: ActivityNotFoundException) {
@@ -150,82 +159,64 @@ fun MobileLibrary(
                             }
                         },
                         enabled = !importing,
-                        modifier = Modifier.fillMaxWidth().testTag("import_files"),
-                    ) { Text(stringResource(R.string.mobile_import_button)) }
+                        modifier = Modifier.fillMaxWidth().height(56.dp).testTag("import_files"),
+                    ) {
+                        Icon(painterResource(R.drawable.ic_ui_file_add), null, Modifier.size(20.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Text(stringResource(R.string.mobile_import_button))
+                    }
                     if (importing) LinearProgressIndicator(Modifier.fillMaxWidth().testTag("import_progress"))
+                    Caption(stringResource(R.string.mobile_import_short), Modifier.fillMaxWidth().padding(horizontal = 4.dp))
+                    StatusLine(scan, count)
                 }
+            }
+            // 2) Outras formas, cada uma numa linha com ícone.
+            item { PhoneSectionHeader(stringResource(R.string.mobile_more_ways)) }
+            item {
+                ActionRow(R.drawable.ic_ui_store, stringResource(R.string.store_title), stringResource(R.string.mobile_store_row), "open_store", onClick = nav::store)
             }
             item {
-                Block(stringResource(R.string.store_title), stringResource(R.string.store_block_body)) {
-                    androidx.compose.material3.FilledTonalButton(onClick = nav::store, modifier = Modifier.fillMaxWidth().testTag("open_store")) {
-                        Text(stringResource(R.string.store_open))
-                    }
-                }
-            }
-            item {
-                Block(
-                    stringResource(R.string.games_folder_title),
-                    if (ready) stringResource(R.string.mobile_folder_ready, defaults!!.gamesPath)
-                    else stringResource(R.string.mobile_folder_needs_access, defaults?.gamesPath ?: "Jogos"),
-                ) {
-                    if (ready) {
-                        Caption(stringResource(R.string.mobile_folder_layout, com.retroplay.di.AppCatalog.catalog.all.joinToString(", ") { it.displayName }))
-                        OutlinedButton(onClick = viewModel::scanNow, modifier = Modifier.testTag("scan_now")) { Text(stringResource(R.string.scan_now)) }
-                    } else {
-                        Button(
-                            onClick = {
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                                    if (!openAllFilesAccess(context)) guide = true
-                                } else {
-                                    legacy.launch(arrayOf(android.Manifest.permission.READ_EXTERNAL_STORAGE, android.Manifest.permission.WRITE_EXTERNAL_STORAGE))
-                                }
-                            },
-                            modifier = Modifier.testTag("grant_access"),
-                        ) { Text(stringResource(R.string.grant_all_files_access)) }
-                    }
-                }
-            }
-            item {
-                val text = when (val s = scan) {
-                    is ScanState.Scanning -> if (s.total > 0) stringResource(R.string.library_scanning, s.processed, s.total, s.currentFile.orEmpty())
-                    else stringResource(R.string.library_scanning_short)
-                    is ScanState.Idle -> pluralStringResource(
-                        R.plurals.library_idle, count, count,
-                        s.lastFinishedAt?.let { DateUtils.getRelativeTimeSpanString(it).toString() } ?: "—",
-                    )
-                    ScanState.Failed -> stringResource(R.string.library_scan_failed)
-                }
-                Block(stringResource(R.string.library_title), text) {
-                    val s = scan
-                    if (s is ScanState.Scanning) {
-                        if (s.total > 0) LinearProgressIndicator(progress = { s.processed.toFloat() / s.total }, modifier = Modifier.fillMaxWidth())
-                        else LinearProgressIndicator(Modifier.fillMaxWidth())
-                    }
-                }
-            }
-            if (needsSystem.isNotEmpty()) {
-                item { Block(stringResource(R.string.needs_system_title, needsSystem.size), stringResource(R.string.needs_system_body)) {} }
-                items(needsSystem, key = { "ns${it.id}" }) { game ->
-                    ListItem(
-                        headlineContent = { Text(game.fileName, maxLines = 1) },
-                        supportingContent = { Text(stringResource(R.string.choose_system_title)) },
-                        modifier = Modifier.testTag("needs_system_${game.id}").clickableRow { choosing = game },
-                    )
-                }
-            }
-            item {
-                Block(stringResource(R.string.folders_title), stringResource(R.string.mobile_folders_body)) {
-                    OutlinedButton(
-                        onClick = {
-                            try { treePicker.launch(null) } catch (e: ActivityNotFoundException) {
-                                Toast.makeText(context, R.string.no_folder_picker, Toast.LENGTH_LONG).show()
-                            }
+                if (ready) {
+                    ActionRow(
+                        R.drawable.ic_ui_folder, stringResource(R.string.games_folder_title),
+                        stringResource(R.string.mobile_folder_row_ready, defaults!!.gamesPath), "games_folder",
+                        trailing = {
+                            TextButton(onClick = viewModel::scanNow, modifier = Modifier.testTag("scan_now")) { Text(stringResource(R.string.mobile_scan)) }
                         },
-                        modifier = Modifier.testTag("add_folder"),
-                    ) { Text(stringResource(R.string.add_folder)) }
+                        onClick = viewModel::scanNow,
+                    )
+                } else {
+                    ActionRow(
+                        R.drawable.ic_ui_lock, stringResource(R.string.games_folder_title),
+                        stringResource(R.string.mobile_folder_row_locked), "grant_access",
+                    ) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                            if (!openAllFilesAccess(context)) guide = true
+                        } else {
+                            legacy.launch(arrayOf(android.Manifest.permission.READ_EXTERNAL_STORAGE, android.Manifest.permission.WRITE_EXTERNAL_STORAGE))
+                        }
+                    }
                 }
             }
-            items(folders, key = { "f${it.id}" }) { folder -> FolderItem(folder) { viewModel.removeFolder(folder) } }
+            item {
+                ActionRow(R.drawable.ic_ui_folder, stringResource(R.string.mobile_add_folder), stringResource(R.string.mobile_add_folder_desc), "add_folder") {
+                    try { treePicker.launch(null) } catch (e: ActivityNotFoundException) {
+                        Toast.makeText(context, R.string.no_folder_picker, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+            // 3) Arquivos que o app não soube de qual console são.
+            if (needsSystem.isNotEmpty()) {
+                item { PhoneSectionHeader(stringResource(R.string.mobile_needs_system)) }
+                items(needsSystem, key = { "ns${it.id}" }) { game ->
+                    ActionRow(R.drawable.ic_gm_gamepad, game.fileName, stringResource(R.string.choose_system_title), "needs_system_${game.id}") { choosing = game }
+                }
+            }
+            // 4) Pastas que o app lê.
+            if (folders.isNotEmpty()) {
+                item { PhoneSectionHeader(stringResource(R.string.mobile_your_folders)) }
+                items(folders, key = { "f${it.id}" }) { folder -> FolderItem(folder) { viewModel.removeFolder(folder) } }
+            }
         }
     }
     if (guide && !ready) AllFilesAccessGuide(onDismiss = { guide = false })
@@ -261,17 +252,49 @@ private fun openAllFilesAccess(context: android.content.Context): Boolean {
     ).any { runCatching { context.startActivity(it) }.isSuccess }
 }
 
+/** Linha de ação do celular: ícone, título, uma frase e, opcionalmente, um botão à direita. */
 @Composable
-private fun Block(title: String, body: String, content: @Composable () -> Unit) {
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("block_body"))
-            content()
+private fun ActionRow(
+    icon: Int,
+    title: String,
+    subtitle: String,
+    tag: String,
+    trailing: (@Composable () -> Unit)? = null,
+    onClick: () -> Unit,
+) {
+    ListItem(
+        headlineContent = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        supportingContent = { Text(subtitle) },
+        leadingContent = { Icon(painterResource(icon), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+        trailingContent = trailing,
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.clickableRow(onClick).testTag(tag),
+    )
+}
+
+/** "12 jogos na biblioteca · verificado agora" (ou o progresso da verificação). */
+@Composable
+private fun StatusLine(scan: ScanState, count: Int) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp).testTag("library_status"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        when (scan) {
+            is ScanState.Scanning -> {
+                Caption(
+                    if (scan.total > 0) stringResource(R.string.library_scanning, scan.processed, scan.total, scan.currentFile.orEmpty())
+                    else stringResource(R.string.library_scanning_short),
+                )
+                if (scan.total > 0) LinearProgressIndicator(progress = { scan.processed.toFloat() / scan.total }, modifier = Modifier.fillMaxWidth())
+                else LinearProgressIndicator(Modifier.fillMaxWidth())
+            }
+            is ScanState.Idle -> {
+                val when_ = scan.lastFinishedAt?.let { at ->
+                    // Menos de um minuto: "agora" (o Android escreveria "Há 0 minuto").
+                    if (System.currentTimeMillis() - at < DateUtils.MINUTE_IN_MILLIS) stringResource(R.string.mobile_checked_now)
+                    else stringResource(R.string.mobile_checked_at, DateUtils.getRelativeTimeSpanString(at).toString().lowercase())
+                }
+                val total = if (count == 0) stringResource(R.string.mobile_library_empty) else pluralStringResource(R.plurals.mobile_library_count, count, count)
+                Caption(listOfNotNull(total, when_).joinToString(" · "))
+            }
+            ScanState.Failed -> Caption(stringResource(R.string.library_scan_failed), color = MaterialTheme.colorScheme.error)
         }
     }
 }
@@ -279,15 +302,17 @@ private fun Block(title: String, body: String, content: @Composable () -> Unit) 
 @Composable
 private fun FolderItem(folder: GameFolder, onRemove: () -> Unit) {
     val name = if (folder.displayName == RoomLibraryRepository.APP_FOLDER_LABEL) stringResource(R.string.folder_app) else folder.displayName
-    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(painterResource(R.drawable.ic_ui_folder), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text(name, style = MaterialTheme.typography.titleSmall)
+            Text(name, style = MaterialTheme.typography.bodyLarge)
             Caption(
                 pluralStringResource(
                     when (folder.source) {
                         GameSource.DOCUMENT -> R.plurals.folder_info_document
                         GameSource.SMB -> R.plurals.folder_info_smb
-                        GameSource.FILE -> R.plurals.folder_info_file
+                        GameSource.FILE -> R.plurals.mobile_folder_info_file
                     },
                     folder.gameCount, folder.gameCount,
                 ),

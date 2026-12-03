@@ -181,6 +181,7 @@ internal fun ScopeSelector(viewModel: SettingsViewModel, scope: ScopeRef, game: 
         return
     }
     val options = listOf(ScopeRef.Global) + viewModel.catalog.all.map { ScopeRef.system(it.id) }
+    val phone = com.retroplay.ui.components.LocalPhoneUi.current
     LazyRow(Modifier.focusGroup().padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         itemsIndexed(options, key = { _, s -> s.prefix }) { _, s ->
             FilterChip(
@@ -189,14 +190,18 @@ internal fun ScopeSelector(viewModel: SettingsViewModel, scope: ScopeRef, game: 
                 modifier = Modifier.testTag("scope_${s.id ?: "global"}"),
             ) {
                 Text(
-                    if (s.scope == Scope.GLOBAL) stringResource(R.string.scope_global)
-                    else viewModel.catalog.all.first { it.id.value == s.id }.shortName,
+                    when {
+                        s.scope == Scope.GLOBAL -> stringResource(if (phone) R.string.ctl_scope_global else R.string.scope_global)
+                        // No celular, o nome inteiro (MD, SMS, ARC não dizem nada a quem não conhece).
+                        phone -> viewModel.catalog.all.first { it.id.value == s.id }.displayName
+                        else -> viewModel.catalog.all.first { it.id.value == s.id }.shortName
+                    },
                 )
             }
         }
     }
     Text(
-        stringResource(R.string.scope_hint),
+        stringResource(if (phone) R.string.scope_hint_phone else R.string.scope_hint),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(bottom = 8.dp),

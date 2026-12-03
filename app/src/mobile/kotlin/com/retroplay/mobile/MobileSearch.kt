@@ -49,7 +49,7 @@ fun MobileSearch(nav: MobileNav, viewModel: SearchViewModel = hiltViewModel()) {
             leadingIcon = { Icon(painterResource(UiR.drawable.ic_nav_search), null) },
             trailingIcon = {
                 if (query.isNotEmpty()) {
-                    IconButton(onClick = viewModel::clear, modifier = Modifier.testTag("search_clear")) { Text("✕") }
+                    IconButton(onClick = viewModel::clear, modifier = Modifier.testTag("search_clear")) { Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_gm_close), contentDescription = stringResource(R.string.lib_clear)) }
                 }
             },
             singleLine = true,

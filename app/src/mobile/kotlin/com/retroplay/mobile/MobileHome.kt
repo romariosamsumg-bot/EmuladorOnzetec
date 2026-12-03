@@ -176,15 +176,16 @@ private fun HeroCard(game: Game, system: GameSystem, onPlay: (Game) -> Unit, onO
         if (art != null) {
             AsyncImage(model = CoverUrls.url(system, game, art), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.25f to Color.Transparent, 1f to background.copy(alpha = 0.95f))))
+        // Véu mais forte embaixo: o texto fica legível sobre qualquer arte.
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.2f to Color.Transparent, 0.6f to Color.Black.copy(alpha = 0.45f), 1f to Color.Black.copy(alpha = 0.85f))))
         Column(Modifier.align(Alignment.BottomStart).padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 stringResource(if (game.lastPlayedAt != null) R.string.hero_continue else R.string.hero_featured),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
+                color = Color.White.copy(alpha = 0.8f),
             )
-            Text(game.title, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("hero_title"))
-            Caption(listOfNotNull(system.displayName, game.year, game.genre?.let { genreName(it) }).joinToString(" · "))
+            Text(game.title, style = MaterialTheme.typography.headlineSmall, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("hero_title"))
+            Text(listOfNotNull(system.displayName, game.year, game.genre?.let { genreName(it) }).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(4.dp))
             Button(onClick = { onPlay(game) }, modifier = Modifier.testTag("hero_play")) {
                 Icon(painterResource(UiR.drawable.ic_play), null, modifier = Modifier.size(18.dp))
@@ -284,22 +285,30 @@ fun ConsoleArt(system: GameSystem, modifier: Modifier = Modifier) {
 /** Aviso de versão nova no topo da Início do celular. */
 @Composable
 private fun MobileUpdateBanner(model: com.retroplay.feature.update.UpdateBannerModel) {
-    Row(
+    // Cartão discreto: ícone, título, uma frase curta e o botão embaixo, à direita (padrão de celular).
+    Column(
         Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer)
-            .padding(14.dp).testTag("update_banner"),
-        verticalAlignment = Alignment.CenterVertically,
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 6.dp).testTag("update_banner"),
     ) {
-        Column(Modifier.weight(1f)) {
-            Text("⬆ " + model.title, style = MaterialTheme.typography.titleSmall)
-            Caption(model.body)
-            model.progress?.let { p ->
-                androidx.compose.material3.LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
+        Row(verticalAlignment = Alignment.Top) {
+            Icon(painterResource(R.drawable.ic_ui_update), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(model.title, style = MaterialTheme.typography.titleSmall)
+                Text(model.body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                model.progress?.let { p ->
+                    androidx.compose.material3.LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp))
+                }
             }
         }
         if (model.action != null) {
-            Spacer(Modifier.width(10.dp))
-            Button(onClick = { com.retroplay.ui.feel.UiFeel.select(); model.onAction() }, modifier = Modifier.testTag("update_action")) { Text(model.action) }
+            TextButton(
+                onClick = { com.retroplay.ui.feel.UiFeel.select(); model.onAction() },
+                modifier = Modifier.align(Alignment.End).testTag("update_action"),
+            ) { Text(model.action) }
+        } else {
+            Spacer(Modifier.height(8.dp))
         }
     }
 }

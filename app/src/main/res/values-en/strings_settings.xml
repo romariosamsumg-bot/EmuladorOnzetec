@@ -29,14 +29,13 @@
     <string name="confirm">Confirm</string>
 
     <string name="set_shader">Image filter</string>
-    <string name="set_shader_desc">Visual effect applied to the game image.</string>
+    <string name="set_shader_desc">Makes the picture look like an old TV, a handheld screen, or smoother.</string>
     <string name="set_aspect">Aspect ratio</string>
-    <string name="set_aspect_desc">Original (4:3) or pixel perfect, without aspect correction.</string>
+    <string name="set_aspect_desc">How the game picture fills the screen.</string>
     <string name="set_fps">Show FPS</string>
     <string name="set_fps_desc">Shows frames per second in the corner of the screen.</string>
     <string name="set_low_power">Power saving</string>
     <string name="set_low_power_desc">Skips redrawing repeated frames. Uses less CPU.</string>
-    <string name="video_note">Stretching, scanline intensity, rotation and VSync are not offered by the emulation engine (LibretroDroid).</string>
 
     <string name="set_audio">Game sound</string>
     <string name="set_audio_desc">Turns the game audio on or off.</string>
@@ -46,7 +45,6 @@
     <string name="latency_normal">Normal</string>
     <string name="set_mute_menu">Mute in menu</string>
     <string name="set_mute_menu_desc">Silences the game while its menu is open.</string>
-    <string name="audio_note">Volume, sample rate and dynamic rate control are handled by the system and the emulation engine.</string>
 
     <string name="controls_connected">Connected controllers</string>
     <string name="controls_none">No controller connected. On phones, use the on-screen controller; on TVs, the remote also plays.</string>
@@ -111,7 +109,6 @@
     <string name="coreopts_empty">Open a game with this core once to load its option list.</string>
     <string name="core_options_reset">Restore defaults</string>
     <string name="core_options_reset_done">Core options restored.</string>
-    <string name="emulation_note">Frame skip and run-ahead are not supported by the emulation engine (LibretroDroid).</string>
 
     <string name="bios_header">Neo Geo BIOS (neogeo.zip)</string>
     <string name="bios_ok">Found and complete</string>
@@ -327,7 +324,7 @@
     <string name="smb_note">The password stays only on this TV, outside the backup. Games are copied to the TV when you play.</string>
     <string name="key_shift">Shift</string>
     <string name="set_touch_pad">On-screen controller</string>
-    <string name="set_touch_pad_desc">On phones: buttons on the screen while playing.</string>
+    <string name="set_touch_pad_desc">When the buttons show on screen while playing.</string>
     <string name="touch_auto">Automatic (hides with a physical controller)</string>
     <string name="touch_always">Always</string>
     <string name="touch_never">Never</string>
@@ -358,13 +355,13 @@
     <string name="profile_edit_row">Edit profile</string>
     <string name="profile_edit_row_desc">Avatar, name and theme color of the current profile.</string>
     <string name="set_touch_style">On-screen controller model</string>
-    <string name="set_touch_style_desc">Classic: looks like each console\'s original controller (button colors and shapes). Simple: translucent.</string>
+    <string name="set_touch_style_desc">Classic looks like each console\'s controller. Simple is see-through.</string>
     <string name="touch_style_classic">Classic (like the original)</string>
     <string name="touch_style_minimal">Simple</string>
     <string name="set_touch_size">On-screen button size</string>
     <string name="set_touch_size_desc">Make them bigger if they feel small for your fingers.</string>
     <string name="set_touch_layout">On-screen button positions</string>
-    <string name="set_touch_layout_desc">Drag each button wherever you like, per console. Several fingers work at once.</string>
+    <string name="set_touch_layout_desc">Drag the buttons to wherever feels comfortable.</string>
     <string name="touch_editor_hint">Drag the buttons and the D-pad with your finger.</string>
     <string name="touch_reset">Restore default</string>
     <string name="feel_header">Sounds and vibration</string>
@@ -375,9 +372,9 @@
     <string name="set_music_volume">Music volume</string>
     <string name="set_music_volume_desc">Loudness of the background music.</string>
     <string name="set_haptics">Vibration</string>
-    <string name="set_haptics_desc">Vibrates the phone, or rumbles the controller, when choosing, hitting an edge and opening a game.</string>
+    <string name="set_haptics_desc">Vibrates when you tap menus and open a game.</string>
     <string name="set_touch_dpad">On-screen direction control</string>
-    <string name="set_touch_dpad_desc">How the character moves with the on-screen controls: D-pad, arcade stick, analog, arrows, swipe, tilt the phone…</string>
+    <string name="set_touch_dpad_desc">D-pad, stick, analog, arrows, swipe or tilt the phone.</string>
     <string name="dpad_auto">Console default</string>
     <string name="dpad_cross">D-pad (8 directions)</string>
     <string name="dpad_cross4">D-pad, 4 directions only</string>

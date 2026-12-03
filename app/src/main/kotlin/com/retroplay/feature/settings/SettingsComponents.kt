@@ -1,6 +1,7 @@
 package com.retroplay.feature.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,10 +66,26 @@ fun SettingRow(
     modifier: Modifier = Modifier,
     badge: OverrideBadge = OverrideBadge.NONE,
     enabled: Boolean = true,
+    /** Opção de ligar/desligar: no celular vira uma chave (e a linha mostra a explicação). */
+    switch: Boolean? = null,
     onClick: () -> Unit,
 ) {
     // O ListItem da TV pode guardar o primeiro onClick: sempre chama a versão mais nova.
     val latestClick by rememberUpdatedState(onClick)
+    if (com.retroplay.ui.components.LocalPhoneUi.current) {
+        // Celular: título e, embaixo, o valor atual (ou a explicação, nas chaves liga/desliga).
+        com.retroplay.ui.components.PhoneRow(
+            title = title,
+            subtitle = if (switch != null || value == null) description else value,
+            tag = tag,
+            modifier = modifier,
+            switch = switch,
+            enabled = enabled,
+            subtitleAccent = switch == null && value != null && badge == OverrideBadge.HERE,
+            extra = if (badge != OverrideBadge.NONE) { { BadgeText(badge) } } else null,
+        ) { latestClick() }
+        return
+    }
     ListItem(
         selected = false,
         enabled = enabled,
@@ -144,8 +161,10 @@ fun LazyListScope.note(text: String, key: String) {
 @Composable
 fun SettingsDialog(tag: String, title: String, onDismiss: () -> Unit, subtitle: String? = null, content: LazyListScope.() -> Unit) {
     com.retroplay.ui.components.CenteredDialog(onDismissRequest = onDismiss) {
+        val phone = com.retroplay.ui.components.LocalPhoneUi.current
         Column(
-            Modifier.widthIn(min = 420.dp, max = 640.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface).padding(24.dp).testTag(tag),
+            (if (phone) Modifier.widthIn(max = 560.dp).fillMaxWidth(0.92f) else Modifier.widthIn(min = 420.dp, max = 640.dp))
+                .clip(RoundedCornerShape(if (phone) 28.dp else 16.dp)).background(MaterialTheme.colorScheme.surface).padding(24.dp).testTag(tag),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
@@ -159,12 +178,30 @@ fun SettingsDialog(tag: String, title: String, onDismiss: () -> Unit, subtitle: 
 @Composable
 fun DialogOption(text: String, tag: String, modifier: Modifier = Modifier, selected: Boolean = false, onClick: () -> Unit) {
     val latestClick by rememberUpdatedState(onClick)
+    if (com.retroplay.ui.components.LocalPhoneUi.current) {
+        // Celular: lista de escolha com rádio, como nos ajustes do Android.
+        Row(
+            modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(12.dp))
+                .clickable { latestClick() }.padding(horizontal = 8.dp, vertical = 8.dp).testTag(tag),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            com.retroplay.ui.components.PhoneRadio(selected)
+            Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        return
+    }
     Button(
         onClick = { latestClick() },
         modifier = modifier.fillMaxWidth().testTag(tag),
         colors = ButtonDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface),
     ) {
-        Text((if (selected) "✓  " else "     ") + text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(30.dp)) {
+                if (selected) androidx.tv.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_gm_check), null, Modifier.size(20.dp))
+            }
+            Text(text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 
@@ -210,7 +247,10 @@ fun RichOption(
         ) {
             leading?.invoke()
             Column(Modifier.weight(1f)) {
-                Text((if (selected) "✓ " else "") + title, style = MaterialTheme.typography.titleMedium, maxLines = 2)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (selected) androidx.tv.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_gm_check), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                    Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2)
+                }
                 if (description != null) {
                     Text(description, style = MaterialTheme.typography.bodySmall, color = androidx.tv.material3.LocalContentColor.current.copy(alpha = 0.8f))
                 }

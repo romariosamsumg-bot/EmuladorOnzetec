@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="simple_image_sound">Picture and sound</string>
+    <string name="simple_image_sound_desc">Filter, aspect ratio and game sound</string>
+    <string name="simple_controls_desc">On-screen controller and gamepad</string>
+    <string name="simple_play">Game and saves</string>
+    <string name="simple_play_desc">Save on exit, rewind, fast forward</string>
+    <string name="simple_appearance">Look and sounds</string>
+    <string name="simple_appearance_desc">Language, theme, music and vibration</string>
+    <string name="simple_parental_desc">PIN and blocked content</string>
+    <string name="simple_about_desc">Version, help and error log</string>
+    <string name="simple_h_image">Picture</string>
+    <string name="simple_h_sound">Sound</string>
+    <string name="simple_h_record">Recording</string>
+    <string name="simple_h_touch">On-screen buttons</string>
+    <string name="settings_group_games">Your games</string>
+    <string name="settings_group_prefs">Preferences</string>
+    <string name="settings_group_more">More</string>
+    <string name="settings_advanced">Advanced</string>
+    <string name="settings_advanced_desc">For emulator users: per console, cores, BIOS, network</string>
+    <string name="settings_advanced_hint">Here you can change each console separately. Anything you leave alone follows the simple settings.</string>
+    <string name="adv_video_desc">Filter and aspect per console, FPS, power saving</string>
+    <string name="adv_audio_desc">Sound per console and latency</string>
+    <string name="adv_controls_desc">Buttons, turbo, dead zone, shortcuts, ports</string>
+    <string name="adv_emulation_desc">Core per console, rewind, saves, core options</string>
+    <string name="adv_bios_desc">System files for Arcade, PS1 and PS2</string>
+    <string name="adv_library_desc">Scan folders, duplicates, rebuild</string>
+    <string name="adv_cores_desc">Download and update emulation engines</string>
+    <string name="adv_interface_desc">Profiles, covers and home rows</string>
+    <string name="adv_network_desc">Sending games over the network</string>
+    <string name="adv_storage_desc">Space used, backup and cleanup</string>
+    <string name="mobile_tab_library_short">Games</string>
+    <string name="settings_media_desc">Screenshots and clips of your games</string>
+    <string name="scope_hint_phone">Pick a console to change only that one.</string>
+</resources>

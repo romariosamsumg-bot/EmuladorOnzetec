@@ -103,7 +103,7 @@ fun ProfilePickerScreen(
                             Box(
                                 Modifier.align(Alignment.BottomEnd).size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface),
                                 contentAlignment = Alignment.Center,
-                            ) { Text("✎", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurface) }
+                            ) { androidx.tv.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_gm_edit), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurface) }
                         }
                     }
                 }

@@ -56,6 +56,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.Icon
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -123,13 +125,13 @@ private fun MobileLibraryGames(nav: MobileNav, page: LibraryPage, query: Library
         ) {
             fun label(base: String, n: Int) = if (n == 0) base else "$base · $n"
             // "Limpar" primeiro: na tela estreita do celular ele ficaria escondido no fim da fileira.
-            if (query.hasFilters) Pill("✕ " + stringResource(R.string.lib_clear), "lib_f_clear", false) { vm.clearFilters() }
-            Pill(sortLabel(query.sort) + " ▾", "lib_f_sort", false) { sheet = "sort" }
+            if (query.hasFilters) Pill(stringResource(R.string.lib_clear), "lib_f_clear", false, leading = R.drawable.ic_gm_close) { vm.clearFilters() }
+            Pill(sortLabel(query.sort), "lib_f_sort", false, leading = R.drawable.ic_ui_sort, trailing = R.drawable.ic_ui_dropdown) { sheet = "sort" }
             Pill(label(stringResource(R.string.lib_f_console), query.systems.size), "lib_f_console", query.systems.isNotEmpty()) { sheet = "console" }
             Pill(label(stringResource(R.string.lib_f_year), query.yearCount), "lib_f_year", query.yearCount > 0) { sheet = "year" }
             Pill(label(stringResource(R.string.lib_f_genre), query.genres.size), "lib_f_genre", query.genres.isNotEmpty()) { sheet = "genre" }
             Pill(label(stringResource(R.string.lib_f_dev), query.developers.size), "lib_f_dev", query.developers.isNotEmpty()) { sheet = "dev" }
-            Pill("♥ " + stringResource(R.string.lib_f_fav), "lib_f_fav", query.favorites) { vm.toggleFavorites() }
+            Pill(stringResource(R.string.lib_f_fav), "lib_f_fav", query.favorites, leading = R.drawable.ic_ui_heart) { vm.toggleFavorites() }
         }
         Caption(
             stringResource(R.string.lib_count, nf.format(page.games.size), nf.format(page.total)),
@@ -259,9 +261,11 @@ private fun CheckRow(text: String, count: Int, checked: Boolean, tag: String, in
 }
 
 @Composable
-private fun Pill(text: String, tag: String, active: Boolean, onClick: () -> Unit) {
+private fun Pill(text: String, tag: String, active: Boolean, leading: Int? = null, trailing: Int? = null, onClick: () -> Unit) {
     FilterChip(
         selected = active, onClick = onClick, label = { Text(text, maxLines = 1) },
+        leadingIcon = leading?.let { { Icon(painterResource(it), null, Modifier.size(18.dp)) } },
+        trailingIcon = trailing?.let { { Icon(painterResource(it), null, Modifier.size(18.dp)) } },
         shape = RoundedCornerShape(20.dp),
         colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
         modifier = Modifier.testTag(tag),

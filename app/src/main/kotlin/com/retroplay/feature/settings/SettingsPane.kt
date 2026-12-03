@@ -87,6 +87,64 @@ class SettingsPane(
         }
     }
 
+    /**
+     * Ajustes simples (celular): só o que qualquer pessoa entende e quer mudar, valendo para
+     * todos os jogos. O resto (por console, núcleos, BIOS, rede...) fica em Avançado.
+     */
+    fun LazyListScope.simple(page: SimplePage) {
+        when (page) {
+            SimplePage.IMAGE_SOUND -> {
+                item(key = "h_image") { Header(stringResource(R.string.simple_h_image)) }
+                choice(AppSettings.SHADER, R.string.set_shader, R.string.set_shader_desc)
+                choice(AppSettings.ASPECT, R.string.set_aspect, R.string.set_aspect_desc)
+                item(key = "h_sound") { Header(stringResource(R.string.simple_h_sound)) }
+                bool(AppSettings.AUDIO_ENABLED, R.string.set_audio, R.string.set_audio_desc)
+                bool(AppSettings.MUTE_IN_MENU, R.string.set_mute_menu, R.string.set_mute_menu_desc)
+                item(key = "h_record") { Header(stringResource(R.string.simple_h_record)) }
+                bool(AppSettings.HIGHLIGHTS, R.string.set_highlights, R.string.set_highlights_desc)
+            }
+            SimplePage.CONTROLS -> {
+                item(key = "h_touch") { Header(stringResource(R.string.simple_h_touch)) }
+                choice(AppSettings.TOUCH_PAD, R.string.set_touch_pad, R.string.set_touch_pad_desc)
+                touchLayoutRow()
+                choice(AppSettings.TOUCH_SIZE, R.string.set_touch_size, R.string.set_touch_size_desc)
+                choice(AppSettings.TOUCH_PAD_OPACITY, R.string.set_touch_opacity, R.string.set_touch_opacity_desc)
+                choice(AppSettings.TOUCH_STYLE, R.string.set_touch_style, R.string.set_touch_style_desc)
+                choice(AppSettings.TOUCH_DPAD, R.string.set_touch_dpad, R.string.set_touch_dpad_desc)
+                bool(AppSettings.TOUCH_HAPTICS, R.string.set_touch_haptics, R.string.set_touch_haptics_desc)
+                bool(AppSettings.TOUCH_AIM, R.string.set_touch_aim, R.string.set_touch_aim_desc)
+                item(key = "h_gamepad") { Header(stringResource(R.string.ctl_gamepad)) }
+                item(key = "gamepads") { Gamepads() }
+                item(key = "remap") { RemapRow() }
+            }
+            SimplePage.PLAY -> {
+                bool(AppSettings.AUTO_SAVE, R.string.set_auto_save, R.string.set_auto_save_desc)
+                bool(AppSettings.AUTO_LOAD, R.string.set_auto_load, R.string.set_auto_load_desc)
+                bool(AppSettings.REWIND, R.string.set_rewind, R.string.set_rewind_desc)
+                choice(AppSettings.FF_SPEED, R.string.set_ff_speed, R.string.set_ff_speed_desc)
+            }
+            SimplePage.APPEARANCE -> {
+                choice(AppSettings.LANGUAGE, R.string.set_language, R.string.set_language_desc)
+                choice(AppSettings.THEME, R.string.set_theme, R.string.set_theme_desc)
+                choice(AppSettings.ANIMATIONS, R.string.set_animations, R.string.set_animations_desc)
+                item(key = "feel_h") { Header(stringResource(R.string.feel_header)) }
+                bool(AppSettings.NAV_SOUND, R.string.set_nav_sound, R.string.set_nav_sound_desc)
+                bool(AppSettings.MUSIC, R.string.set_music, R.string.set_music_desc)
+                choice(AppSettings.MUSIC_VOLUME, R.string.set_music_volume, R.string.set_music_volume_desc)
+                bool(AppSettings.HAPTICS, R.string.set_haptics, R.string.set_haptics_desc)
+            }
+        }
+    }
+
+    private fun LazyListScope.touchLayoutRow() {
+        item(key = "touch_layout") {
+            SettingRow(stringResource(R.string.set_touch_layout), stringResource(R.string.set_touch_layout_desc), null, "touch_layout") {
+                val sys = system
+                if (sys != null) openDialog { PadEditorHost(sys) } else openDialog { PadConsolePicker() }
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ categorias
 
     private fun LazyListScope.video() {
@@ -96,7 +154,6 @@ class SettingsPane(
         bool(AppSettings.LOW_POWER, R.string.set_low_power, R.string.set_low_power_desc)
         if (inGlobal) bool(AppSettings.HIGHLIGHTS, R.string.set_highlights, R.string.set_highlights_desc)
         scopeNote()
-        noteRes(R.string.video_note, "video")
     }
 
     private fun LazyListScope.audio() {
@@ -104,7 +161,6 @@ class SettingsPane(
         choice(AppSettings.AUDIO_LATENCY, R.string.set_latency, R.string.set_latency_desc)
         bool(AppSettings.MUTE_IN_MENU, R.string.set_mute_menu, R.string.set_mute_menu_desc)
         scopeNote()
-        noteRes(R.string.audio_note, "audio")
     }
 
     private fun LazyListScope.controls() {
@@ -122,12 +178,7 @@ class SettingsPane(
         if (inGlobal || system == com.retroplay.domain.system.SystemRegistry.Ids.PLAYSTATION_2) {
             bool(AppSettings.TOUCH_AIM, R.string.set_touch_aim, R.string.set_touch_aim_desc)
         }
-        item(key = "touch_layout") {
-            SettingRow(stringResource(R.string.set_touch_layout), stringResource(R.string.set_touch_layout_desc), null, "touch_layout") {
-                val sys = system
-                if (sys != null) openDialog { PadEditorHost(sys) } else openDialog { PadConsolePicker() }
-            }
-        }
+        touchLayoutRow()
         bool(AppSettings.TOUCH_HAPTICS, R.string.set_touch_haptics, R.string.set_touch_haptics_desc)
         bool(AppSettings.REMOTE_AS_GAMEPAD, R.string.set_remote, R.string.set_remote_desc)
         bool(AppSettings.ANALOG_TO_DPAD, R.string.set_analog, R.string.set_analog_desc)
@@ -164,7 +215,6 @@ class SettingsPane(
         coreOptionCores().forEach { core -> item(key = "coreopt_${core.id}") { CoreOptionsRow(core) } }
         consoleOptions()
         scopeNote()
-        noteRes(R.string.emulation_note, "emulation")
     }
 
     /** Opções próprias do console (modo do Neo Geo, 3/6 botões, região, FM, lentidão). */
@@ -576,6 +626,7 @@ class SettingsPane(
                     inheritedLabel = inheritedLabel,
                     onPick = { vm.set(def, it); closeDialog() },
                     onDismiss = closeDialog,
+                    subtitle = desc,
                     details = details,
                     preview = if (def == AppSettings.TOUCH_DPAD) { v ->
                         com.retroplay.feature.game.touch.DirectionPreview(
@@ -595,7 +646,7 @@ class SettingsPane(
         val on = stringResource(R.string.value_on)
         val off = stringResource(R.string.value_off)
         val inheritedValue = inherited(def)
-        SettingRow(title, stringResource(descRes), if (resolved.value) on else off, "set_${def.key}", badge = overrideBadge(scope.scope, resolved.source, def.scoped)) {
+        SettingRow(title, stringResource(descRes), if (resolved.value) on else off, "set_${def.key}", badge = overrideBadge(scope.scope, resolved.source, def.scoped), switch = resolved.value) {
             if (inheritedValue == null) vm.set(def, !resolved.value)
             else openDialog {
                 ChoiceDialog(
@@ -667,7 +718,7 @@ class SettingsPane(
         val pads = rememberGamepads()
         val ports = MappingCodec.decodePorts(snap.value(AppSettings.PORTS))
         androidx.compose.foundation.layout.Column {
-            if (pads.isEmpty()) NoteText(stringResource(R.string.controls_none), "no_pads")
+            if (pads.isEmpty()) NoteText(stringResource(if (com.retroplay.ui.components.LocalPhoneUi.current) R.string.ctl_no_gamepad_hint else R.string.controls_none), "no_pads")
             pads.forEach { pad ->
                 val port = ports[pad.descriptor]
                 val portLabel = port?.let { stringResource(R.string.port_n, it + 1) } ?: stringResource(R.string.port_auto)
@@ -990,6 +1041,7 @@ class SettingsPane(
 
 @Composable
 private fun Header(text: String) {
+    if (com.retroplay.ui.components.LocalPhoneUi.current) return com.retroplay.ui.components.PhoneSectionHeader(text)
     androidx.tv.material3.Text(
         text,
         style = androidx.tv.material3.MaterialTheme.typography.titleMedium,
@@ -1140,3 +1192,11 @@ SLF4J — MIT
 
 Bancos de dados: No-Intro e libretro-database (metadados), DAT do MAME 0.37b5, DAT do FBNeo.
 Capas: projeto libretro-thumbnails."""
+
+/** Páginas de ajustes simples do celular. */
+enum class SimplePage(val title: Int) {
+    IMAGE_SOUND(R.string.simple_image_sound),
+    CONTROLS(R.string.cat_controls),
+    PLAY(R.string.simple_play),
+    APPEARANCE(R.string.simple_appearance),
+}

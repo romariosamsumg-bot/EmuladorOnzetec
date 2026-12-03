@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
@@ -129,8 +130,9 @@ fun MediaScreen(viewModel: MediaViewModel = hiltViewModel()) {
 
 @Composable
 private fun VideoBadge(item: MediaItem, modifier: Modifier) {
-    Box(modifier.clip(RoundedCornerShape(6.dp)).background(Color.Black.copy(alpha = 0.7f)).padding(horizontal = 8.dp, vertical = 3.dp)) {
-        Text("▶ " + (formatClip(item.durationMs) ?: stringResource(R.string.media_highlights)), color = Color.White, style = MaterialTheme.typography.labelMedium)
+    androidx.compose.foundation.layout.Row(modifier.clip(RoundedCornerShape(6.dp)).background(Color.Black.copy(alpha = 0.7f)).padding(horizontal = 8.dp, vertical = 3.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        androidx.tv.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_gm_play), null, Modifier.size(14.dp), tint = Color.White)
+        Text(" " + (formatClip(item.durationMs) ?: stringResource(R.string.media_highlights)), color = Color.White, style = MaterialTheme.typography.labelMedium)
     }
 }
 
