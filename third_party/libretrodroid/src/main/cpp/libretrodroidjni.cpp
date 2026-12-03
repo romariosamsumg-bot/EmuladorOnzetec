@@ -526,12 +526,81 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_pause(
     }
 }
 
+// Onzetec Games (netplay): gancho Java chamado antes de cada quadro e seus dois vetores reaproveitados.
+static jobject netplayHookRef = nullptr;
+static jintArray netplayLocalRef = nullptr;
+static jintArray netplayAllRef = nullptr;
+static jmethodID netplayOnFrame = nullptr;
+
+JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_setNetplayHook(
+    JNIEnv* env,
+    jclass obj,
+    jobject hook
+) {
+    if (netplayHookRef) { env->DeleteGlobalRef(netplayHookRef); netplayHookRef = nullptr; }
+    if (netplayLocalRef) { env->DeleteGlobalRef(netplayLocalRef); netplayLocalRef = nullptr; }
+    if (netplayAllRef) { env->DeleteGlobalRef(netplayAllRef); netplayAllRef = nullptr; }
+    netplayOnFrame = nullptr;
+    if (hook == nullptr) return;
+    jclass cls = env->GetObjectClass(hook);
+    netplayOnFrame = env->GetMethodID(cls, "onFrame", "([I[I)Z");
+    netplayHookRef = env->NewGlobalRef(hook);
+    netplayLocalRef = (jintArray) env->NewGlobalRef(env->NewIntArray(LibretroDroid::NETPLAY_INTS));
+    netplayAllRef = (jintArray) env->NewGlobalRef(env->NewIntArray(LibretroDroid::NETPLAY_PORTS * LibretroDroid::NETPLAY_INTS));
+}
+
+JNIEXPORT jbyteArray JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_netplaySerializeState(
+    JNIEnv* env,
+    jclass obj
+) {
+    auto [data, size] = LibretroDroid::getInstance().serializeStateInsideStep();
+    if (data == nullptr) return nullptr;
+    jbyteArray result = env->NewByteArray(size);
+    env->SetByteArrayRegion(result, 0, size, data);
+    delete[] data;
+    return result;
+}
+
+JNIEXPORT jlong JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_netplayChecksum(
+    JNIEnv* env,
+    jclass obj
+) {
+    return (jlong) LibretroDroid::getInstance().netplayChecksumInsideStep();
+}
+
+JNIEXPORT jboolean JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_netplayUnserializeState(
+    JNIEnv* env,
+    jclass obj,
+    jbyteArray state
+) {
+    jbyte* data = env->GetByteArrayElements(state, nullptr);
+    jsize size = env->GetArrayLength(state);
+    bool result = LibretroDroid::getInstance().unserializeStateInsideStep(data, size);
+    env->ReleaseByteArrayElements(state, data, JNI_ABORT);
+    return result ? JNI_TRUE : JNI_FALSE;
+}
+
 JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_step(
     JNIEnv* env,
     jclass obj,
     jobject glRetroView
 ) {
-    LibretroDroid::getInstance().step();
+    if (netplayHookRef != nullptr && netplayOnFrame != nullptr) {
+        LibretroDroid::getInstance().step([&](int32_t* local, int32_t* all) {
+            env->SetIntArrayRegion(netplayLocalRef, 0, LibretroDroid::NETPLAY_INTS, local);
+            jboolean ok = env->CallBooleanMethod(netplayHookRef, netplayOnFrame, netplayLocalRef, netplayAllRef);
+            if (env->ExceptionCheck()) {
+                env->ExceptionDescribe();
+                env->ExceptionClear();
+                return false;
+            }
+            if (!ok) return false;
+            env->GetIntArrayRegion(netplayAllRef, 0, LibretroDroid::NETPLAY_PORTS * LibretroDroid::NETPLAY_INTS, all);
+            return true;
+        });
+    } else {
+        LibretroDroid::getInstance().step();
+    }
 
     if (LibretroDroid::getInstance().requiresVideoRefresh()) {
         LibretroDroid::getInstance().clearRequiresVideoRefresh();

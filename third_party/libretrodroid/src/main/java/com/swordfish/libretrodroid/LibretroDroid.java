@@ -107,6 +107,24 @@ public class LibretroDroid {
 
     public static native void step(GLRetroView retroView);
 
+    /** Onzetec Games (netplay): gancho chamado na thread do jogo antes de cada quadro. */
+    public interface NetplayHook {
+        /**
+         * @param local controle local (porta 0): [botões, analógico esquerdo X<<16|Y, direito X<<16|Y]
+         * @param all saída: as mesmas 3 posições para cada uma das 4 portas
+         * @return false para não rodar o quadro agora (esperando os outros jogadores)
+         */
+        boolean onFrame(int[] local, int[] all);
+    }
+
+    public static native void setNetplayHook(NetplayHook hook);
+    /** Só dentro de NetplayHook.onFrame. */
+    public static native byte[] netplaySerializeState();
+    /** Só dentro de NetplayHook.onFrame. */
+    public static native boolean netplayUnserializeState(byte[] state);
+    /** Só dentro de NetplayHook.onFrame: resumo da memória do jogo (para achar dessincronia). */
+    public static native long netplayChecksum();
+
     public static native void reset();
 
     public static native void setRumbleEnabled(boolean enabled);

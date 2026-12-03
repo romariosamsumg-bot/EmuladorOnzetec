@@ -126,6 +126,21 @@ class MobileAppTest {
     }
 
     @Test
+    fun jogar_com_amigos_pelos_detalhes() {
+        seed()
+        cores.complete()
+        waitFor("hero")
+        tap("game_1")
+        waitFor("screen_details")
+        tap("details_friends")
+        waitFor("screen_netplay")
+        waitFor("np_create")
+        node("np_searching").assertIsDisplayed()
+        node("np_by_address").assertIsDisplayed()
+        screenshot("30_jogar_com_amigos")
+    }
+
+    @Test
     fun abas_consoles_busca_favoritos_e_ajustes() {
         seed()
         tap("tab_library")

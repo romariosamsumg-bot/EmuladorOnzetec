@@ -41,5 +41,8 @@ enum class TopLevelDestination(
 /** Detalhes de um jogo da biblioteca. */
 @Serializable data class GameDetailsRoute(val gameId: Long)
 
+/** Jogar com amigos: sala de um jogo (ou, com -1, procurar salas de qualquer jogo). */
+@Serializable data class NetplayRoute(val gameId: Long = -1)
+
 /** Configurações de um jogo (nível "jogo" da hierarquia). */
 @Serializable data class GameSettingsRoute(val gameId: Long)

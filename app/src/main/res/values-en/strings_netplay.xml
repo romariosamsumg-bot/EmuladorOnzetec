@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Jogar com amigos (netplay). -->
+<resources>
+    <string name="np_connecting">Waiting for your friends to open the game…</string>
+    <string name="np_waiting">Waiting for %1$s…</string>
+    <string name="np_paused">%1$s opened the menu</string>
+    <string name="np_left">%1$s left the game</string>
+    <string name="np_host_left_title">The game is over</string>
+    <string name="np_host_left_body">The room host left or the connection dropped. The other phones can’t continue without them.</string>
+    <string name="np_exit">Exit</string>
+    <string name="np_badge">%1$d players · %2$d ms</string>
+    <string name="np_badge_short">%1$d players</string>
+    <string name="np_port_busy">Couldn\'t start the group game: close other game apps and try again.</string>
+    <string name="np_play_with_friends">Play with friends</string>
+    <string name="np_settings_desc">Everyone on their own phone, on the same Wi-Fi</string>
+    <string name="np_how">Each person plays on their own phone. Everyone must be on the same Wi-Fi and have this same game on the device.</string>
+    <string name="np_create">Create room</string>
+    <string name="np_pick_game_hint">To create a room, open a game and tap Play with friends. Rooms created by other phones on your Wi-Fi show up below.</string>
+    <string name="np_rooms">Rooms on your Wi-Fi</string>
+    <string name="np_by_address">Join by address</string>
+    <string name="np_searching">Looking for rooms…</string>
+    <string name="np_room_line">%1$s · %2$d of %3$d players</string>
+    <string name="np_other_game">A different game or file than yours</string>
+    <string name="np_full">Full</string>
+    <string name="np_join">Join</string>
+    <string name="np_room_code">Room code</string>
+    <string name="np_your_address">This phone\'s address: %1$s</string>
+    <string name="np_host_hint">Ask your friends to open Play with friends on the same game. The room shows up for them automatically.</string>
+    <string name="np_start">Start</string>
+    <string name="np_close_room">Close room</string>
+    <string name="np_joining">Joining the room…</string>
+    <string name="np_you_are">You are Player %1$d</string>
+    <string name="np_wait_host">Waiting for %1$s to start the match</string>
+    <string name="np_host">the host</string>
+    <string name="np_leave_room">Leave room</string>
+    <string name="np_player_n">Player %1$d</string>
+    <string name="np_ms">%1$d ms</string>
+    <string name="np_address_hint">Type the address shown on the phone of whoever created the room.</string>
+    <string name="np_cancel">Cancel</string>
+    <string name="np_ok">Got it</string>
+    <string name="np_problem_different">Your file for this game is different from the room creator\'s. Everyone needs exactly the same file.</string>
+    <string name="np_problem_full">The room is full (up to 4 players).</string>
+    <string name="np_problem_version">The apps are on different versions. Update both phones.</string>
+    <string name="np_problem_started">The match has already started.</string>
+    <string name="np_problem_unreachable">Could not reach the room. Make sure both phones are on the same Wi-Fi.</string>
+    <string name="np_problem_closed">The room was closed.</string>
+    <string name="np_problem_no_game">This game is not on your phone. Add the same file to your library and try again.</string>
+    <string name="np_problem_unsupported">This console cannot be played in a group yet.</string>
+</resources>

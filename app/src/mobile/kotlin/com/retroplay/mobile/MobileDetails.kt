@@ -130,6 +130,7 @@ fun MobileDetails(nav: MobileNav, viewModel: GameDetailsViewModel = hiltViewMode
                 onBack = { nav.back() },
                 onContinue = s.latestSave?.let { save -> { viewModel.continueFrom(game, save) } },
                 onPlay = { viewModel.play(game) },
+                onFriends = if (com.retroplay.domain.netplay.Netplay.supports(s.system.id)) ({ nav.netplay(game.id) }) else null,
                 onFavorite = { viewModel.toggleFavorite(game) },
                 onOptions = { options = true },
                 onTrailer = { openTrailer(context, game.title, s.system.displayName) },
@@ -202,6 +203,7 @@ private fun DetailsBody(
     onFavorite: () -> Unit,
     onOptions: () -> Unit,
     onTrailer: () -> Unit,
+    onFriends: (() -> Unit)? = null,
 ) {
     val background = MaterialTheme.colorScheme.background
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("screen_details")) {
@@ -253,6 +255,13 @@ private fun DetailsBody(
                     Icon(painterResource(UiR.drawable.ic_play), null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.play))
+                }
+            }
+            if (onFriends != null) {
+                OutlinedButton(onClick = onFriends, modifier = Modifier.fillMaxWidth().testTag("details_friends")) {
+                    Icon(painterResource(R.drawable.ic_ui_group), null, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.np_play_with_friends))
                 }
             }
             when (coreDownload) {

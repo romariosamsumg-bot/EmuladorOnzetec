@@ -92,7 +92,20 @@ public:
         const std::string& language
     );
     void resume();
-    void step();
+    /**
+     * Onzetec Games (netplay): com [netplayHook], antes de cada retro_run o controle local (porta 0)
+     * é amostrado em [local] (3 ints) e o gancho devolve em [all] as entradas das 4 portas (12 ints).
+     * Se o gancho devolver false, o quadro não roda agora (esperando os outros jogadores).
+     */
+    using NetplayHook = std::function<bool(int32_t* local, int32_t* all)>;
+    static constexpr int NETPLAY_PORTS = 4;
+    static constexpr int NETPLAY_INTS = 3;
+    void step(const NetplayHook& netplayHook = nullptr);
+    // Só para uso dentro do gancho (o coreLock já está com a thread do jogo).
+    std::pair<int8_t*, size_t> serializeStateInsideStep();
+    bool unserializeStateInsideStep(int8_t *data, size_t size);
+    /** Resumo (FNV-1a) da RAM do console; sem RAM exposta, do estado inteiro. */
+    uint64_t netplayChecksumInsideStep();
     void pause();
     void destroy();
 
@@ -181,6 +194,12 @@ private:
     unsigned baseWidth = 0;
     unsigned baseHeight = 0;
     bool dirtyVideo = false;
+
+    // Netplay: entradas confirmadas do quadro atual (substituem o controle local enquanto ativo).
+    bool netplayActive = false;
+    int32_t netplayInputs[NETPLAY_PORTS * NETPLAY_INTS] = {0};
+    void sampleLocalInput(int32_t* out);
+    int16_t netplayInputState(unsigned port, unsigned device, unsigned index, unsigned id) const;
 
     std::mutex coreLock;
 

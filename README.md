@@ -117,6 +117,12 @@ Para atualizar, instale o APK novo por cima (os jogos, saves e configurações f
    Em **Ajustes → Controles**: controle na tela, modelo clássico, tamanho, posições,
    visibilidade e vibração.
 
+7. **Jogar com amigos** (até 4 celulares no mesmo Wi-Fi, cada um com o mesmo arquivo do jogo):
+   em Detalhes, **Jogar com amigos → Criar sala**; os amigos entram em **Ajustes → Jogar com
+   amigos** (a sala aparece sozinha, ou use **Entrar pelo endereço**). O jogo nunca é enviado entre
+   os celulares: cada um roda o seu, e só os botões vão pela rede (modo lockstep, portas 45710–45712).
+   Não vale para PlayStation 2.
+
 Quem usava o APK único antigo no celular: instale o app de celular e, se quiser levar os saves,
 use **Configurações → Armazenamento → Fazer backup** no app antigo e **Ajustes → Armazenamento →
 Restaurar backup** no novo.

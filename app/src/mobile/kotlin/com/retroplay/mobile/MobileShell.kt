@@ -156,6 +156,7 @@ fun MobileShell(
             composable<TransferRoute> { MobileLibrary(nav) }
             composable<com.retroplay.navigation.MediaRoute> { MobileMedia(nav) }
             composable<com.retroplay.navigation.StoreRoute> { MobileStore(nav) }
+            composable<com.retroplay.navigation.NetplayRoute> { MobileNetplay(nav) }
             composable<SettingsRoute> { MobileSettings(nav, profile, onSwitchProfile, onExit = { confirmExit = true }) }
             composable<GameSettingsRoute> { MobileSettings(nav, profile, onSwitchProfile) }
         }
@@ -199,6 +200,7 @@ class MobileNav(private val controller: NavHostController) {
     fun library() = controller.navigate(TransferRoute) { launchSingleTop = true }
     fun media() = controller.navigate(com.retroplay.navigation.MediaRoute) { launchSingleTop = true }
     fun store() = controller.navigate(com.retroplay.navigation.StoreRoute) { launchSingleTop = true }
+    fun netplay(gameId: Long = -1) = controller.navigate(com.retroplay.navigation.NetplayRoute(gameId)) { launchSingleTop = true }
     fun gameSettings(id: Long) = controller.navigate(GameSettingsRoute(id))
     fun back() = controller.popBackStack()
 }

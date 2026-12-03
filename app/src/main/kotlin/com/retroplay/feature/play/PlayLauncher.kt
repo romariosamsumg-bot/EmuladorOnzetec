@@ -37,6 +37,8 @@ data class LaunchRequest(
     val loadSlot: Int? = null,
     /** Arcade: núcleo cujo DAT o romset satisfaz. */
     val coreHint: String? = null,
+    /** Jogar com amigos: o núcleo já vem combinado (o do anfitrião). */
+    val netplay: com.retroplay.feature.netplay.NetplayLaunch? = null,
 )
 
 /**
@@ -83,7 +85,7 @@ class PlayLauncher(
     fun play(original: LaunchRequest) {
         pendingJob?.cancel()
         pendingJob = scope.launch {
-            val request = original.copy(core = coreFor(original.system, original.fileName, original.coreHint))
+            val request = if (original.netplay != null) original else original.copy(core = coreFor(original.system, original.fileName, original.coreHint))
             if (cores.installed(request.core) != null) {
                 _launches.send(request)
                 return@launch
@@ -139,5 +141,7 @@ fun Context.startGame(r: LaunchRequest) {
     com.retroplay.ui.feel.UiFeel.launch()
     com.retroplay.ui.feel.MenuMusic.stop(fast = true)
     val options = android.app.ActivityOptions.makeCustomAnimation(this, com.retroplay.R.anim.game_open_enter, com.retroplay.R.anim.game_open_exit)
-    startActivity(GameLauncher.intent(this, r.system, r.core, r.uri, r.fileName, r.title, r.gameId, r.loadSlot), options.toBundle())
+    val intent = GameLauncher.intent(this, r.system, r.core, r.uri, r.fileName, r.title, r.gameId, r.loadSlot)
+    r.netplay?.let { intent.putExtra(com.retroplay.feature.netplay.NetplayLaunch.EXTRA, it.encode()) }
+    startActivity(intent, options.toBundle())
 }

@@ -153,7 +153,14 @@ data class GameMenuState(
     val focusFirst: Boolean = true,
     val choice: MenuChoice? = null,
     val controls: ControlsState = ControlsState(),
-)
+    /** Jogando com amigos: sem voltar no tempo/acelerar; o convidado não salva, carrega nem reinicia. */
+    val netplay: NetplayRole = NetplayRole.NONE,
+) {
+    val solo: Boolean get() = netplay == NetplayRole.NONE
+    val canChangeGame: Boolean get() = netplay != NetplayRole.GUEST
+}
+
+enum class NetplayRole { NONE, HOST, GUEST }
 
 /** Ações do menu (implementadas pela GameActivity). */
 interface GameMenuActions {
@@ -253,22 +260,26 @@ private fun MainPage(state: GameMenuState, a: GameMenuActions) {
         // Sair fica em primeiro; o foco começa em Continuar (evita sair sem querer).
         add(Item("menu_exit", R.string.menu_exit, null) { a.exit() })
         add(Item("menu_resume", R.string.menu_resume, null) { a.resume() })
-        add(Item("menu_save", R.string.menu_save, null) { a.openPage(MenuPage.SAVE) })
-        add(Item("menu_load", R.string.menu_load, null, enabled = state.slots.isNotEmpty()) { a.openPage(MenuPage.LOAD) })
-        add(Item("menu_rewind", R.string.menu_rewind, if (state.rewindEnabled) on else off) { a.toggleRewind() })
-        if (state.rewindEnabled) add(Item("menu_rewind_back", R.string.menu_rewind_back, null, enabled = state.rewindAvailable) { a.rewindSeconds() })
-        if (state.discs > 1) {
+        if (state.canChangeGame) {
+            add(Item("menu_save", R.string.menu_save, null) { a.openPage(MenuPage.SAVE) })
+            add(Item("menu_load", R.string.menu_load, null, enabled = state.slots.isNotEmpty()) { a.openPage(MenuPage.LOAD) })
+        }
+        if (state.solo) {
+            add(Item("menu_rewind", R.string.menu_rewind, if (state.rewindEnabled) on else off) { a.toggleRewind() })
+            if (state.rewindEnabled) add(Item("menu_rewind_back", R.string.menu_rewind_back, null, enabled = state.rewindAvailable) { a.rewindSeconds() })
+        }
+        if (state.discs > 1 && state.canChangeGame) {
             add(Item("menu_disc", R.string.menu_disc, "${state.currentDisc + 1}/${state.discs}") { a.nextDisc() })
         }
-        add(Item("menu_reset", R.string.menu_reset, null) { a.reset() })
+        if (state.canChangeGame) add(Item("menu_reset", R.string.menu_reset, null) { a.reset() })
         if (state.system.identification == IdentificationStrategy.ARCADE_ROMSET) {
             add(Item("menu_coin", R.string.menu_coin, null) { a.insertCoin() })
         }
-        add(Item("menu_speed", R.string.menu_speed, if (state.speed == 1) off else "${state.speed}x") { a.cycleSpeed() })
+        if (state.solo) add(Item("menu_speed", R.string.menu_speed, if (state.speed == 1) off else "${state.speed}x") { a.cycleSpeed() })
         add(Item("menu_shader", R.string.menu_shader, null) { a.openChoice("shader") })
         add(Item("menu_aspect", R.string.menu_aspect, null) { a.openChoice("aspect") })
         add(Item("menu_controls", R.string.menu_controls, null) { a.openPage(MenuPage.CONTROLS) })
-        add(Item("menu_core", R.string.menu_core_options, null) { a.openPage(MenuPage.CORE_OPTIONS) })
+        if (state.solo) add(Item("menu_core", R.string.menu_core_options, null) { a.openPage(MenuPage.CORE_OPTIONS) })
         add(Item("menu_fps", R.string.menu_fps, if (state.showFps) on else off) { a.toggleFps() })
         add(Item("menu_screenshot", R.string.menu_screenshot, null) { a.screenshot() })
         add(Item("menu_highlight", R.string.menu_highlight, null) { a.openPage(MenuPage.HIGHLIGHT) })
@@ -370,21 +381,25 @@ private fun MobileMainPage(state: GameMenuState, a: GameMenuActions) {
         item(key = "quick") {
             Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 QuickAction(R.drawable.ic_gm_play, R.string.menu_resume_short, "menu_resume", Modifier.weight(1f).focusRequester(first)) { a.resume() }
-                QuickAction(R.drawable.ic_gm_save, R.string.menu_save, "menu_save", Modifier.weight(1f)) { a.openPage(MenuPage.SAVE) }
-                QuickAction(R.drawable.ic_gm_load, R.string.menu_load, "menu_load", Modifier.weight(1f), enabled = state.slots.isNotEmpty()) { a.openPage(MenuPage.LOAD) }
+                if (state.canChangeGame) {
+                    QuickAction(R.drawable.ic_gm_save, R.string.menu_save, "menu_save", Modifier.weight(1f)) { a.openPage(MenuPage.SAVE) }
+                    QuickAction(R.drawable.ic_gm_load, R.string.menu_load, "menu_load", Modifier.weight(1f), enabled = state.slots.isNotEmpty()) { a.openPage(MenuPage.LOAD) }
+                }
                 QuickAction(R.drawable.ic_gm_camera, R.string.menu_print_short, "menu_screenshot", Modifier.weight(1f)) { a.screenshot() }
                 QuickAction(R.drawable.ic_gm_exit, R.string.menu_exit_short, "menu_exit", Modifier.weight(1f), danger = true) { a.exit() }
             }
         }
         section("sec_game", R.string.menu_group_game)
-        row("menu_reset", R.drawable.ic_gm_restart, R.string.menu_reset) { a.reset() }
+        if (state.canChangeGame) row("menu_reset", R.drawable.ic_gm_restart, R.string.menu_reset) { a.reset() }
         if (state.system.identification == IdentificationStrategy.ARCADE_ROMSET) {
             row("menu_coin", R.drawable.ic_gm_coin, R.string.menu_coin) { a.insertCoin() }
         }
-        if (state.discs > 1) row("menu_disc", R.drawable.ic_gm_disc, R.string.menu_disc, value = "${state.currentDisc + 1}/${state.discs}") { a.nextDisc() }
-        row("menu_speed", R.drawable.ic_gm_fast, R.string.menu_speed, value = if (state.speed == 1) off else "${state.speed}x") { a.cycleSpeed() }
-        row("menu_rewind", R.drawable.ic_gm_rewind, R.string.menu_rewind, switch = state.rewindEnabled) { a.toggleRewind() }
-        if (state.rewindEnabled) row("menu_rewind_back", R.drawable.ic_gm_rewind, R.string.menu_rewind_back, enabled = state.rewindAvailable) { a.rewindSeconds() }
+        if (state.discs > 1 && state.canChangeGame) row("menu_disc", R.drawable.ic_gm_disc, R.string.menu_disc, value = "${state.currentDisc + 1}/${state.discs}") { a.nextDisc() }
+        if (state.solo) {
+            row("menu_speed", R.drawable.ic_gm_fast, R.string.menu_speed, value = if (state.speed == 1) off else "${state.speed}x") { a.cycleSpeed() }
+            row("menu_rewind", R.drawable.ic_gm_rewind, R.string.menu_rewind, switch = state.rewindEnabled) { a.toggleRewind() }
+            if (state.rewindEnabled) row("menu_rewind_back", R.drawable.ic_gm_rewind, R.string.menu_rewind_back, enabled = state.rewindAvailable) { a.rewindSeconds() }
+        }
         row("menu_highlight", R.drawable.ic_gm_video, R.string.menu_highlight, chevron = true) { a.openPage(MenuPage.HIGHLIGHT) }
         section("sec_image", R.string.menu_group_image)
         row("menu_aspect", R.drawable.ic_gm_aspect, R.string.menu_aspect, valueRes = state.aspect.label, chevron = true) { a.openChoice("aspect") }
@@ -392,8 +407,10 @@ private fun MobileMainPage(state: GameMenuState, a: GameMenuActions) {
         row("menu_fps", R.drawable.ic_gm_fps, R.string.menu_fps, switch = state.showFps) { a.toggleFps() }
         section("sec_controls", R.string.menu_group_controls)
         row("menu_controls", R.drawable.ic_gm_gamepad, R.string.menu_controls_long, chevron = true) { a.openPage(MenuPage.CONTROLS) }
-        section("sec_advanced", R.string.menu_group_advanced)
-        row("menu_core", R.drawable.ic_gm_tune, R.string.menu_core_options, chevron = true) { a.openPage(MenuPage.CORE_OPTIONS) }
+        if (state.solo) {
+            section("sec_advanced", R.string.menu_group_advanced)
+            row("menu_core", R.drawable.ic_gm_tune, R.string.menu_core_options, chevron = true) { a.openPage(MenuPage.CORE_OPTIONS) }
+        }
         item(key = "spacer") { Spacer(Modifier.height(8.dp)) }
     }
 }

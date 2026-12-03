@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Jogar com amigos (netplay). -->
+<resources>
+    <string name="np_connecting">Esperando a que tus amigos abran el juego…</string>
+    <string name="np_waiting">Esperando a %1$s…</string>
+    <string name="np_paused">%1$s abrió el menú</string>
+    <string name="np_left">%1$s salió de la partida</string>
+    <string name="np_host_left_title">La partida terminó</string>
+    <string name="np_host_left_body">Quien creó la sala salió o se cortó la conexión. Los demás teléfonos no pueden seguir sin él.</string>
+    <string name="np_exit">Salir</string>
+    <string name="np_badge">%1$d jugadores · %2$d ms</string>
+    <string name="np_badge_short">%1$d jugadores</string>
+    <string name="np_port_busy">No se pudo abrir la partida en grupo: cierra otras apps de juegos e inténtalo de nuevo.</string>
+    <string name="np_play_with_friends">Jugar con amigos</string>
+    <string name="np_settings_desc">Cada uno en su celular, en el mismo Wi-Fi</string>
+    <string name="np_how">Cada persona juega en su propio celular. Todos deben estar en el mismo Wi-Fi y tener este mismo juego en el aparato.</string>
+    <string name="np_create">Crear sala</string>
+    <string name="np_pick_game_hint">Para crear una sala, abre un juego y toca Jugar con amigos. Aquí abajo aparecen las salas creadas por otros celulares en tu Wi-Fi.</string>
+    <string name="np_rooms">Salas en tu Wi-Fi</string>
+    <string name="np_by_address">Entrar por dirección</string>
+    <string name="np_searching">Buscando salas…</string>
+    <string name="np_room_line">%1$s · %2$d de %3$d jugadores</string>
+    <string name="np_other_game">Otro juego o archivo distinto al tuyo</string>
+    <string name="np_full">Llena</string>
+    <string name="np_join">Entrar</string>
+    <string name="np_room_code">Código de la sala</string>
+    <string name="np_your_address">Dirección de este celular: %1$s</string>
+    <string name="np_host_hint">Pide a tus amigos que abran Jugar con amigos en el mismo juego. La sala les aparece sola.</string>
+    <string name="np_start">Empezar</string>
+    <string name="np_close_room">Cerrar sala</string>
+    <string name="np_joining">Entrando en la sala…</string>
+    <string name="np_you_are">Eres el Jugador %1$d</string>
+    <string name="np_wait_host">Esperando que %1$s empiece la partida</string>
+    <string name="np_host">el anfitrión</string>
+    <string name="np_leave_room">Salir de la sala</string>
+    <string name="np_player_n">Jugador %1$d</string>
+    <string name="np_ms">%1$d ms</string>
+    <string name="np_address_hint">Escribe la dirección que aparece en el celular de quien creó la sala.</string>
+    <string name="np_cancel">Cancelar</string>
+    <string name="np_ok">Entendido</string>
+    <string name="np_problem_different">Tu archivo de este juego es distinto al de quien creó la sala. Todos necesitan exactamente el mismo archivo.</string>
+    <string name="np_problem_full">La sala está llena (hasta 4 jugadores).</string>
+    <string name="np_problem_version">Las apps están en versiones distintas. Actualiza los dos celulares.</string>
+    <string name="np_problem_started">La partida ya empezó.</string>
+    <string name="np_problem_unreachable">No se encontró la sala. Comprueba que los dos celulares estén en el mismo Wi-Fi.</string>
+    <string name="np_problem_closed">La sala se cerró.</string>
+    <string name="np_problem_no_game">Este juego no está en tu celular. Agrega el mismo archivo a la biblioteca e inténtalo de nuevo.</string>
+    <string name="np_problem_unsupported">Esta consola todavía no se puede jugar en grupo.</string>
+</resources>

@@ -92,6 +92,7 @@ import com.retroplay.feature.game.session.MenuPage
 import com.retroplay.feature.game.session.ShaderChoice
 import com.swordfish.libretrodroid.GLRetroView
 import com.swordfish.libretrodroid.GLRetroViewData
+import com.retroplay.feature.netplay.NetplayOverlay
 import com.swordfish.libretrodroid.ShaderConfig
 import com.swordfish.libretrodroid.Variable
 import dagger.hilt.android.AndroidEntryPoint
@@ -189,6 +190,12 @@ class GameActivity : ComponentActivity(), GameMenuActions {
     private var showFps by mutableStateOf(false)
     private var toast by mutableStateOf<String?>(null)
 
+    // ---- jogar com amigos (netplay)
+    private var netplayLaunch: com.retroplay.feature.netplay.NetplayLaunch? = null
+    private var netplay: com.retroplay.feature.netplay.NetplayGameSession? = null
+    private var netplayStatus by mutableStateOf<com.retroplay.feature.netplay.NetplayStatus?>(null)
+    private val isGuest: Boolean get() = netplayLaunch?.isHost == false
+
     private var speed = 1
     private var lastFastSpeed = 2
     private var shader = ShaderChoice.DEFAULT
@@ -238,7 +245,9 @@ class GameActivity : ComponentActivity(), GameMenuActions {
         fileName = intent.getStringExtra(GameLauncher.EXTRA_FILE_NAME) ?: romUri.substringAfterLast('/')
         gameId = intent.getLongExtra(GameLauncher.EXTRA_GAME_ID, -1)
         controlsScope = ScopeRef.system(sys.id)
-        val loadSlot = intent.getIntExtra(GameLauncher.EXTRA_LOAD_SLOT, -1)
+        netplayLaunch = com.retroplay.feature.netplay.NetplayLaunch.decode(intent.getStringExtra(com.retroplay.feature.netplay.NetplayLaunch.EXTRA))
+        // Convidado: o jogo vem do anfitrião (estado dele); não carrega save próprio.
+        val loadSlot = if (isGuest) -1 else intent.getIntExtra(GameLauncher.EXTRA_LOAD_SLOT, -1)
         lifecycleScope.launch { start(romUri, loadSlot) }
     }
 
@@ -342,6 +351,19 @@ class GameActivity : ComponentActivity(), GameMenuActions {
                 "${system.displayName} · núcleo ${core.displayName} (${coreId}) · ${fileName} · ${prepared.length() / (1024 * 1024)} MB",
             )
         }
+        netplayLaunch?.let { launch ->
+            // Netplay: cada quadro só roda com os botões de todos (gancho no motor).
+            val session = withContext(Dispatchers.IO) {
+                runCatching { com.retroplay.feature.netplay.NetplayGameSession(launch) { name -> getString(R.string.np_left, name) } }.getOrNull()
+            }
+            if (session == null) {
+                showErrorAndExit(getString(R.string.np_port_busy))
+                return
+            }
+            netplay = session
+            com.swordfish.libretrodroid.LibretroDroid.setNetplayHook(session)
+            lifecycleScope.launch { session.status.collect { netplayStatus = it } }
+        }
         val data = GLRetroViewData(this).apply {
             coreFilePath = installed.libraryPath
             gameFilePath = prepared.absolutePath
@@ -385,7 +407,7 @@ class GameActivity : ComponentActivity(), GameMenuActions {
             // "Continuar do save": carrega o estado pedido; senão, auto-load (se ligado).
             when {
                 loadSlot >= 0 -> loadState(loadSlot, showMessage = false)
-                snap.value(AppSettings.AUTO_LOAD, system.id, gameKey) && saves.read(system.id, fileName, SaveSlot.AUTO) != null ->
+                !isGuest && snap.value(AppSettings.AUTO_LOAD, system.id, gameKey) && saves.read(system.id, fileName, SaveSlot.AUTO) != null ->
                     loadState(SaveSlot.AUTO, showMessage = false)
             }
         }
@@ -438,6 +460,11 @@ class GameActivity : ComponentActivity(), GameMenuActions {
         rewind = RewindBuffer(snap.value(AppSettings.REWIND_MB).toLong() * 1024 * 1024)
         autoSave = snap.value(AppSettings.AUTO_SAVE, sys, gameKey)
         slotCount = snap.value(AppSettings.SLOTS).toInt()
+        if (netplayLaunch != null) {
+            // Em grupo: sem voltar no tempo; o convidado não grava o jogo do anfitrião nos saves dele.
+            rewindEnabled = false
+            if (isGuest) autoSave = false
+        }
         applyTouch(snap)
     }
 
@@ -588,6 +615,9 @@ class GameActivity : ComponentActivity(), GameMenuActions {
                         Text("$fps FPS", color = Color.Yellow, modifier = Modifier.align(Alignment.TopEnd).padding(16.dp))
                     }
                     toast?.let { Text(it, color = Color.White, modifier = Modifier.align(Alignment.BottomCenter).padding(32.dp)) }
+                    netplayStatus?.let { st ->
+                        NetplayOverlay(st, menuOpen = menu != null, onExit = ::exit)
+                    }
                     when {
                         editingPad -> PadEditorOverlay()
                         else -> menu?.let { GameMenu(it, this@GameActivity) }
@@ -681,6 +711,11 @@ class GameActivity : ComponentActivity(), GameMenuActions {
             mobile = mobile,
             // No toque nada fica aceso sozinho; com gamepad (ou na TV), o foco começa em Continuar.
             focusFirst = !mobile || DeviceKind.hasGamepad(),
+            netplay = when {
+                netplayLaunch == null -> com.retroplay.feature.game.session.NetplayRole.NONE
+                isGuest -> com.retroplay.feature.game.session.NetplayRole.GUEST
+                else -> com.retroplay.feature.game.session.NetplayRole.HOST
+            },
         )
         UiFeel.play(com.retroplay.ui.feel.Sfx.TOGGLE_ON)
         refreshMenu()
@@ -745,6 +780,7 @@ class GameActivity : ComponentActivity(), GameMenuActions {
         }
         if (showMessage || !ok) feedback(ok); flash(getString(if (ok) R.string.loaded_slot else R.string.load_failed, slot))
         if (ok) rewind.clear()
+        if (ok) netplay?.forceResync()
     }
 
     /** Serializa o estado e grava; [onEmulationThread]=false só com a emulação parada. */
@@ -759,8 +795,10 @@ class GameActivity : ComponentActivity(), GameMenuActions {
     }
 
     override fun reset() {
+        if (isGuest) return
         retroView?.reset()
         rewind.clear()
+        netplay?.forceResync()
         resume()
     }
 
@@ -790,6 +828,7 @@ class GameActivity : ComponentActivity(), GameMenuActions {
     }
 
     override fun cycleSpeed() {
+        if (netplayLaunch != null) return
         speed = when (speed) { 1 -> 2; 2 -> 4; 4 -> 8; else -> 1 }
         if (speed > 1) lastFastSpeed = speed
         retroView?.frameSpeed = speed
@@ -1117,6 +1156,7 @@ class GameActivity : ComponentActivity(), GameMenuActions {
         val view = retroView ?: return
         // Congela a emulação (o GL para de chamar step) e silencia o áudio.
         view.renderMode = if (paused) GLSurfaceView.RENDERMODE_WHEN_DIRTY else GLSurfaceView.RENDERMODE_CONTINUOUSLY
+        netplay?.setPaused(paused)
         if (paused) highlights?.pause() else highlights?.start()
         view.audioEnabled = audioOn && !(paused && muteInMenu)
     }
@@ -1251,6 +1291,8 @@ class GameActivity : ComponentActivity(), GameMenuActions {
 
     /** Porta do jogador: a escolhida nas Configurações para este controle, ou a ordem de uso. */
     private fun portFor(deviceId: Int, isGamepad: Boolean): Int {
+        // Em grupo cada celular é um jogador: tudo vai para a porta local (a rede põe na porta certa).
+        if (netplayLaunch != null) return 0
         if (isGamepad && !ports.has(deviceId)) {
             InputDevice.getDevice(deviceId)?.descriptor?.let { portsByDescriptor[it] }?.let { ports.assign(deviceId, it) }
         }
@@ -1337,6 +1379,11 @@ class GameActivity : ComponentActivity(), GameMenuActions {
     private var wasPausedBySystem = false
 
     override fun onDestroy() {
+        if (netplay != null) {
+            com.swordfish.libretrodroid.LibretroDroid.setNetplayHook(null)
+            netplay?.close()
+            netplay = null
+        }
         if (isFinishing) com.retroplay.diagnostics.GameCrashLog.finishGame(this)
         highlights?.release()
         highlights = null
@@ -1345,6 +1392,7 @@ class GameActivity : ComponentActivity(), GameMenuActions {
 
     override fun onPause() {
         super.onPause()
+        netplay?.setPaused(true)
         highlights?.pause()
         rewindJob?.cancel()
         rewindJob = null
@@ -1375,6 +1423,8 @@ class GameActivity : ComponentActivity(), GameMenuActions {
      * então lemos a SRAM direto, sem passar pela thread de emulação (evita travar).
      */
     private fun saveSram() {
+        // Convidado: a memória é a do jogo do anfitrião; não apaga o save de bateria deste celular.
+        if (isGuest) return
         val view = retroView ?: return
         val target = sramFile ?: return
         if (!gameRunning) return

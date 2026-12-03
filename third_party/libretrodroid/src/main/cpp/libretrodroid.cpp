@@ -444,7 +444,75 @@ void LibretroDroid::pause() {
     input = nullptr;
 }
 
-void LibretroDroid::step() {
+std::pair<int8_t*, size_t> LibretroDroid::serializeStateInsideStep() {
+    size_t size = core->retro_serialize_size();
+    auto data = new int8_t[size];
+    if (!core->retro_serialize(data, size)) {
+        delete[] data;
+        return std::pair<int8_t*, size_t>(nullptr, 0);
+    }
+    return std::pair(data, size);
+}
+
+bool LibretroDroid::unserializeStateInsideStep(int8_t *data, size_t size) {
+    return core->retro_unserialize(data, size);
+}
+
+uint64_t LibretroDroid::netplayChecksumInsideStep() {
+    auto fnv = [](const uint8_t* data, size_t size) {
+        uint64_t h = 1469598103934665603ULL;
+        for (size_t i = 0; i < size; i++) { h ^= data[i]; h *= 1099511628211ULL; }
+        return h;
+    };
+    size_t ramSize = core->retro_get_memory_size(RETRO_MEMORY_SYSTEM_RAM);
+    void* ram = core->retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM);
+    if (ram != nullptr && ramSize > 0) {
+        return fnv((const uint8_t*) ram, ramSize);
+    }
+    auto [data, size] = serializeStateInsideStep();
+    if (data == nullptr) return 0;
+    uint64_t h = fnv((const uint8_t*) data, size);
+    delete[] data;
+    return h;
+}
+
+void LibretroDroid::sampleLocalInput(int32_t* out) {
+    out[0] = 0; out[1] = 0; out[2] = 0;
+    if (!input) return;
+    int32_t buttons = 0;
+    for (unsigned id = 0; id < 16; id++) {
+        if (input->getInputState(0, RETRO_DEVICE_JOYPAD, 0, id)) buttons |= (1 << id);
+    }
+    auto axis = [&](unsigned index, unsigned id) {
+        return (int32_t) (uint16_t) input->getInputState(0, RETRO_DEVICE_ANALOG, index, id);
+    };
+    out[0] = buttons;
+    out[1] = (axis(RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_X) << 16) | axis(RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_Y);
+    out[2] = (axis(RETRO_DEVICE_INDEX_ANALOG_RIGHT, RETRO_DEVICE_ID_ANALOG_X) << 16) | axis(RETRO_DEVICE_INDEX_ANALOG_RIGHT, RETRO_DEVICE_ID_ANALOG_Y);
+}
+
+int16_t LibretroDroid::netplayInputState(unsigned port, unsigned device, unsigned index, unsigned id) const {
+    if (port >= NETPLAY_PORTS) return 0;
+    const int32_t* p = &netplayInputs[port * NETPLAY_INTS];
+    switch (device) {
+        case RETRO_DEVICE_JOYPAD:
+            if (id == RETRO_DEVICE_ID_JOYPAD_MASK) return (int16_t) (p[0] & 0xffff);
+            if (id >= 16) return 0;
+            return (int16_t) ((p[0] >> id) & 1);
+        case RETRO_DEVICE_ANALOG: {
+            int32_t packed;
+            if (index == RETRO_DEVICE_INDEX_ANALOG_LEFT) packed = p[1];
+            else if (index == RETRO_DEVICE_INDEX_ANALOG_RIGHT) packed = p[2];
+            else if (index == RETRO_DEVICE_INDEX_ANALOG_BUTTON) return (id < 16 && ((p[0] >> id) & 1)) ? 0x7fff : 0;
+            else return 0;
+            return id == RETRO_DEVICE_ID_ANALOG_X ? (int16_t) ((packed >> 16) & 0xffff) : (int16_t) (packed & 0xffff);
+        }
+        default:
+            return 0;
+    }
+}
+
+void LibretroDroid::step(const NetplayHook& netplayHook) {
     std::lock_guard<std::mutex> lock(coreLock);
 
     LOGD("Stepping into retro_run()");
@@ -457,8 +525,20 @@ void LibretroDroid::step() {
         frames = std::min(requestedFrames, 2u);
     }
 
-    for (size_t i = 0; i < frames * frameSpeed; i++)
-        core->retro_run();
+    if (netplayHook) {
+        // Netplay: sem acelerar; cada quadro só roda com as entradas de todos os jogadores.
+        int32_t local[NETPLAY_INTS];
+        for (size_t i = 0; i < frames; i++) {
+            sampleLocalInput(local);
+            if (!netplayHook(local, netplayInputs)) break;
+            netplayActive = true;
+            core->retro_run();
+        }
+    } else {
+        netplayActive = false;
+        for (size_t i = 0; i < frames * frameSpeed; i++)
+            core->retro_run();
+    }
 
     if (video && !video->rendersInVideoCallback()) {
         video->renderFrame();
@@ -576,6 +656,9 @@ int16_t LibretroDroid::handleSetInputState(
     unsigned int index,
     unsigned int id
 ) {
+    if (netplayActive) {
+        return netplayInputState(port, device, index, id);
+    }
     if (input) {
         return input->getInputState(port, device, index, id);
     }
