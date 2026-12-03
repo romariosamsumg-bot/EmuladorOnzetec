@@ -1,5 +1,6 @@
 # Novidades da versão (uma por linha). Aparecem no aviso de atualização do app.
 # Linhas começando com # são ignoradas.
+Destaque da Início na TV: corrigida a faixa clara ao lado do menu lateral
 Ajustes do celular mais simples: Imagem e som, Controles, Jogo e saves, Aparência
 Opções de quem já usa emuladores agora ficam em Ajustes → Avançado
 Visual de celular: ícones de verdade, chaves liga/desliga e textos mais curtos

@@ -38,8 +38,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.animation.togetherWith
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.animation.togetherWith
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
@@ -269,7 +269,8 @@ internal fun Backdrop(game: Game?, system: GameSystem?) {
     val background = MaterialTheme.colorScheme.background
     val prefs = LocalRetroUiPrefs.current
     val drift = prefs.animations == AnimationLevel.COMPLETAS && prefs.heroAnimated
-    Box(Modifier.fillMaxSize().background(background).testTag("home_backdrop")) {
+    // clipToBounds: a arte ampliada (aproximação lenta) não pode vazar para baixo do menu lateral.
+    Box(Modifier.fillMaxSize().clipToBounds().background(background).testTag("home_backdrop")) {
         androidx.compose.animation.Crossfade(
             targetState = game?.let { g -> system?.let { s -> Triple(g.id, s, CoverUrls.url(s, g)) } },
             animationSpec = tween(if (prefs.animations == AnimationLevel.DESLIGADAS) 0 else 450),
