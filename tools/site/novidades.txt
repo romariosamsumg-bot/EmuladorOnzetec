@@ -1,6 +1,6 @@
 # Novidades da versão (uma por linha). Aparecem no aviso de atualização do app.
 # Linhas começando com # são ignoradas.
-Jogar com amigos: a sala agora é achada também por busca direta na rede, sem depender do anúncio
-Funciona em roteadores e celulares que bloqueiam o anúncio da sala
-Android 17: o app pede a permissão de rede local
-O endereço mostrado na sala agora é sempre o do Wi-Fi
+Jogar com amigos chegou na TV: crie a sala na TV ou entre numa sala pelo controle remoto
+TV e celular jogam juntos na mesma sala, no mesmo Wi-Fi
+Na TV, fica no menu lateral e em Opções do jogo
+Busca direta da sala e endereço do Wi-Fi certo (também no celular)

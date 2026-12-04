@@ -250,6 +250,7 @@ fun RetroPlayShell(
                     GameDetailsEntry(
                         onBack = { navController.popBackStack() },
                         onOpenSettings = { navController.navigate(GameSettingsRoute(it)) },
+                        onFriends = { navController.navigate(com.retroplay.navigation.NetplayRoute(it)) { launchSingleTop = true } },
                     )
                 }
                 composable<FavoritesRoute> {
@@ -261,6 +262,9 @@ fun RetroPlayShell(
                 composable<TransferRoute> { TransferScreen(onOpenStore = { navController.navigate(com.retroplay.navigation.StoreRoute) }) }
                 composable<com.retroplay.navigation.StoreRoute> {
                     com.retroplay.feature.store.StoreScreen(onOpenGame = { navController.navigate(GameDetailsRoute(it)) })
+                }
+                composable<com.retroplay.navigation.NetplayRoute> {
+                    com.retroplay.feature.netplay.NetplayScreen(onAddGames = { navController.navigateTopLevel(TopLevelDestination.TRANSFER) })
                 }
                 composable<com.retroplay.navigation.MediaRoute> { com.retroplay.feature.media.MediaScreen() }
                 composable<SettingsRoute> { SettingsEntry(onOpenTransfer = { navController.navigateTopLevel(TopLevelDestination.TRANSFER) }) }

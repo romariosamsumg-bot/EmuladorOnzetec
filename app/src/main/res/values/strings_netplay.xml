@@ -57,4 +57,18 @@
     <string name="np_lan_blocked">A permissão foi negada. Abra as configurações do app, toque em Permissões → Dispositivos próximos (rede local) e escolha Permitir.</string>
     <string name="np_lan_allow">Permitir</string>
     <string name="np_lan_settings">Abrir configurações</string>
+    <string name="np_tv_how">Cada pessoa joga no próprio aparelho (TV ou celular), todos no mesmo Wi-Fi e com o mesmo arquivo do jogo. Na TV, jogue com o controle conectado a ela.</string>
+    <string name="np_tv_pick_create">Escolher jogo e criar sala</string>
+    <string name="np_tv_your_address">Endereço desta TV: %1$s</string>
+    <string name="np_tv_rooms_hint">As salas criadas por celulares e TVs do seu Wi-Fi aparecem aqui sozinhas. Se não aparecer, use Entrar pelo endereço.</string>
+    <string name="np_tv_host_hint">Peça aos amigos para abrirem Jogar com amigos no celular ou na TV. A sala aparece para eles sozinha; se não aparecer, eles podem digitar o endereço acima.</string>
+    <string name="np_tv_players">Jogadores (%1$d de %2$d)</string>
+    <string name="np_tv_address_hint">Digite o endereço que aparece na tela de quem criou a sala (ex.: 192.168.0.10).</string>
+    <string name="np_tv_add_games">Adicionar jogos</string>
+    <string name="np_tv_problem_version">Os aplicativos estão em versões diferentes. Atualize todos os aparelhos para a mesma versão.</string>
+    <string name="np_tv_problem_unreachable">Não deu para achar a sala. Confira se todos os aparelhos estão no mesmo Wi-Fi.</string>
+    <string name="np_tv_problem_no_game">Este jogo não está nesta TV. Adicione o mesmo arquivo à biblioteca e tente de novo.</string>
+    <string name="np_tv_lan_title">Permita encontrar os aparelhos do Wi-Fi</string>
+    <string name="np_tv_lan_body">Para criar a sala e jogar com os amigos, o app precisa falar com os outros celulares e TVs da sua rede. Escolha Permitir e confirme no aviso do Android.</string>
+    <string name="np_tv_lan_blocked">A permissão foi negada. Abra as configurações do app, entre em Permissões → Dispositivos próximos (rede local) e escolha Permitir.</string>
 </resources>

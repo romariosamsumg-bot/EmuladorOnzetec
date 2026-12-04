@@ -27,6 +27,8 @@ enum class TopLevelDestination(
     val testTag: String,
 ) {
     HOME(HomeRoute, R.string.nav_home, UiR.drawable.ic_nav_home, "nav_home"),
+    /** Jogar com amigos (sala no Wi-Fi). No celular fica no botão da Início. */
+    NETPLAY(NetplayRoute(), R.string.np_play_with_friends, R.drawable.ic_ui_netplay, "nav_netplay"),
     SEARCH(SearchRoute, R.string.nav_search, UiR.drawable.ic_nav_search, "nav_search"),
     LIBRARY(LibraryRoute, R.string.nav_library, UiR.drawable.ic_nav_library, "nav_library"),
     FAVORITES(FavoritesRoute, R.string.nav_favorites, UiR.drawable.ic_nav_favorites, "nav_favorites"),

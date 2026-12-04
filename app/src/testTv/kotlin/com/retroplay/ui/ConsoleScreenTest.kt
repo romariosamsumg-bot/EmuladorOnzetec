@@ -101,8 +101,7 @@ class ConsoleScreenTest {
             }
         }
         node("nav_home").assertIsFocused()
-        press(Key.DirectionDown)
-        press(Key.DirectionDown)
+        repeat(3) { press(Key.DirectionDown) }
         node("nav_library").assertIsFocused()
         press(Key.DirectionCenter)
         // Biblioteca abre em "Todos os jogos": ↑ até as abas, → "Consoles".

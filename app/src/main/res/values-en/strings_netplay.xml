@@ -57,4 +57,18 @@
     <string name="np_lan_blocked">The permission was denied. Open the app settings, tap Permissions → Nearby devices (local network) and choose Allow.</string>
     <string name="np_lan_allow">Allow</string>
     <string name="np_lan_settings">Open settings</string>
+    <string name="np_tv_how">Each person plays on their own device (TV or phone), all on the same Wi-Fi and with the same game file. On the TV, play with the controller connected to it.</string>
+    <string name="np_tv_pick_create">Pick a game and create a room</string>
+    <string name="np_tv_your_address">This TV\'s address: %1$s</string>
+    <string name="np_tv_rooms_hint">Rooms created by phones and TVs on your Wi-Fi show up here by themselves. If one doesn\'t, use Join by address.</string>
+    <string name="np_tv_host_hint">Ask your friends to open Play with friends on their phone or TV. The room shows up for them by itself; if it doesn\'t, they can type the address above.</string>
+    <string name="np_tv_players">Players (%1$d of %2$d)</string>
+    <string name="np_tv_address_hint">Type the address shown on the screen of whoever created the room (e.g. 192.168.0.10).</string>
+    <string name="np_tv_add_games">Add games</string>
+    <string name="np_tv_problem_version">The apps are on different versions. Update every device to the same version.</string>
+    <string name="np_tv_problem_unreachable">Couldn\'t find the room. Check that every device is on the same Wi-Fi.</string>
+    <string name="np_tv_problem_no_game">This game isn\'t on this TV. Add the same file to the library and try again.</string>
+    <string name="np_tv_lan_title">Allow finding devices on your Wi-Fi</string>
+    <string name="np_tv_lan_body">To create a room and play with friends, the app needs to talk to the other phones and TVs on your network. Choose Allow and confirm on the Android prompt.</string>
+    <string name="np_tv_lan_blocked">The permission was denied. Open the app settings, go to Permissions → Nearby devices (local network) and choose Allow.</string>
 </resources>

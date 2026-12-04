@@ -89,6 +89,7 @@ class DpadNavigationTest {
         screenshot("02_drawer_open")
 
         val screens = listOf(
+            "nav_netplay" to "screen_netplay",
             "nav_search" to "screen_search",
             "nav_library" to "screen_library",
             "nav_favorites" to "screen_favorites",
@@ -116,8 +117,7 @@ class DpadNavigationTest {
     fun voltar_no_conteudo_vai_ao_menu_e_depois_ao_inicio() {
         // Vai para Consoles pelo D-pad.
         toMenu()
-        press(Key.DirectionDown)
-        press(Key.DirectionDown)
+        repeat(3) { press(Key.DirectionDown) }
         node("nav_library").assertIsFocused()
         press(Key.DirectionCenter)
         compose.mainClock.advanceTimeBy(500)
@@ -172,6 +172,12 @@ class DpadNavigationTest {
                     .fetchSemanticsNodes().isNotEmpty()
             }
         }
+        if (screenTag == "screen_netplay") {
+            compose.waitUntil(5_000) {
+                compose.onAllNodes(androidx.compose.ui.test.hasTestTag("np_create") and androidx.compose.ui.test.isFocused(), useUnmergedTree = true)
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+        }
         if (screenTag == "screen_media") {
             compose.waitUntil(5_000) {
                 compose.onAllNodes(androidx.compose.ui.test.hasTestTag("media_filter_ALL") and androidx.compose.ui.test.isFocused(), useUnmergedTree = true)
@@ -190,6 +196,7 @@ class DpadNavigationTest {
                 // Sem permissão de arquivos (padrão do repositório falso): foco no botão de permitir.
                 "screen_transfer" -> node("grant_access").assertIsFocused()
                 "screen_search" -> node("key_a").assertIsFocused()
+                "screen_netplay" -> node("np_create").assertIsFocused()
                 // Configurações: foco na primeira categoria (Vídeo).
                 "screen_settings" -> node("cat_VIDEO").assertIsFocused()
                 // Mídia: foco no primeiro filtro (Tudo).

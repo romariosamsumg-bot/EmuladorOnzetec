@@ -57,4 +57,18 @@
     <string name="np_lan_blocked">Se negó el permiso. Abre los ajustes de la app, toca Permisos → Dispositivos cercanos (red local) y elige Permitir.</string>
     <string name="np_lan_allow">Permitir</string>
     <string name="np_lan_settings">Abrir ajustes</string>
+    <string name="np_tv_how">Cada persona juega en su propio aparato (TV o celular), todos en el mismo Wi-Fi y con el mismo archivo del juego. En la TV, juega con el control conectado a ella.</string>
+    <string name="np_tv_pick_create">Elegir juego y crear sala</string>
+    <string name="np_tv_your_address">Dirección de esta TV: %1$s</string>
+    <string name="np_tv_rooms_hint">Las salas creadas por celulares y TVs de tu Wi-Fi aparecen aquí solas. Si no aparece, usa Entrar por dirección.</string>
+    <string name="np_tv_host_hint">Pide a tus amigos que abran Jugar con amigos en el celular o la TV. La sala les aparece sola; si no, pueden escribir la dirección de arriba.</string>
+    <string name="np_tv_players">Jugadores (%1$d de %2$d)</string>
+    <string name="np_tv_address_hint">Escribe la dirección que aparece en la pantalla de quien creó la sala (ej.: 192.168.0.10).</string>
+    <string name="np_tv_add_games">Agregar juegos</string>
+    <string name="np_tv_problem_version">Las apps están en versiones diferentes. Actualiza todos los aparatos a la misma versión.</string>
+    <string name="np_tv_problem_unreachable">No se pudo encontrar la sala. Revisa que todos los aparatos estén en el mismo Wi-Fi.</string>
+    <string name="np_tv_problem_no_game">Este juego no está en esta TV. Agrega el mismo archivo a la biblioteca e inténtalo de nuevo.</string>
+    <string name="np_tv_lan_title">Permite encontrar los aparatos del Wi-Fi</string>
+    <string name="np_tv_lan_body">Para crear la sala y jugar con amigos, la app necesita hablar con los otros celulares y TVs de tu red. Elige Permitir y confirma en el aviso de Android.</string>
+    <string name="np_tv_lan_blocked">El permiso fue denegado. Abre los ajustes de la app, entra en Permisos → Dispositivos cercanos (red local) y elige Permitir.</string>
 </resources>

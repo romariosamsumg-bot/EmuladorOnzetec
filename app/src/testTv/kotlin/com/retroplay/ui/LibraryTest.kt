@@ -105,8 +105,7 @@ class LibraryTest {
             if (compose.onAllNodes(hasTestTag("nav_home") and isFocused(), useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) press(Key.DirectionLeft)
         }
         node("nav_home").assertIsFocused()
-        press(Key.DirectionDown)
-        press(Key.DirectionDown)
+        repeat(3) { press(Key.DirectionDown) }
         node("nav_library").assertIsFocused()
         press(Key.DirectionCenter)
         waitFor("lib_f_sort")

@@ -70,7 +70,12 @@ import com.retroplay.ui.components.rememberInitialFocus
 import com.retroplay.core.ui.R as UiR
 
 @Composable
-fun GameDetailsEntry(onBack: () -> Unit, onOpenSettings: (Long) -> Unit = {}, viewModel: GameDetailsViewModel = hiltViewModel()) {
+fun GameDetailsEntry(
+    onBack: () -> Unit,
+    onOpenSettings: (Long) -> Unit = {},
+    /** Jogar com amigos com este jogo (TV); null = sem o botão. */
+    onFriends: ((Long) -> Unit)? = null,
+    viewModel: GameDetailsViewModel = hiltViewModel()) {
     val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     val deletePin by viewModel.deletePin.collectAsStateWithLifecycle()
@@ -106,6 +111,7 @@ fun GameDetailsEntry(onBack: () -> Unit, onOpenSettings: (Long) -> Unit = {}, vi
             onRename = { viewModel.rename(s.game, it) },
             summary = summary,
             onTrailer = { openTrailer(context, s.game.title, s.system.displayName) },
+            onFriends = onFriends?.takeIf { com.retroplay.domain.netplay.Netplay.supports(s.system.id) }?.let { f -> { f(s.game.id) } },
         )
     }
 }
@@ -128,6 +134,7 @@ fun GameDetailsScreen(
     /** Resumo (ex.: Wikipédia); null = sem resumo. */
     summary: com.retroplay.domain.library.GameSummary? = null,
     onTrailer: () -> Unit = {},
+    onFriends: (() -> Unit)? = null,
 ) {
     val playFocus = rememberInitialFocus()
     var showOptions by remember { mutableStateOf(false) }
@@ -285,6 +292,7 @@ fun GameDetailsScreen(
             onSetCover = { onSetCover(it); showOptions = false },
             onOpenSettings = { showOptions = false; onOpenSettings() },
             onRename = { showOptions = false; renaming = true },
+            onFriends = onFriends?.let { f -> { showOptions = false; f() } },
             onDismiss = { showOptions = false },
         )
     }
@@ -334,6 +342,7 @@ private fun OptionsDialog(
     onSetCover: (CoverType?) -> Unit,
     onOpenSettings: () -> Unit,
     onRename: () -> Unit,
+    onFriends: (() -> Unit)?,
     onDismiss: () -> Unit,
 ) {
     com.retroplay.ui.components.CenteredDialog(onDismissRequest = onDismiss) {
@@ -347,6 +356,12 @@ private fun OptionsDialog(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(onClick = onOpenSettings, modifier = Modifier.focusRequester(first).testTag("options_settings")) { Text(stringResource(R.string.game_settings)) }
                 Button(onClick = onRename, modifier = Modifier.testTag("options_rename")) { Text(stringResource(R.string.rename)) }
+            }
+            // Jogar com amigos (sala no Wi-Fi) já com este jogo escolhido.
+            if (onFriends != null) Button(onClick = onFriends, modifier = Modifier.fillMaxWidth().testTag("options_friends")) {
+                Icon(painterResource(R.drawable.ic_ui_netplay), null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.size(8.dp))
+                Text(stringResource(R.string.np_play_with_friends))
             }
             Text(stringResource(R.string.options_cover), style = MaterialTheme.typography.titleMedium)
             val choices = listOf<CoverType?>(null) + game.availableCovers

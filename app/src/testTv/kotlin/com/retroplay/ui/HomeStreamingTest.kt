@@ -182,6 +182,8 @@ class HomeStreamingTest {
         // Foco inicial em "Configurações deste jogo"; ↓ desce para as capas.
         node("options_settings").assertIsFocused()
         press(Key.DirectionDown)
+        node("options_friends").assertIsFocused()
+        press(Key.DirectionDown)
         node("cover_AUTO").assertIsFocused()
         press(Key.DirectionDown)
         press(Key.DirectionDown)
@@ -225,7 +227,7 @@ class HomeStreamingTest {
         // Menu → Buscar
         waitFor("hero_play")
         press(Key.DirectionLeft)
-        press(Key.DirectionDown)
+        repeat(2) { press(Key.DirectionDown) }
         node("nav_search").assertIsFocused()
         press(Key.DirectionCenter)
         waitFor("key_a")
@@ -287,7 +289,7 @@ class HomeStreamingTest {
     fun favoritos_em_grade() {
         waitFor("hero_play")
         press(Key.DirectionLeft)
-        repeat(3) { press(Key.DirectionDown) }
+        repeat(4) { press(Key.DirectionDown) }
         node("nav_favorites").assertIsFocused()
         press(Key.DirectionCenter)
         waitFor("fav_3")
