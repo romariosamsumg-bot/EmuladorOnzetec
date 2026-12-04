@@ -1,4 +1,6 @@
 # Novidades da versão (uma por linha). Aparecem no aviso de atualização do app.
 # Linhas começando com # são ignoradas.
-Jogar com amigos corrigido no Android 17: o app agora pede a permissão de rede local
-Sem essa permissão, a sala não aparecia nem conectava nos celulares com Android 17
+Jogar com amigos: a sala agora é achada também por busca direta na rede, sem depender do anúncio
+Funciona em roteadores e celulares que bloqueiam o anúncio da sala
+Android 17: o app pede a permissão de rede local
+O endereço mostrado na sala agora é sempre o do Wi-Fi

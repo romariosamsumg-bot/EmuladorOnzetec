@@ -68,6 +68,8 @@ data class RoomInfo(
 
 object LobbyMsg {
     const val ROOM = "ROOM"
+    /** Pergunta "tem sala aqui?" (busca direta, quando o anúncio por broadcast não chega). */
+    const val INFO = "INFO"
     const val JOIN = "JOIN"
     const val WELCOME = "WELCOME"
     const val REJECT = "REJECT"
@@ -145,6 +147,11 @@ class LobbyHost(
 
     private fun handle(ch: ControlChannel) {
         val join = (ch.read() as? ControlIncoming.Message)?.message
+        if (join?.type == LobbyMsg.INFO) {
+            runCatching { ch.send(room().toMessage()) }
+            ch.close()
+            return
+        }
         if (join?.type != LobbyMsg.JOIN) { ch.close(); return }
         val reject = when {
             join.int("proto") != Netplay.PROTOCOL -> RejectReason.VERSION
@@ -349,14 +356,39 @@ class BeaconSender(private val room: () -> RoomInfo, private val port: Int = Net
             return list
         }
 
-        /** IPv4 do aparelho na rede local (para "Entrar por endereço"). */
-        fun localAddresses(): List<String> = runCatching {
+        /**
+         * IPv4 do aparelho nas redes locais, Wi-Fi primeiro (wlan, roteador do celular, cabo).
+         * Ficam de fora dados móveis (rmnet, ccmni…), VPN (tun) e redes internas do Android.
+         */
+        fun localAddresses(): List<String> = localNetworks().map { it.first.hostAddress.orEmpty() }
+
+        /** Redes locais deste aparelho: (IPv4, tamanho do prefixo), Wi-Fi primeiro. */
+        fun localNetworks(): List<Pair<Inet4Address, Int>> = runCatching {
             NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
-                .filter { runCatching { it.isUp && !it.isLoopback }.getOrDefault(false) }
-                .flatMap { it.inetAddresses.toList() }
-                .filterIsInstance<Inet4Address>()
-                .map { it.hostAddress }
+                .filter { runCatching { it.isUp && !it.isLoopback && !it.isVirtual }.getOrDefault(false) }
+                .filter { lanPriority(it.name) < 9 }
+                .sortedBy { lanPriority(it.name) }
+                .flatMap { nif ->
+                    nif.interfaceAddresses.mapNotNull { a ->
+                        (a.address as? Inet4Address)?.takeIf { it.isSiteLocalAddress }
+                            ?.let { it to a.networkPrefixLength.toInt() }
+                    }
+                }
         }.getOrDefault(emptyList())
+
+        /** Menor = mais provável de ser a rede onde estão os amigos. 9 = não é rede local. */
+        fun lanPriority(name: String): Int {
+            val n = name.lowercase()
+            return when {
+                n.startsWith("wlan") || n.startsWith("swlan") -> 0
+                n.startsWith("ap") || n.startsWith("softap") || n.startsWith("wigig") -> 1
+                n.startsWith("p2p") -> 2
+                n.startsWith("eth") || n.startsWith("en") -> 3
+                n.startsWith("rmnet") || n.startsWith("ccmni") || n.startsWith("pdp") || n.startsWith("v4-") ||
+                    n.startsWith("tun") || n.startsWith("ppp") || n.startsWith("dummy") || n.startsWith("ip6") -> 9
+                else -> 5
+            }
+        }
     }
 }
 
@@ -398,4 +430,55 @@ class BeaconListener(private val port: Int = Netplay.DISCOVERY_PORT, private val
     override fun close() {
         if (closed.compareAndSet(false, true)) runCatching { socket.close() }
     }
+}
+
+/**
+ * Busca direta: pergunta a cada endereço da rede local (porta da sala) se tem sala ali.
+ * Resolve roteadores e celulares que descartam o anúncio por broadcast (bem comum no Android).
+ */
+object RoomScanner {
+    /** Endereços vizinhos deste aparelho: a faixa /24 de cada rede local (no máximo 254 por rede). */
+    fun candidates(networks: List<Pair<Inet4Address, Int>> = BeaconSender.localNetworks()): List<String> {
+        val out = LinkedHashSet<String>()
+        for ((ip, _) in networks.take(2)) {
+            val b = ip.address
+            val prefix = "${b[0].toInt() and 0xFF}.${b[1].toInt() and 0xFF}.${b[2].toInt() and 0xFF}."
+            val mine = b[3].toInt() and 0xFF
+            // Primeiro os endereços mais comuns de quem cria a sala no roteador do celular (.1) e vizinhos.
+            (listOf(1) + (1..254)).filter { it != mine }.forEach { out += prefix + it }
+        }
+        return out.toList()
+    }
+
+    /** Pergunta em paralelo; devolve as salas que responderam. */
+    fun scan(
+        addresses: List<String> = candidates(),
+        port: Int = Netplay.LOBBY_PORT,
+        connectTimeoutMs: Int = 350,
+        readTimeoutMs: Int = 900,
+        parallel: Int = 48,
+    ): List<RoomInfo> {
+        if (addresses.isEmpty()) return emptyList()
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(minOf(parallel, addresses.size)) { r ->
+            Thread(r, "room-scan").apply { isDaemon = true }
+        }
+        return try {
+            addresses.map { a -> pool.submit<RoomInfo?> { probe(a, port, connectTimeoutMs, readTimeoutMs) } }
+                .mapNotNull { runCatching { it.get() }.getOrNull() }
+        } finally {
+            pool.shutdownNow()
+        }
+    }
+
+    fun probe(address: String, port: Int = Netplay.LOBBY_PORT, connectTimeoutMs: Int = 350, readTimeoutMs: Int = 900): RoomInfo? =
+        runCatching {
+            Socket().use { socket ->
+                socket.connect(InetSocketAddress(address, port), connectTimeoutMs)
+                socket.soTimeout = readTimeoutMs
+                val ch = ControlChannel(socket)
+                ch.send(ControlMessage.of(LobbyMsg.INFO))
+                val msg = (ch.read() as? ControlIncoming.Message)?.message ?: return@use null
+                RoomInfo.from(address, msg)
+            }
+        }.getOrNull()
 }

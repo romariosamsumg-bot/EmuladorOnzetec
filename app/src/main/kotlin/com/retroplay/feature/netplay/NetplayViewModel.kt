@@ -18,6 +18,7 @@ import com.retroplay.domain.netplay.Netplay
 import com.retroplay.domain.netplay.NetplayStart
 import com.retroplay.domain.netplay.RejectReason
 import com.retroplay.domain.netplay.RoomInfo
+import com.retroplay.domain.netplay.RoomScanner
 import com.retroplay.domain.profile.ProfileRepository
 import com.retroplay.domain.system.GameSystem
 import com.retroplay.domain.system.SystemCatalog
@@ -29,6 +30,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -79,6 +81,9 @@ data class NetplayUi(
  * "Jogar com amigos": acha salas no Wi-Fi, cria a sala (anfitrião) ou entra numa (convidado) e,
  * quando o anfitrião começa, abre o jogo em todos os celulares com o mesmo combinado.
  */
+private const val SCAN_EVERY_MS = 3_000L
+private const val SCAN_EXPIRE_MS = 8_000L
+
 @HiltViewModel
 class NetplayViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
@@ -102,6 +107,9 @@ class NetplayViewModel @Inject constructor(
     private var clientJob: Job? = null
     private var hostJob: Job? = null
     private var multicastLock: WifiManager.MulticastLock? = null
+    /** Salas achadas pela busca direta (endereço → sala e quando respondeu). */
+    private val scanned = java.util.concurrent.ConcurrentHashMap<String, Pair<RoomInfo, Long>>()
+    private var scanJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -135,17 +143,35 @@ class NetplayViewModel @Inject constructor(
             (context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager)
                 .createMulticastLock("onzetec-netplay").apply { setReferenceCounted(false); acquire() }
         }.getOrNull()
-        val l = runCatching { BeaconListener() }.getOrNull() ?: return
+        // 1) Anúncio por broadcast (rápido, mas muitos roteadores e celulares o descartam).
+        val l = runCatching { BeaconListener() }.getOrNull()
         listener = l
-        viewModelScope.launch {
-            l.rooms.collectLatest { rooms ->
-                val fp = fingerprint
-                _ui.update { s ->
-                    s.copy(rooms = rooms.map { r ->
-                        RoomUi(r, sameGame = fp == null || r.fingerprint == fp, full = r.players >= r.maxPlayers)
-                    })
+        // 2) Busca direta: pergunta a cada vizinho da rede se tem sala (funciona mesmo sem broadcast).
+        scanJob = viewModelScope.launch(Dispatchers.IO) {
+            while (true) {
+                if (_ui.value.mode == NetplayMode.BROWSE) {
+                    val found = runCatching { RoomScanner.scan() }.getOrDefault(emptyList())
+                    val now = System.currentTimeMillis()
+                    found.forEach { scanned[it.address] = it to now }
+                    scanned.entries.removeIf { now - it.value.second > SCAN_EXPIRE_MS }
+                    publishRooms()
                 }
+                delay(SCAN_EVERY_MS)
             }
+        }
+        if (l != null) viewModelScope.launch { l.rooms.collectLatest { publishRooms() } }
+    }
+
+    /** Junta as salas achadas pelo anúncio e pela busca direta (uma por endereço). */
+    private fun publishRooms() {
+        val byAddress = LinkedHashMap<String, RoomInfo>()
+        listener?.rooms?.value.orEmpty().forEach { byAddress[it.address] = it }
+        scanned.values.forEach { (room, _) -> byAddress.putIfAbsent(room.address, room) }
+        val fp = fingerprint
+        _ui.update { s ->
+            s.copy(rooms = byAddress.values.sortedBy { it.hostName.lowercase() }.map { r ->
+                RoomUi(r, sameGame = fp == null || r.fingerprint == fp, full = r.players >= r.maxPlayers)
+            })
         }
     }
 
@@ -347,6 +373,7 @@ class NetplayViewModel @Inject constructor(
     }
 
     override fun onCleared() {
+        scanJob?.cancel()
         leaveQuietly()
         listener?.close()
         runCatching { multicastLock?.release() }
