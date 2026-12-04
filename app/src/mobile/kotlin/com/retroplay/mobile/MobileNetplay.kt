@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.retroplay.R
 import com.retroplay.domain.netplay.LobbyPlayer
 import com.retroplay.domain.netplay.Netplay
+import com.retroplay.feature.netplay.LocalNetwork
 import com.retroplay.feature.netplay.NetplayMode
 import com.retroplay.feature.netplay.NetplayProblem
 import com.retroplay.feature.netplay.NetplayUi
@@ -63,13 +64,39 @@ fun MobileNetplay(nav: MobileNav, viewModel: NetplayViewModel = hiltViewModel())
     LaunchGamesEffect(viewModel.launcher)
     var askAddress by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    // Android 17+: pede a permissão de rede local ao abrir a tela (sem ela, a sala não aparece nem conecta).
+    var askedOnce by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var blocked by remember { mutableStateOf(false) }
+    val askPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { ok ->
+        if (ok) viewModel.onLocalNetworkGranted()
+        else {
+            val activity = context as? android.app.Activity
+            blocked = activity != null && !activity.shouldShowRequestPermissionRationale(LocalNetwork.PERMISSION)
+        }
+    }
+    androidx.lifecycle.compose.LifecycleResumeEffect(ui.ready) {
+        if (ui.ready && LocalNetwork.granted(context)) viewModel.onLocalNetworkGranted()
+        else if (ui.ready && !askedOnce) { askedOnce = true; askPermission.launch(LocalNetwork.PERMISSION) }
+        onPauseOrDispose { }
+    }
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         topBar = { TopAppBar(title = { Text(stringResource(R.string.np_play_with_friends)) }, navigationIcon = { BackButton(nav) }) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().testTag("screen_netplay")) {
             when (ui.mode) {
-                NetplayMode.BROWSE -> Browse(ui, viewModel, onAddress = { askAddress = true }, onPick = { picking = true })
+                NetplayMode.BROWSE -> if (!ui.localNetwork && ui.ready) LocalNetworkCard(
+                    blocked = blocked,
+                    onAllow = {
+                        if (blocked) context.startActivity(
+                            android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                .setData(android.net.Uri.fromParts("package", context.packageName, null)),
+                        ) else askPermission.launch(LocalNetwork.PERMISSION)
+                    },
+                ) else Browse(ui, viewModel, onAddress = { askAddress = true }, onPick = { picking = true })
                 NetplayMode.HOSTING -> Hosting(ui, onStart = viewModel::startGame, onClose = viewModel::leave)
                 NetplayMode.JOINING, NetplayMode.JOINED -> Joined(ui, onLeave = viewModel::leave)
             }
@@ -291,4 +318,21 @@ private fun GamePicker(games: List<com.retroplay.domain.library.Game>, onDismiss
         confirmButton = { if (games.isEmpty()) TextButton(onClick = onAdd) { Text(stringResource(R.string.mobile_add_games)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.np_cancel)) } },
     )
+}
+
+/** Android 17+: explica e pede a permissão para achar e conectar nos celulares do mesmo Wi-Fi. */
+@Composable
+private fun LocalNetworkCard(blocked: Boolean, onAllow: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Card(Modifier.fillMaxWidth().testTag("np_local_network")) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(painterResource(R.drawable.ic_ui_wifi), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+                Text(stringResource(R.string.np_lan_title), style = MaterialTheme.typography.titleMedium)
+                Hint(stringResource(if (blocked) R.string.np_lan_blocked else R.string.np_lan_body))
+                Button(onClick = onAllow, modifier = Modifier.fillMaxWidth().testTag("np_lan_allow")) {
+                    Text(stringResource(if (blocked) R.string.np_lan_settings else R.string.np_lan_allow))
+                }
+            }
+        }
+    }
 }

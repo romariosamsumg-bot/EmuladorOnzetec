@@ -52,4 +52,9 @@
     <string name="np_close">Fechar</string>
     <string name="np_pick_title">Escolha o jogo da sala</string>
     <string name="np_pick_empty">Nenhum jogo na biblioteca ainda. Adicione um jogo para criar uma sala.</string>
+    <string name="np_lan_title">Permita encontrar os celulares do Wi-Fi</string>
+    <string name="np_lan_body">Para criar a sala e jogar com os amigos, o app precisa falar com os outros celulares da sua rede Wi-Fi. Toque em Permitir e confirme no aviso do Android.</string>
+    <string name="np_lan_blocked">A permissão foi negada. Abra as configurações do app, toque em Permissões → Dispositivos próximos (rede local) e escolha Permitir.</string>
+    <string name="np_lan_allow">Permitir</string>
+    <string name="np_lan_settings">Abrir configurações</string>
 </resources>

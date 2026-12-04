@@ -69,6 +69,8 @@ data class NetplayUi(
     val problem: NetplayProblem? = null,
     val localAddress: String? = null,
     val missing: MissingGame? = null,
+    /** Android 17+: o usuário já deixou o app falar com aparelhos do Wi-Fi. */
+    val localNetwork: Boolean = true,
     /** Jogos da biblioteca que dá para jogar em grupo (para criar a sala sem abrir um jogo antes). */
     val games: List<Game> = emptyList(),
 )
@@ -109,8 +111,8 @@ class NetplayViewModel @Inject constructor(
             if (game != null) {
                 fingerprint = withContext(Dispatchers.IO) { RomFingerprint.of(context, game.uri, game.sizeBytes) }
             }
-            _ui.update { it.copy(ready = true) }
-            startListening()
+            _ui.update { it.copy(ready = true, localNetwork = LocalNetwork.granted(context)) }
+            if (_ui.value.localNetwork) startListening()
             val playable = withContext(Dispatchers.IO) {
                 runCatching { library.observeAll().first() }.getOrDefault(emptyList())
                     .filter { g -> g.systemId?.let { Netplay.supports(it) } == true }
@@ -120,7 +122,15 @@ class NetplayViewModel @Inject constructor(
         }
     }
 
+    /** A permissão de rede local foi concedida (Android 17+): só agora dá para achar salas. */
+    fun onLocalNetworkGranted() {
+        if (_ui.value.localNetwork && listener != null) return
+        _ui.update { it.copy(localNetwork = true, localAddress = BeaconSender.localAddresses().firstOrNull()) }
+        startListening()
+    }
+
     private fun startListening() {
+        if (listener != null) return
         multicastLock = runCatching {
             (context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager)
                 .createMulticastLock("onzetec-netplay").apply { setReferenceCounted(false); acquire() }
@@ -162,6 +172,7 @@ class NetplayViewModel @Inject constructor(
 
     fun createRoom() {
         val s = _ui.value
+        if (!s.localNetwork) return
         val game = s.game ?: return
         val system = s.system ?: return
         if (!Netplay.supports(system.id)) { _ui.update { it.copy(problem = NetplayProblem.UNSUPPORTED) }; return }
@@ -222,7 +233,7 @@ class NetplayViewModel @Inject constructor(
     /** Entra pelo endereço (quando a sala não aparece na lista). */
     fun joinAddress(address: String, port: Int = Netplay.LOBBY_PORT) {
         val target = address.trim()
-        if (target.isEmpty()) return
+        if (target.isEmpty() || !_ui.value.localNetwork) return
         _ui.value.rooms.firstOrNull { it.room.address == target }?.let { return join(it.room) }
         viewModelScope.launch {
             val game = _ui.value.game

@@ -52,4 +52,9 @@
     <string name="np_close">Close</string>
     <string name="np_pick_title">Choose the room\'s game</string>
     <string name="np_pick_empty">No games in your library yet. Add a game to create a room.</string>
+    <string name="np_lan_title">Allow finding phones on your Wi-Fi</string>
+    <string name="np_lan_body">To create a room and play with friends, the app needs to talk to the other phones on your Wi-Fi. Tap Allow and confirm on the Android prompt.</string>
+    <string name="np_lan_blocked">The permission was denied. Open the app settings, tap Permissions → Nearby devices (local network) and choose Allow.</string>
+    <string name="np_lan_allow">Allow</string>
+    <string name="np_lan_settings">Open settings</string>
 </resources>

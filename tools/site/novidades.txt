@@ -1,7 +1,4 @@
 # Novidades da versão (uma por linha). Aparecem no aviso de atualização do app.
 # Linhas começando com # são ignoradas.
-Jogar com amigos agora fica na Início: botão laranja no topo, no lugar do perfil
-Criar sala sem abrir um jogo antes: escolha o jogo na hora
-Sem o jogo da sala? Um aviso mostra o nome do jogo e o console certos
-Highlight agora se chama Destaque, e Print virou Screenshot
-Game Boy e Game Boy Color saíram: o Game Boy Advance continua
+Jogar com amigos corrigido no Android 17: o app agora pede a permissão de rede local
+Sem essa permissão, a sala não aparecia nem conectava nos celulares com Android 17
