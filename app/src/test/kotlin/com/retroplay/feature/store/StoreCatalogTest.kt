@@ -41,7 +41,7 @@ class StoreCatalogTest {
         }
         // Console desconhecido, link sem https e hash inválido também ficam de fora.
         val ruins = listOf(
-            jogo().replace("\"nes\"", "\"n64\""),
+            jogo().replace("\"nes\"", "\"ps2\""),
             jogo().replace("\"../jogos/Jogo Exemplo.nes\"", "\"http://inseguro.exemplo/j.nes\""),
             jogo().replace(sha, "123"),
         )
