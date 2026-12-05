@@ -537,6 +537,7 @@ class SettingsPane(
                 }
             }
         }
+        bool(AppSettings.SHARE_COUNTS, R.string.share_counts, R.string.share_counts_desc)
         bool(AppSettings.UPDATE_NOTIFY, R.string.set_update_notify, R.string.set_update_notify_desc)
         item(key = "log") {
             val context = LocalContext.current

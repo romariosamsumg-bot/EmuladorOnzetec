@@ -57,7 +57,7 @@ class UpdateWorker @AssistedInject constructor(
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(UpdateManager.UNIQUE_WORK, ExistingPeriodicWorkPolicy.KEEP, request)
         }
 
-        fun notify(context: Context, info: UpdateInfo): Boolean {
+        fun notify(context: Context, info: UpdateInfo, catalog: Boolean = false): Boolean {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
             ) return false
@@ -71,15 +71,15 @@ class UpdateWorker @AssistedInject constructor(
             )
             val notification = NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(com.retroplay.core.ui.R.drawable.ic_nav_transfer)
-                .setContentTitle(context.getString(R.string.notif_update_title, info.versionName))
-                .setContentText(context.getString(R.string.notif_update_text))
+                .setContentTitle(if (catalog) "Novidades da loja" else context.getString(R.string.notif_update_title, info.versionName))
+                .setContentText(if (catalog) info.notes.firstOrNull() else context.getString(R.string.notif_update_text))
                 .setStyle(NotificationCompat.BigTextStyle().bigText(
-                    (info.notes.take(4).joinToString("\n") { "• $it" } + "\n" + context.getString(R.string.notif_update_text)).trim(),
+                    (info.notes.take(4).joinToString("\n") { "• $it" } + if (catalog) "" else "\n" + context.getString(R.string.notif_update_text)).trim(),
                 ))
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .build()
-            return runCatching { NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification) }.isSuccess
+            return runCatching { NotificationManagerCompat.from(context).notify(if (catalog) NOTIFICATION_ID + 1 else NOTIFICATION_ID, notification) }.isSuccess
         }
     }
 }

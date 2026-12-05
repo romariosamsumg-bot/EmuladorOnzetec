@@ -406,4 +406,11 @@
     <string name="about_help_desc">Cómo usar cada parte de la app, recomendaciones, consejos y preguntas frecuentes.</string>
     <string name="help_qr_body">Apunta la cámara del celular al código para leer el manual con calma en el celular.</string>
     <string name="ps2_bios_needed">ARMSX2 necesita la BIOS de PlayStation 2. Pon la BIOS de tu consola (archivo de 4 MB) en Juegos/BIOS, o elige el núcleo Play! en los ajustes del juego.</string>
+    <string name="store_developer_filter">Desarrolladora</string>
+    <string name="store_genre_filter">Género</string>
+    <string name="store_all_developers">Todas las desarrolladoras</string>
+    <string name="store_all_genres">Todos los géneros</string>
+    <string name="store_filter_no_matches">Sin resultados</string>
+    <string name="menu_quick_save">Guardar</string>
+    <string name="menu_quick_load">Cargar</string>
 </resources>

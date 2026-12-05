@@ -52,11 +52,21 @@ class UpdateManager @Inject constructor(
         val busy = _state.value
         if (busy is UpdateState.Downloading || busy is UpdateState.Installing) return@withContext null
         if (force) _state.value = UpdateState.Checking
+        val share = settings.current().value(AppSettings.SHARE_COUNTS)
+        val batch = runCatching { com.retroplay.Usage.batch(context, share, flavor) }.getOrNull()
         val info = runCatching {
-            client.newCall(Request.Builder().url(url).header("Cache-Control", "no-cache").build()).execute().use { r ->
+            val builder = Request.Builder().url(url + (if ("?" in url) "&" else "?") + "aparelho=" + flavor).header("Cache-Control", "no-cache")
+            if (batch != null) builder.header("X-Onzetec-Resumo", batch)
+            client.newCall(builder.build()).execute().use { r ->
+                r.header("X-Onzetec-Recebido")?.let { com.retroplay.Usage.ack(context, it) }
                 if (!r.isSuccessful) null else UpdateInfo.parse(r.body.string(), flavor, url)
             }
         }.getOrNull()
+        if (info != null && info.publication > 0 && info.versionCode <= BuildConfig.VERSION_CODE && settings.current().value(AppSettings.UPDATE_NOTIFY)) {
+            val prefs = context.getSharedPreferences("catalog_notes", Context.MODE_PRIVATE)
+            if (info.publication > prefs.getInt("last", 0) && UpdateWorker.notify(context, info, catalog = true))
+                prefs.edit().putInt("last", info.publication).apply()
+        }
         val newer = info?.takeIf { it.versionCode > BuildConfig.VERSION_CODE }
         _state.value = when {
             newer != null -> UpdateState.Available(newer)

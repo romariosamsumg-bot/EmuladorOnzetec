@@ -138,7 +138,7 @@ data class BiosEntity(
 interface FolderDao {
     @Query(
         "SELECT f.id, f.uri, f.source, f.display_name, f.is_default, f.last_scan_at, " +
-            "(SELECT COUNT(*) FROM game g WHERE g.folder_id = f.id) AS game_count FROM folder f ORDER BY f.is_default DESC, f.added_at",
+            "(SELECT COUNT(*) FROM game g WHERE g.folder_id = f.id AND (g.system IS NULL OR g.system NOT IN ('gb','gbc'))) AS game_count FROM folder f ORDER BY f.is_default DESC, f.added_at",
     )
     fun observe(): Flow<List<FolderWithCount>>
 
@@ -160,25 +160,25 @@ interface FolderDao {
 
 @Dao
 interface GameDao {
-    @Query("$WITH_STATS WHERE g.system = :system ORDER BY g.title COLLATE NOCASE")
+    @Query("$WITH_STATS WHERE g.system = :system AND g.system NOT IN ('gb', 'gbc') ORDER BY g.title COLLATE NOCASE")
     fun observeBySystem(system: String, profile: Long): Flow<List<GameWithStats>>
 
-    @Query("$WITH_STATS WHERE g.system IS NOT NULL ORDER BY g.title COLLATE NOCASE")
+    @Query("$WITH_STATS WHERE g.system NOT IN ('gb', 'gbc') ORDER BY g.title COLLATE NOCASE")
     fun observeAll(profile: Long): Flow<List<GameWithStats>>
 
     @Query("$WITH_STATS WHERE g.status = 'NEEDS_SYSTEM' ORDER BY g.file_name COLLATE NOCASE")
     fun observeNeedsSystem(profile: Long): Flow<List<GameWithStats>>
 
-    @Query("SELECT COUNT(*) FROM game WHERE system IS NOT NULL")
+    @Query("SELECT COUNT(*) FROM game WHERE system NOT IN ('gb', 'gbc')")
     fun observeCount(): Flow<Int>
 
     @Query("SELECT * FROM game WHERE id = :id")
     suspend fun byId(id: Long): GameEntity?
 
-    @Query("$WITH_STATS WHERE g.id = :id")
+    @Query("$WITH_STATS WHERE g.id = :id AND (g.system IS NULL OR g.system NOT IN ('gb', 'gbc'))")
     suspend fun byIdWithStats(id: Long, profile: Long): GameWithStats?
 
-    @Query("$WITH_STATS WHERE g.id = :id")
+    @Query("$WITH_STATS WHERE g.id = :id AND (g.system IS NULL OR g.system NOT IN ('gb', 'gbc'))")
     fun observeById(id: Long, profile: Long): Flow<GameWithStats?>
 
     @Query("UPDATE game SET custom_title = :title WHERE id = :id")
@@ -186,7 +186,7 @@ interface GameDao {
 
     /** Mesmo jogo em mais de um arquivo (mesmo CRC ou mesmo nome no DAT). */
     @Query(
-        "$WITH_STATS WHERE g.system IS NOT NULL AND (" +
+        "$WITH_STATS WHERE g.system NOT IN ('gb', 'gbc') AND (" +
             "(g.crc IS NOT NULL AND g.crc IN (SELECT crc FROM game WHERE crc IS NOT NULL GROUP BY system, crc HAVING COUNT(*) > 1)) OR " +
             "(g.dat_name IS NOT NULL AND g.dat_name IN (SELECT dat_name FROM game WHERE dat_name IS NOT NULL GROUP BY system, dat_name HAVING COUNT(*) > 1))" +
             ") ORDER BY g.title COLLATE NOCASE, g.file_name",

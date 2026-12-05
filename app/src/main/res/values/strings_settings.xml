@@ -268,7 +268,7 @@
     <string name="about_licenses_desc">Bibliotecas e núcleos usados pelo app.</string>
     <string name="about_legal">Aviso legal</string>
     <string name="about_legal_desc">Sobre jogos, BIOS e marcas.</string>
-    <string name="legal_text">Onzetec Games é um programa livre, sob a licença GPL-3.0. Ele não inclui jogos nem BIOS: use apenas cópias de jogos e BIOS que você possui. Os nomes de consoles são usados só para identificar formatos e não indicam relação com os fabricantes.</string>
+    <string name="legal_text">Onzetec Games é um programa livre, sob a licença GPL-3.0. Ele não inclui jogos: use apenas cópias de jogos e BIOS que você possui. Os nomes de consoles são usados só para identificar formatos e não indicam relação com os fabricantes.</string>
 
     <!-- Configurações de um jogo -->
     <string name="game_settings">Configurações deste jogo</string>
@@ -417,4 +417,5 @@
     <string name="dpad_disc_desc">Um disco redondo dividido em 8 fatias; a fatia que você aperta acende. Bom para jogos de corrida.</string>
     <string name="dpad_swipe_desc">Sem botão: toque em qualquer lugar da metade esquerda e arraste o dedo para a direção.</string>
     <string name="dpad_tilt_desc">O personagem anda conforme você inclina o celular (bom para corrida). Toque no símbolo para recentralizar.</string>
+<string name="share_counts">Compartilhar estatísticas de uso</string><string name="share_counts_desc">Envia totais de aberturas, partidas e downloads na verificação de atualizações, no máximo uma vez por semana. Sem nome, perfil ou caminho dos arquivos.</string>
 </resources>

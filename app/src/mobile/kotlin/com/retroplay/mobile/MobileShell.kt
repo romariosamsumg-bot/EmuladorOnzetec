@@ -114,7 +114,7 @@ fun MobileShell(
                     selected = selected(dest),
                     onClick = { tabFeel(); nav.tab(dest) },
                     icon = { Icon(painterResource(dest.iconRes), contentDescription = null) },
-                    label = { Text(stringResource(tabLabel(dest)), maxLines = 1) },
+                    label = { Text(stringResource(tabLabel(dest)), maxLines = 1, style = if (dest == TopLevelDestination.LIBRARY) androidx.compose.material3.MaterialTheme.typography.labelSmall else androidx.compose.material3.LocalTextStyle.current) },
                     modifier = Modifier.testTag("tab_${dest.name.lowercase()}"),
                 )
             }
@@ -131,7 +131,7 @@ fun MobileShell(
                         selected = selected(dest),
                         onClick = { tabFeel(); nav.tab(dest) },
                         icon = { Icon(painterResource(dest.iconRes), contentDescription = null) },
-                        label = { Text(stringResource(tabLabel(dest)), maxLines = 1) },
+                        label = { Text(stringResource(tabLabel(dest)), maxLines = 1, style = if (dest == TopLevelDestination.LIBRARY) androidx.compose.material3.MaterialTheme.typography.labelSmall else androidx.compose.material3.LocalTextStyle.current) },
                         modifier = Modifier.testTag("tab_${dest.name.lowercase()}"),
                     )
                 }
@@ -175,7 +175,7 @@ private fun tabFeel() {
 private fun tabLabel(dest: TopLevelDestination): Int =
     when (dest) {
         TopLevelDestination.SETTINGS -> R.string.mobile_tab_settings
-        TopLevelDestination.LIBRARY -> R.string.mobile_tab_library_short
+        TopLevelDestination.LIBRARY -> R.string.nav_library
         else -> dest.labelRes
     }
 

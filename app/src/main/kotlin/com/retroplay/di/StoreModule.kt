@@ -14,7 +14,8 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 object StoreConfigModule {
     @Provides
-    fun storeConfig(): StoreConfig = StoreConfig(BuildConfig.STORE_URL)
+    fun storeConfig(@dagger.hilt.android.qualifiers.ApplicationContext context: android.content.Context): StoreConfig =
+        StoreConfig(BuildConfig.STORE_URL, context.assets)
 }
 
 /** Separado para os testes de UI trocarem por uma loja falsa. */

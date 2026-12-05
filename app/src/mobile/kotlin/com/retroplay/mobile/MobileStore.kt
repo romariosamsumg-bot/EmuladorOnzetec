@@ -96,6 +96,7 @@ fun MobileStore(nav: MobileNav, viewModel: StoreViewModel = hiltViewModel()) {
                             )
                         }
                     }
+                    com.retroplay.feature.store.MetadataFilters(s, viewModel)
                     Caption(androidx.compose.ui.res.pluralStringResource(R.plurals.store_count, s.items.size, s.items.size), Modifier.padding(start = 16.dp, top = 4.dp).testTag("store_count"))
                     if (s.items.isEmpty()) {
                         EmptyState(UiR.drawable.ic_nav_search, stringResource(R.string.store_none), null, tag = "store_none")
@@ -129,11 +130,11 @@ private fun StoreCard(item: StoreItem, vm: StoreViewModel, nav: MobileNav) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(e.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    listOfNotNull(system?.displayName, e.year, stringResource(R.string.store_by, e.author)).joinToString(" · "),
+                    listOfNotNull(system?.displayName, e.year, e.genre, stringResource(R.string.store_by, e.developer ?: e.author)).joinToString(" · "),
                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 e.description?.let { Caption(it) }
-                Caption(
+                if (!e.browserLink) Caption(
                     listOfNotNull(
                         Formatter.formatShortFileSize(context, e.sizeBytes),
                         // Licença só quando é um nome curto conhecido (ex.: "MIT", "CC BY 4.0"), não um aviso.
@@ -153,6 +154,16 @@ private fun Action(item: StoreItem, vm: StoreViewModel, nav: MobileNav) {
     val tag = "store_action_${e.id}"
     item.installedGameId?.let { id ->
         Button(onClick = { nav.game(id) }, modifier = Modifier.testTag(tag)) { ButtonIcon(R.drawable.ic_gm_play); Text(stringResource(R.string.store_play)) }
+        return
+    }
+    if (e.browserLink) {
+        val context = LocalContext.current
+        Button(onClick = {
+            val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(e.fileUrl))
+            try { context.startActivity(intent) } catch (_: android.content.ActivityNotFoundException) {
+                android.widget.Toast.makeText(context, "Instale um navegador para abrir o MediaFire.", android.widget.Toast.LENGTH_LONG).show()
+            }
+        }, modifier = Modifier.testTag(tag)) { Text("Baixar no MediaFire") }
         return
     }
     when (val d = item.download) {

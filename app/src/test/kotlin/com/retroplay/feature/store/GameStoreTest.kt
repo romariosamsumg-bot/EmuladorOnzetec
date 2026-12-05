@@ -60,7 +60,7 @@ class GameStoreTest {
             catalog = SystemRegistry,
             freeSpace = { free },
         )
-        return HttpGameStore(OkHttpClient(), StoreConfig(server.url("/data/jogos.json").toString()), destination, FakeLibraryRepository(), SystemRegistry)
+        return HttpGameStore(OkHttpClient(), StoreConfig(server.url("/data/jogos.json").toString()), destination, FakeLibraryRepository(), SystemRegistry, context, com.retroplay.fakes.InMemorySettings())
     }
 
     private fun entry(sha256: String = sha, size: Long = rom.size.toLong()) = StoreEntry(

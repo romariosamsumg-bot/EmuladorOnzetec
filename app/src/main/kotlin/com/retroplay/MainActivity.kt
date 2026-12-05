@@ -128,6 +128,9 @@ class MainActivity : ComponentActivity() {
             val snap = settings.current()
             settingsReady = true
             ready = true
+            if (savedInstanceState == null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                Usage.record(this@MainActivity, snap.value(AppSettings.SHARE_COUNTS), "open")
+            }
             if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) MenuMusic.start(this@MainActivity)
             // Idioma: aplica na hora se o valor gravado e o espelho síncrono divergirem.
             if (AppLocale.store(this@MainActivity, snap.value(AppSettings.LANGUAGE))) recreate()

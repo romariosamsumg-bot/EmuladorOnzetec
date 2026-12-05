@@ -19,8 +19,8 @@ object InfoModule {
     @Provides
     @Singleton
     fun gameInfo(@ApplicationContext context: Context, client: OkHttpClient): GameInfoSource =
-        WikipediaGameInfo(client, File(context.cacheDir, "info"), languages = {
+        OfflineGameInfo(context, WikipediaGameInfo(client, File(context.cacheDir, "info"), languages = {
             val lang = context.resources.configuration.locales[0].language
             listOf(if (lang in setOf("pt", "en", "es")) lang else "pt", "en")
-        })
+        }))
 }

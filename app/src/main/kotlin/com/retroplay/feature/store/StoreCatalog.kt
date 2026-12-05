@@ -12,6 +12,8 @@ import kotlinx.serialization.json.longOrNull
 import java.net.URI
 import java.net.URLDecoder
 
+data class ZipMember(val url: String, val start: Long, val end: Long, val deflated: Boolean)
+
 /** Um jogo da loja "Baixar jogos" (vem do catálogo do site, `data/jogos.json`). */
 data class StoreEntry(
     val id: String,
@@ -30,9 +32,14 @@ data class StoreEntry(
     val sizeBytes: Long,
     /** SHA-256 do arquivo (64 hexadecimais): o download só é aceito se bater. */
     val sha256: String,
+    val browserLink: Boolean = false,
+    val archiveSha1: String? = null,
+    val member: ZipMember? = null,
+    val developer: String? = null,
+    val genre: String? = null,
 )
 
-data class ParsedStore(val entries: List<StoreEntry>, val skipped: Int)
+data class ParsedStore(val entries: List<StoreEntry>, val skipped: Int, val revision: Long = 0)
 
 /**
  * Lê o catálogo da loja. É o mesmo arquivo da página "Baixar jogos" do site (`data/jogos.json`),
@@ -52,7 +59,7 @@ object StoreCatalog {
             val e = runCatching { entry(el.jsonObject, baseUrl, systems) }.getOrNull()
             if (e == null || !seen.add(e.id)) { skipped++; null } else e
         }
-        return ParsedStore(entries, skipped)
+        return ParsedStore(entries, skipped, root["versaoCatalogo"]?.jsonPrimitive?.longOrNull ?: 0)
     }
 
     private fun entry(o: JsonObject, baseUrl: String, systems: SystemCatalog): StoreEntry? {
@@ -63,10 +70,21 @@ object StoreCatalog {
         val license = s("licenca") ?: return null
         val source = s("fonte")?.takeIf { it.startsWith("https://") || it.startsWith("http://") } ?: return null
         val url = s("url")?.let { resolve(baseUrl, it) }?.takeIf { it.startsWith("https://") } ?: return null
-        val bytes = o["bytes"]?.jsonPrimitive?.longOrNull?.takeIf { it > 0 } ?: return null
-        val sha = s("sha256")?.takeIf { SHA.matches(it) }?.lowercase() ?: return null
+        val browser = system.value == "ps2" && s("modo") == "externo" && URI(url).host == "www.mediafire.com"
+        val archive = s("sha1Zip")?.takeIf { system.value == "ps2" && URI(url).host == "archive.org" && it.matches(Regex("[0-9a-f]{40}")) }
+        val bytes = if (browser) 0L else o["bytes"]?.jsonPrimitive?.longOrNull?.takeIf { it > 0 } ?: return null
+        val sha = if (browser || archive != null) "" else s("sha256")?.takeIf { SHA.matches(it) }?.lowercase() ?: return null
         val fileName = s("arquivo") ?: URLDecoder.decode(url.substringAfterLast('/').substringBefore('?'), "UTF-8")
         if (fileName.isBlank() || fileName.contains('/') || fileName.startsWith(".")) return null
+        val member = s("pacote")?.let { pack ->
+            val uri = URI(pack)
+            if (uri.scheme != "https" || uri.host != "archive.org" || !url.startsWith("$pack/")) return null
+            val start = o["inicio"]?.jsonPrimitive?.longOrNull ?: return null
+            val length = o["compactado"]?.jsonPrimitive?.longOrNull ?: return null
+            val method = o["metodo"]?.jsonPrimitive?.longOrNull ?: return null
+            if (start < 0 || length <= 0 || start > Long.MAX_VALUE - length || method !in listOf(0L, 8L)) return null
+            ZipMember(pack, start, start + length - 1, method == 8L)
+        }
         return StoreEntry(
             id = s("id") ?: "${system.value}/$fileName",
             title = title,
@@ -78,9 +96,10 @@ object StoreCatalog {
             description = s("descricao"),
             coverUrl = s("capa")?.let { resolve(baseUrl, it) }?.takeIf { it.startsWith("https://") },
             fileUrl = url,
+            developer = s("desenvolvedora"), genre = s("estilo"),
             fileName = fileName,
             sizeBytes = bytes,
-            sha256 = sha,
+            sha256 = sha, browserLink = browser, archiveSha1 = archive, member = member,
         )
     }
 

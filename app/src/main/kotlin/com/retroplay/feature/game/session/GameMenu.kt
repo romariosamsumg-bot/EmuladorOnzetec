@@ -121,6 +121,7 @@ data class ControlsState(
     /** Mira arrastando (consoles com dois analógicos). */
     val aimAvailable: Boolean = false,
     val aim: Boolean = false,
+    val analogToDpad: Boolean = true,
     /** Nomes dos gamepads conectados. */
     val gamepads: List<String> = emptyList(),
     /** Botões remapeados neste escopo (0 = padrão). */
@@ -382,8 +383,8 @@ private fun MobileMainPage(state: GameMenuState, a: GameMenuActions) {
             Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 QuickAction(R.drawable.ic_gm_play, R.string.menu_resume_short, "menu_resume", Modifier.weight(1f).focusRequester(first)) { a.resume() }
                 if (state.canChangeGame) {
-                    QuickAction(R.drawable.ic_gm_save, R.string.menu_save, "menu_save", Modifier.weight(1f)) { a.openPage(MenuPage.SAVE) }
-                    QuickAction(R.drawable.ic_gm_load, R.string.menu_load, "menu_load", Modifier.weight(1f), enabled = state.slots.isNotEmpty()) { a.openPage(MenuPage.LOAD) }
+                    QuickAction(R.drawable.ic_gm_save, R.string.menu_quick_save, "menu_save", Modifier.weight(1f)) { a.openPage(MenuPage.SAVE) }
+                    QuickAction(R.drawable.ic_gm_load, R.string.menu_quick_load, "menu_load", Modifier.weight(1f), enabled = state.slots.isNotEmpty()) { a.openPage(MenuPage.LOAD) }
                 }
                 QuickAction(R.drawable.ic_gm_camera, R.string.menu_print_short, "menu_screenshot", Modifier.weight(1f)) { a.screenshot() }
                 QuickAction(R.drawable.ic_gm_exit, R.string.menu_exit_short, "menu_exit", Modifier.weight(1f), danger = true) { a.exit() }
@@ -439,7 +440,7 @@ private fun QuickAction(icon: Int, label: Int, tag: String, modifier: Modifier, 
         ) {
             val alpha = if (enabled) 1f else 0.35f
             Icon(painterResource(icon), contentDescription = null, tint = tint.copy(alpha = alpha), modifier = Modifier.size(24.dp))
-            Text(stringResource(label), style = MaterialTheme.typography.labelMedium, maxLines = 1, color = tint.copy(alpha = alpha))
+            Text(stringResource(label), modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = MaterialTheme.typography.labelMedium, maxLines = 1, color = tint.copy(alpha = alpha))
         }
     }
 }
@@ -632,6 +633,7 @@ private fun ControlsPage(state: GameMenuState, a: GameMenuActions) {
                 }
             }
         }
+        item(key = "analogToDpad") { PageRow(state, "analogToDpad", NO_ICON, stringResource(R.string.set_analog), switch = c.analogToDpad) { a.toggle("analogToDpad") } }
         item(key = "h_gamepad") { Header(state, R.string.ctl_gamepad) }
         if (state.mobile) {
             item(key = "gamepad") {

@@ -1,4 +1,6 @@
 import java.util.Properties
+import java.security.KeyStore
+import java.security.MessageDigest
 
 plugins {
     alias(libs.plugins.android.application)
@@ -35,7 +37,14 @@ fun releaseSigning(): ReleaseSigning? {
     )
 }
 
-val signing = releaseSigning()
+val signing = releaseSigning()?.also { config ->
+    val store = KeyStore.getInstance(config.storeFile, config.storePassword.toCharArray())
+    val cert = requireNotNull(store.getCertificate(config.keyAlias)) { "Alias de assinatura ausente" }
+    val digest = MessageDigest.getInstance("SHA-256").digest(cert.encoded).joinToString("") { "%02x".format(it) }
+    require(digest == "91f2972aed98241fb2efb39cfb9e78641c8c53dc42fa993da3df8bbeb8f7d787") {
+        "A assinatura precisa ser a mesma do Onzetec Games oficial."
+    }
+}
 
 // Versão: o CI informa (tag v1.2.3 → "1.2.3"; número da execução → versionCode).
 val appVersionName = providers.environmentVariable("RETROPLAY_VERSION_NAME").orNull?.takeIf { it.isNotBlank() } ?: "1.0.0"

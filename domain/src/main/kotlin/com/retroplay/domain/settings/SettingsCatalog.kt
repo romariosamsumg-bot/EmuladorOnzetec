@@ -99,6 +99,7 @@ object AppSettings {
     val HAPTICS = Bool("ui.haptics", true)
 
     // ---- Atualizações (fora da Play Store: version.json do site)
+    val SHARE_COUNTS = Bool("usage.share", false)
     val UPDATE_NOTIFY = Bool("update.notify", true)
     /** Última versão já avisada por notificação (avisa uma vez só). */
     val UPDATE_NOTIFIED = Text("update.notified", "")

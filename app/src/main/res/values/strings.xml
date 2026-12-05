@@ -234,7 +234,7 @@
     <string name="menu_controls">Controles</string>
     <string name="menu_core_options">Opções do núcleo</string>
     <string name="menu_fps">Mostrar FPS</string>
-    <string name="menu_screenshot">Tirar screenshot</string>
+    <string name="menu_screenshot">Tirar print</string>
     <string name="menu_exit">Sair (salva automaticamente)</string>
     <string name="menu_save_title">Escolha um espaço para salvar</string>
     <string name="menu_load_title">Escolha o save para carregar</string>
@@ -252,7 +252,7 @@
     <string name="save_failed">Não foi possível salvar (espaço %1$d)</string>
     <string name="loaded_slot">Save carregado</string>
     <string name="load_failed">Não foi possível carregar o save</string>
-    <string name="screenshot_saved">Screenshot salvo em Mídia</string>
+    <string name="screenshot_saved">Print salvo em Mídia</string>
     <string name="screenshot_failed">Não foi possível tirar a screenshot</string>
     <string name="speed_normal">Velocidade normal</string>
     <string name="rewind_disabled_hint">Ative o rewind no menu (Voltar) para voltar no tempo</string>
@@ -309,7 +309,7 @@
     <string name="details_summary_source">Resumo: %1$s</string>
     <string name="nav_exit">Sair</string>
     <string name="exit_title">Sair do Onzetec Games?</string>
-    <string name="exit_body">O app será fechado. Seus jogos, saves e screenshots continuam guardados.</string>
+    <string name="exit_body">O app será fechado. Seus jogos, saves e prints continuam guardados.</string>
     <string name="exit_confirm">Sair</string>
     <string name="menu_highlight">Destaque</string>
     <string name="menu_highlight_title">Salvar os últimos…</string>
@@ -324,10 +324,10 @@
     <string name="nav_media">Mídia</string>
     <string name="media_title">Mídia</string>
     <string name="media_all">Tudo</string>
-    <string name="media_prints">Screenshots</string>
+    <string name="media_prints">Prints</string>
     <string name="media_highlights">Destaques</string>
-    <string name="media_empty_title">Nenhum screenshot ou destaque ainda</string>
-    <string name="media_empty_body">Durante o jogo, abra o menu e escolha Screenshot ou Destaque. Eles aparecem aqui.</string>
+    <string name="media_empty_title">Nenhum print ou destaque ainda</string>
+    <string name="media_empty_body">Durante o jogo, abra o menu e escolha Print ou Destaque. Eles aparecem aqui.</string>
     <string name="media_deleted">Apagado</string>
     <string name="media_delete_failed">Não deu para apagar</string>
     <string name="media_close">Fechar</string>
@@ -417,4 +417,11 @@
     <string name="about_help_desc">Como usar cada parte do app, recomendações, dicas e perguntas frequentes.</string>
     <string name="help_qr_body">Aponte a câmera do celular para o código e leia o manual com calma no celular.</string>
     <string name="ps2_bios_needed">O ARMSX2 precisa da BIOS do PlayStation 2. Coloque a BIOS do seu console (arquivo de 4 MB) em Jogos/BIOS, ou escolha o núcleo Play! nos ajustes do jogo.</string>
+    <string name="store_developer_filter">Desenvolvedora</string>
+    <string name="store_genre_filter">Estilo de jogo</string>
+    <string name="store_all_developers">Todas as desenvolvedoras</string>
+    <string name="store_all_genres">Todos os estilos</string>
+    <string name="store_filter_no_matches">Nenhuma opção encontrada</string>
+    <string name="menu_quick_save">Salvar</string>
+    <string name="menu_quick_load">Carregar</string>
 </resources>

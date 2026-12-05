@@ -29,6 +29,8 @@ sealed interface StoreUi {
         /** Consoles que têm jogos no catálogo (para os filtros). */
         val systems: kotlin.collections.List<SystemId>,
         val total: Int,
+        val developers: kotlin.collections.List<String>, val genres: kotlin.collections.List<String>,
+        val developer: String?, val genre: String?,
     ) : StoreUi
 }
 
@@ -43,7 +45,13 @@ class StoreViewModel @Inject constructor(
     val query: StateFlow<String> = handle.getStateFlow(KEY_QUERY, "")
     val system: StateFlow<String?> = handle.getStateFlow<String?>(KEY_SYSTEM, null)
 
-    val ui: StateFlow<StoreUi> = combine(store.catalog, store.downloads, library.observeAll(), query, system) { cat, downloads, games, q, sys ->
+    private val developer = handle.getStateFlow<String?>("developer", null)
+    private val genre = handle.getStateFlow<String?>("genre", null)
+    private val filters = combine(system, developer, genre) { s, d, g -> Triple(s,d,g) }
+    fun setDeveloper(value: String?) { handle["developer"] = value }
+    fun setGenre(value: String?) { handle["genre"] = value }
+    val ui: StateFlow<StoreUi> = combine(store.catalog, store.downloads, library.observeAll(), query, filters) { cat, downloads, games, q, filters ->
+        val (sys, dev, genre) = filters
         when (cat) {
             StoreCatalogState.Loading -> StoreUi.Loading
             StoreCatalogState.Error -> StoreUi.Error
@@ -56,10 +64,11 @@ class StoreViewModel @Inject constructor(
                 val systems = cat.entries.map { it.system }.distinct().sortedBy { order.indexOf(it) }
                 val items = cat.entries
                     .filter { sys == null || it.system.value == sys }
+                    .filter { (dev == null || it.developer == dev) && (genre == null || it.genre == genre) }
                     .filter { needle.isEmpty() || PopularGames.normalize(it.title + " " + it.author).contains(needle) }
                     .sortedBy { it.title.lowercase() }
                     .map { StoreItem(it, downloads[it.id], installed[it.system.value + "/" + it.fileName.lowercase()]?.id) }
-                StoreUi.List(items, systems, cat.entries.size)
+                StoreUi.List(items, systems, cat.entries.size, cat.entries.mapNotNull { it.developer }.distinct().sorted(), cat.entries.mapNotNull { it.genre }.distinct().sorted(), dev, genre)
             }
         }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StoreUi.Loading)

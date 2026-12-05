@@ -253,7 +253,7 @@
     <string name="about_licenses_desc">Bibliotecas y núcleos usados por la app.</string>
     <string name="about_legal">Aviso legal</string>
     <string name="about_legal_desc">Sobre juegos, BIOS y marcas.</string>
-    <string name="legal_text">Onzetec Games es software libre bajo la licencia GPL-3.0. No incluye juegos ni BIOS: usa solo copias de juegos y BIOS que poseas. Los nombres de consolas se usan solo para identificar formatos y no implican relación con sus fabricantes.</string>
+    <string name="legal_text">Onzetec Games es software libre bajo la licencia GPL-3.0. No incluye juegos: usa solo copias de juegos y BIOS que poseas. Los nombres de consolas se usan solo para identificar formatos y no implican relación con sus fabricantes.</string>
 
     <string name="game_settings">Ajustes de este juego</string>
     <string name="rename">Renombrar</string>

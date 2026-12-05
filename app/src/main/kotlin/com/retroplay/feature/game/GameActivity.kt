@@ -391,6 +391,9 @@ class GameActivity : ComponentActivity(), GameMenuActions {
         lifecycleScope.launch {
             view.getGLRetroEvents().filterIsInstance<GLRetroView.GLRetroEvents.FrameRendered>().first()
             gameRunning = true
+            ioScope.launch { runCatching {
+                com.retroplay.Usage.record(this@GameActivity, settings.current().value(AppSettings.SHARE_COUNTS), "play", system.id.value, fileName)
+            } }
             sessionStart = SystemClock.elapsedRealtime()
             if (highlightsOn) highlights = HighlightRecorder(view).also { if (menu == null) it.start() }
             // Jogos de vários discos (.m3u): o menu ganha "Trocar disco".
@@ -951,6 +954,7 @@ class GameActivity : ComponentActivity(), GameMenuActions {
             dpad = label(AppSettings.TOUCH_DPAD),
             haptics = snap.value(AppSettings.TOUCH_HAPTICS, sys, gameKey),
             aimAvailable = padSpec?.dualAnalog == true,
+            analogToDpad = analogToDpad,
             aim = snap.value(AppSettings.TOUCH_AIM, sys, gameKey),
             gamepads = pads,
             remapped = MappingCodec.decode(snap.value(AppSettings.MAPPING, sys, gameKey)).size,
@@ -1007,6 +1011,13 @@ class GameActivity : ComponentActivity(), GameMenuActions {
     }
 
     override fun toggle(id: String) {
+        if (id == "analogToDpad") {
+            analogToDpad = !analogToDpad
+            val enabled = analogToDpad
+            lifecycleScope.launch { settings.set(AppSettings.ANALOG_TO_DPAD, ScopeRef.Global, enabled) }
+            refreshMenu()
+            return
+        }
         val def = when (id) {
             "haptics" -> AppSettings.TOUCH_HAPTICS
             "aim" -> AppSettings.TOUCH_AIM

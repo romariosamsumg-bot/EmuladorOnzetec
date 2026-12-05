@@ -51,9 +51,9 @@ class GameDetailsViewModel @Inject constructor(
     /** Resumo do jogo (Wikipédia), carregado uma vez por título; null enquanto/sem resultado. */
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val summary: StateFlow<com.retroplay.domain.library.GameSummary?> by lazy {
-        state.map { (it as? DetailsState.Ready)?.let { r -> r.game.title to r.system.displayName } }
+        state.map { (it as? DetailsState.Ready)?.let { r -> r.game to r.system.displayName } }
             .distinctUntilChanged()
-            .mapLatest { key -> key?.let { (t, s) -> runCatching { info.summary(t, s) }.getOrNull() } }
+            .mapLatest { key -> key?.let { (game, s) -> runCatching { info.summary(game, s) }.getOrNull() } }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     }
 

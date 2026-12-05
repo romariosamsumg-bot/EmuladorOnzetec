@@ -122,6 +122,7 @@ private fun StoreList(s: StoreUi.List, query: String, system: String?, vm: Store
             }
         }
     }
+    MetadataFilters(s, vm)
     Text(
         androidx.compose.ui.res.pluralStringResource(R.plurals.store_count, s.items.size, s.items.size),
         style = MaterialTheme.typography.bodyMedium,
@@ -158,7 +159,7 @@ private fun StoreRow(item: StoreItem, memory: com.retroplay.ui.components.FocusM
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(e.title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                listOfNotNull(system?.displayName, e.year, stringResource(R.string.store_by, e.author)).joinToString(" · "),
+                listOfNotNull(system?.displayName, e.year, e.genre, stringResource(R.string.store_by, e.developer ?: e.author)).joinToString(" · "),
                 style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, maxLines = 1,
             )
             e.description?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis) }

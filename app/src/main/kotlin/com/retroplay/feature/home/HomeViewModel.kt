@@ -52,7 +52,7 @@ class HomeViewModel @Inject constructor(
     /** Resumo do jogo em foco (Wikipédia, com cache). */
     suspend fun summary(game: Game): com.retroplay.domain.library.GameSummary? {
         val system = game.systemId?.let { catalog.byId(it) } ?: return null
-        return runCatching { info.summary(game.title, system.displayName) }.getOrNull()
+        return runCatching { info.summary(game, system.displayName) }.getOrNull()
     }
 
     val systems: List<GameSystem> = catalog.all

@@ -50,9 +50,15 @@ class StoreCatalogTest {
     }
 
     @Test
-    fun catalogo_do_site_sai_vazio_e_json_invalido_da_erro() {
-        val site = File("../site/data/jogos.json").readText()
-        assertEquals(0, StoreCatalog.parse(site, base, SystemRegistry)!!.entries.size)
+    fun catalogo_embutido_le_fichas_e_json_invalido_da_erro() {
+        val site = File("src/main/assets/store/jogos.json").readText()
+        val parsed = StoreCatalog.parse(site, base, SystemRegistry)!!
+        val atari = parsed.entries.filter { it.system.value == "atari2600" }
+        assertEquals(200, atari.size)
+        check(atari.all { !it.genre.isNullOrBlank() && !it.description.isNullOrBlank() })
+        val bully = StoreCatalog.parse(site, base, SystemRegistry.withExperimental)!!.entries.first { it.title == "Bully" }
+        assertEquals("Rockstar Vancouver", bully.developer)
+        assertEquals("Ação e aventura", bully.genre)
         assertNull(StoreCatalog.parse("isto não é json", base, SystemRegistry))
     }
 
