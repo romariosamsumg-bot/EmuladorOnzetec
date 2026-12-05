@@ -23,7 +23,7 @@
     <string name="adv_audio_desc">Sonido por consola y latencia</string>
     <string name="adv_controls_desc">Botones, turbo, zona muerta, atajos, puertos</string>
     <string name="adv_emulation_desc">Núcleo de cada consola, rebobinado, partidas, opciones</string>
-    <string name="adv_bios_desc">Archivos de sistema de Arcade, PS1 y PS2</string>
+    <string name="adv_bios_desc">Archivos de sistema de Arcade y PS1</string>
     <string name="adv_library_desc">Revisar carpetas, duplicados, reconstruir</string>
     <string name="adv_cores_desc">Descargar y actualizar los motores de emulación</string>
     <string name="adv_interface_desc">Perfiles, portadas y filas del inicio</string>

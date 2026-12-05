@@ -4,7 +4,6 @@ import com.retroplay.domain.system.SystemRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import java.io.File
 
 class StoreCatalogTest {
     private val base = "https://exemplo.pages.dev/data/jogos.json"
@@ -50,23 +49,13 @@ class StoreCatalogTest {
     }
 
     @Test
-    fun catalogo_embutido_le_fichas_e_json_invalido_da_erro() {
-        val site = File("src/main/assets/store/jogos.json").readText()
-        val parsed = StoreCatalog.parse(site, base, SystemRegistry)!!
-        val atari = parsed.entries.filter { it.system.value == "atari2600" }
-        assertEquals(200, atari.size)
-        check(atari.all { !it.genre.isNullOrBlank() && !it.description.isNullOrBlank() })
-        val bully = StoreCatalog.parse(site, base, SystemRegistry.withExperimental)!!.entries.first { it.title == "Bully" }
-        assertEquals("Rockstar Vancouver", bully.developer)
-        assertEquals("Ação e aventura", bully.genre)
+    fun json_invalido_da_erro() {
         assertNull(StoreCatalog.parse("isto não é json", base, SystemRegistry))
     }
 
     @Test
-    fun jogo_de_ps2_so_aparece_onde_o_ps2_existe() {
+    fun jogo_de_ps2_fica_de_fora() {
         val ps2 = """{"jogos":[${jogo().replace("\"nes\"", "\"ps2\"")}]}"""
-        // Celular de 64 bits (com PS2): entra na loja; TV: fica de fora.
-        assertEquals("ps2", StoreCatalog.parse(ps2, base, SystemRegistry.withExperimental)!!.entries.single().system.value)
         assertEquals(0, StoreCatalog.parse(ps2, base, SystemRegistry)!!.entries.size)
     }
 }

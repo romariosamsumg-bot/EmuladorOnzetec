@@ -31,8 +31,8 @@ object SystemRegistry : SystemCatalog {
         val NES = SystemId("nes")
         val GBA = SystemId("gba")
         val ATARI_2600 = SystemId("atari2600")
-        /** Experimental: só no app de celular, em aparelhos de 64 bits (ver [SystemRegistry.withExperimental]). */
-        val PLAYSTATION_2 = SystemId("ps2")
+        val NINTENDO_64 = SystemId("n64")
+        val PSP = SystemId("psp")
     }
 
     private val genesisPlusGx = CoreDescriptor(
@@ -256,55 +256,69 @@ object SystemRegistry : SystemCatalog {
     )
 
     /**
-     * PlayStation 2 (experimental): pesado, só para celulares fortes. Dois núcleos que desenham
-     * com OpenGL ES 3 (o LibretroDroid não tem Vulkan):
-     * - ARMSX2 (do PCSX2): o mais compatível; precisa da BIOS do PS2 em `<system>/pcsx2/bios`.
-     * - Play!: roda sem BIOS (imita o sistema do console), mas menos jogos funcionam.
-     * Padrão: Play!. Com a BIOS na biblioteca, o app usa o ARMSX2 (a não ser que o usuário escolha outro).
+     * Nintendo 64. Os núcleos desenham com OpenGL ES 3 (o LibretroDroid já oferece).
+     * Os botões C ficam no analógico direito (padrão do Mupen64Plus-Next e do ParaLLEl).
      */
-    val PLAYSTATION_2 = GameSystem(
-        id = Ids.PLAYSTATION_2,
-        displayName = "PlayStation 2",
-        shortName = "PS2",
-        releaseYear = 2000,
-        // Sem .zip/.7z: os discos têm de 1 a 4 GB (extrair a cada partida não é viável).
-        extensions = setOf("iso", "chd", "cso", "zso"),
+    val NINTENDO_64 = GameSystem(
+        id = Ids.NINTENDO_64,
+        displayName = "Nintendo 64",
+        shortName = "N64",
+        releaseYear = 1996,
+        // .z64 (ordem certa), .v64 (bytes trocados) e .n64 (invertida): o app acerta a ordem para identificar.
+        extensions = setOf("z64", "n64", "v64", "zip", "7z"),
         cores = listOf(
-            CoreDescriptor("play", "Play!", "Roda sem BIOS; menos jogos funcionam."),
-            CoreDescriptor("armsx2", "ARMSX2", "O mais compatível (baseado no PCSX2). Precisa da BIOS do PS2."),
+            CoreDescriptor("mupen64plus_next_gles3", "Mupen64Plus-Next", "O mais compatível e rápido. Recomendado."),
+            CoreDescriptor("parallel_n64", "ParaLLEl N64", "Alternativa para jogos que não abrem no Mupen64Plus."),
+        ),
+        controllerLayout = ControllerLayout(
+            listOf(
+                ConsoleButton("A", B), ConsoleButton("B", Y),
+                ConsoleButton("Z", RetroPadButton.L2),
+                ConsoleButton("L", L), ConsoleButton("R", R),
+                ConsoleButton("Start", START),
+            ),
+        ),
+        accentColor = 0xFF2E9E57,
+        iconKey = "pad_trident",
+        // Caixas de N64 são deitadas, como as de SNES.
+        coverAspect = 1.38f,
+        libretroDatabaseName = "Nintendo - Nintendo 64",
+        folderAliases = setOf("n64", "nintendo64", "ultra64", "nintendo64n64"),
+        maxRomBytes = 64L * 1024 * 1024,
+    )
+
+    /**
+     * PSP (PlayStation Portable) com o PPSSPP. Desenha com OpenGL ES 3. Não precisa de BIOS:
+     * o núcleo só usa os arquivos de sistema dele (fontes e ícones), que o app baixa na 1ª vez.
+     */
+    val PSP = GameSystem(
+        id = Ids.PSP,
+        displayName = "PSP",
+        shortName = "PSP",
+        releaseYear = 2004,
+        // .iso/.chd também são de PlayStation: o app lê o disco para separar (PSP tem a pasta PSP_GAME).
+        // .pbp também pode ser um jogo de PS1 da PSN: o PARAM.SFO desempata.
+        extensions = setOf("iso", "cso", "pbp", "chd"),
+        cores = listOf(
+            CoreDescriptor("ppsspp", "PPSSPP", "O emulador de PSP de referência. Recomendado."),
         ),
         identification = IdentificationStrategy.DISC_SERIAL,
         controllerLayout = ControllerLayout(
             listOf(
                 ConsoleButton("✕", B), ConsoleButton("○", A),
                 ConsoleButton("□", Y), ConsoleButton("△", X),
-                ConsoleButton("L1", L), ConsoleButton("R1", R),
-                ConsoleButton("L2", RetroPadButton.L2), ConsoleButton("R2", RetroPadButton.R2),
-                ConsoleButton("L3", RetroPadButton.L3), ConsoleButton("R3", RetroPadButton.R3),
+                ConsoleButton("L", L), ConsoleButton("R", R),
                 ConsoleButton("Select", SELECT), ConsoleButton("Start", START),
             ),
         ),
-        accentColor = 0xFF2B4FA3,
-        iconKey = "pad_dual_grip",
-        // Caixas de DVD são em pé.
-        coverAspect = 0.71f,
-        libretroDatabaseName = "Sony - PlayStation 2",
-        folderAliases = setOf("playstation2", "ps2", "sonyplaystation2", "pstwo"),
+        accentColor = 0xFF5B6B7F,
+        iconKey = "handheld_wide",
+        // Caixas de UMD são altas e estreitas.
+        coverAspect = 0.58f,
+        libretroDatabaseName = "Sony - PlayStation Portable",
+        folderAliases = setOf("psp", "playstationportable", "sonypsp", "sonyplaystationportable"),
     )
 
-    /** Consoles experimentais (ainda fora de [all]). */
-    val experimental: List<GameSystem> = listOf(PLAYSTATION_2)
-
-    override val all: List<GameSystem> = listOf(SNES, MEGA_DRIVE, MASTER_SYSTEM, ARCADE, PLAYSTATION, NES, GBA, ATARI_2600)
-
-    /** Acha também os experimentais (jogos de PS2 já na biblioteca continuam com nome e capa). */
-    override fun byId(id: SystemId): GameSystem? = all.firstOrNull { it.id == id } ?: experimental.firstOrNull { it.id == id }
-
-    /** Catálogo com os consoles experimentais (app de celular em aparelhos de 64 bits). */
-    val withExperimental: SystemCatalog = object : SystemCatalog {
-        override val all: List<GameSystem> = SystemRegistry.all + experimental
-    }
-
-    /** Tamanho das BIOS do PS2 (4 MB). */
-    const val PS2_BIOS_SIZE = 4L * 1024 * 1024
+    override val all: List<GameSystem> =
+        listOf(SNES, MEGA_DRIVE, MASTER_SYSTEM, ARCADE, PLAYSTATION, NES, GBA, ATARI_2600, NINTENDO_64, PSP)
 }

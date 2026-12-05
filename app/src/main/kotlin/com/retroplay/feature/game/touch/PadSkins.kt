@@ -69,11 +69,17 @@ object PadSkins {
             pill = Color(0xFF3A3A42), stick = true,
         )
         // PlayStation: botões cinza-escuro com símbolos coloridos, gatilhos cinza.
-        SystemRegistry.Ids.PLAYSTATION, SystemRegistry.Ids.PLAYSTATION_2 -> PadSkin(
+        SystemRegistry.Ids.PLAYSTATION, SystemRegistry.Ids.PSP -> PadSkin(
             face = emptyMap(), faceDefault = Color(0xFF2A2B30),
             faceText = mapOf("△" to Color(0xFF3CC3A0), "○" to Color(0xFFE5484D), "✕" to Color(0xFF7B96F2), "□" to Color(0xFFE77DB5)),
             dpad = Color(0xFF3A3B42), dpadLine = Color(0xFF62636C),
             pill = dark, shoulder = Color(0xFF55565E),
+        )
+        // Nintendo 64: A azul, B verde, gatilhos cinza.
+        SystemRegistry.Ids.NINTENDO_64 -> PadSkin(
+            face = mapOf("A" to Color(0xFF2F5FD0), "B" to Color(0xFF2E9E57)), faceDefault = Color(0xFF2F5FD0),
+            dpad = Color(0xFF2A2A30), dpadLine = Color(0xFF55555E),
+            pill = Color(0xFFC62828), shoulder = Color(0xFF55565E),
         )
         // Nintendinho: botões vermelhos redondos, direcional preto, Select/Start cinza-escuro.
         SystemRegistry.Ids.NES -> PadSkin(

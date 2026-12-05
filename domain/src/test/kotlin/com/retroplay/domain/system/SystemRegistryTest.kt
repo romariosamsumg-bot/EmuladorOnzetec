@@ -11,7 +11,7 @@ class SystemRegistryTest {
     @Test
     fun `registro contem exatamente os 10 consoles suportados`() {
         assertEquals(
-            listOf("snes", "megadrive", "mastersystem", "arcade", "psx", "nes", "gba", "atari2600"),
+            listOf("snes", "megadrive", "mastersystem", "arcade", "psx", "nes", "gba", "atari2600", "n64", "psp"),
             SystemRegistry.all.map { it.id.value },
         )
     }
@@ -30,6 +30,8 @@ class SystemRegistryTest {
         assertEquals("mame2000", SystemRegistry.ARCADE.defaultCore.id)
         assertEquals(listOf("mame2000", "fbneo", "mame2003_plus"), SystemRegistry.ARCADE.cores.map { it.id })
         assertEquals("snes9x_libretro_android.so", SystemRegistry.SNES.cores[1].libraryFileName)
+        assertEquals("mupen64plus_next_gles3", SystemRegistry.NINTENDO_64.defaultCore.id)
+        assertEquals("ppsspp", SystemRegistry.PSP.defaultCore.id)
     }
 
     @Test
@@ -63,7 +65,8 @@ class SystemRegistryTest {
     @Test
     fun `byId encontra e retorna null para desconhecido`() {
         assertEquals(SystemRegistry.SNES, SystemRegistry.byId(SystemId("snes")))
-        assertEquals(null, SystemRegistry.byId(SystemId("n64")))
+        assertEquals(SystemRegistry.NINTENDO_64, SystemRegistry.byId(SystemId("n64")))
+        assertEquals(null, SystemRegistry.byId(SystemId("ps2")))
     }
 
     @Test(expected = IllegalArgumentException::class)

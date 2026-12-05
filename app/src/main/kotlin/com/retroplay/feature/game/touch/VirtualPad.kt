@@ -20,7 +20,7 @@ data class VirtualPadSpec(
     /** Botões pequenos no centro de baixo (Select/Start/Ficha/Pause). */
     val center: List<ConsoleButton> = emptyList(),
     /**
-     * Dois analógicos (PS2): direcional em cima à esquerda, analógico esquerdo e direito embaixo,
+     * Dois analógicos (N64): direcional em cima à esquerda, analógico esquerdo e direito embaixo,
      * como no DualShock. [stickButtons] = L3 e R3 (apertar os analógicos), ao lado de cada um.
      */
     val dualAnalog: Boolean = false,
@@ -61,14 +61,20 @@ object VirtualPadSpecs {
                 },
                 center = listOf(of(RetroPadButton.SELECT), of(RetroPadButton.START)),
             )
-            SystemRegistry.Ids.PLAYSTATION_2 -> VirtualPadSpec(
+            // Nintendo 64: B e A, gatilhos L, R e Z; analógico esquerdo (o direcional do controle fica em cima)
+            // e o direito faz os botões C.
+            SystemRegistry.Ids.NINTENDO_64 -> VirtualPadSpec(
+                face = listOf(listOf(of(RetroPadButton.Y), of(RetroPadButton.B))),
+                shoulders = listOf(of(RetroPadButton.L), of(RetroPadButton.R), of(RetroPadButton.L2)),
+                center = listOf(of(RetroPadButton.START)),
+                dualAnalog = true,
+            )
+            // PSP: como o do PlayStation, só com L e R (o direcional da tela também move o analógico).
+            SystemRegistry.Ids.PSP -> VirtualPadSpec(
                 face = listOf(listOf(of(RetroPadButton.X), of(RetroPadButton.A), of(RetroPadButton.B), of(RetroPadButton.Y))),
                 diamond = true,
-                // Uma fileira em cima: L1 L2 ... R2 R1.
-                shoulders = listOf(of(RetroPadButton.L), of(RetroPadButton.R), of(RetroPadButton.L2), of(RetroPadButton.R2)),
+                shoulders = listOf(of(RetroPadButton.L), of(RetroPadButton.R)),
                 center = listOf(of(RetroPadButton.SELECT), of(RetroPadButton.START)),
-                dualAnalog = true,
-                stickButtons = listOf(of(RetroPadButton.L3), of(RetroPadButton.R3)),
             )
             SystemRegistry.Ids.PLAYSTATION -> VirtualPadSpec(
                 // △ em cima, ○ à direita, ✕ embaixo, □ à esquerda.
@@ -167,7 +173,7 @@ data class PadElement(
 /**
  * Saída do controle num instante: botões pressionados, direcional (-1, 0, 1) e menu.
  * [kx]/[ky]: posição do pino (analógico, alavanca), de -1 a 1; [ox]/[oy]: onde o analógico
- * flutuante nasceu (dp), ou null. [lx]/[ly] e [rx]/[ry]: analógicos esquerdo e direito (PS2),
+ * flutuante nasceu (dp), ou null. [lx]/[ly] e [rx]/[ry]: analógicos esquerdo e direito (N64),
  * de -1 a 1; [lox]/[loy] e [rox]/[roy]: onde o dedo encostou em cada um (o pino nasce ali).
  */
 data class PadState(
@@ -207,7 +213,7 @@ class VirtualPadModel(
 ) {
     val elements: List<PadElement>
     val dpad: PadElement
-    /** Analógicos esquerdo e direito (PS2), ou null. */
+    /** Analógicos esquerdo e direito (N64), ou null. */
     val leftStick: PadElement?
     val rightStick: PadElement?
     private val dual = spec.dualAnalog

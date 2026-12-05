@@ -4,9 +4,9 @@
 Fontes (baixadas para um cache local na primeira execução):
   * libretro-database (CC BY-SA 4.0): DATs No-Intro + metadados (gênero, ano, desenvolvedora,
     editora, jogadores) de SNES, Mega Drive, Master System, Nintendinho, Game Boy Advance
-    e Atari 2600;
-  * PlayStation: DAT Redump do libretro-database (nome, região e código do disco, ex.: SLUS-00594;
-    o app lê o código do SYSTEM.CNF da imagem, sem calcular o CRC de CDs de 700 MB);
+    Atari 2600 e Nintendo 64 (CRC da ROM na ordem big-endian, .z64);
+  * PlayStation e PSP: DATs Redump do libretro-database (nome, região e código do disco, ex.:
+    SLUS-00594 / ULUS-10041; o app lê o código da imagem, sem calcular o CRC do disco inteiro);
   * Arcade: DAT do MAME 0.37b5 (núcleo MAME 2000) e DAT "Arcade only" do FinalBurn Neo (nomes
     dos romsets, CRCs dos arquivos internos, pai e BIOS exigida);
   * libretro-thumbnails: lista de capas existentes (só os nomes; nenhuma imagem é baixada).
@@ -40,6 +40,8 @@ SYSTEMS = {
     "nes": "Nintendo - Nintendo Entertainment System",
     "gba": "Nintendo - Game Boy Advance",
     "atari2600": "Atari - 2600",
+    "n64": "Nintendo - Nintendo 64",
+    "psp": "Sony - PlayStation Portable",
 }
 META_FIELDS = ["genre", "releaseyear", "developer", "publisher", "maxusers"]
 THUMB_TYPES = {"Named_Boxarts": 1, "Named_Titles": 2, "Named_Snaps": 4}
@@ -231,7 +233,7 @@ def build(out_path, cache):
         if sid == "arcade":
             counts.update(build_arcade(db, cache, thumbs, by_base))
             continue
-        if sid == "psx":
+        if sid in ("psx", "psp"):
             counts[sid] = build_disc(db, cache, sid, q, thumbs, by_base)
             continue
         meta = {}
@@ -282,7 +284,7 @@ def build(out_path, cache):
     db.execute("CREATE INDEX game_title ON game(system, title)")
     db.execute("CREATE INDEX serial_code ON serial(serial)")
     for k, v in {"version": str(DB_VERSION), "generated": date.today().isoformat(),
-                 "sources": "libretro-database (CC BY-SA 4.0, inclui DAT Redump do PlayStation); MAME 0.37b5 DAT (MAME 2000); FinalBurn Neo DAT; libretro-thumbnails",
+                 "sources": "libretro-database (CC BY-SA 4.0, inclui DATs Redump do PlayStation e do PSP); MAME 0.37b5 DAT (MAME 2000); FinalBurn Neo DAT; libretro-thumbnails",
                  **{f"count_{k}": str(v) for k, v in counts.items()}}.items():
         db.execute("INSERT INTO meta VALUES(?,?)", (k, v))
     db.commit()

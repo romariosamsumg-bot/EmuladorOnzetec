@@ -120,11 +120,29 @@ object ConsoleCoreOptions {
                 // Modo econômico: pula quadros quando a TV/celular não dá conta (o som não engasga).
                 vars["pcsx_rearmed_frameskip_type"] = if (snap.value(AppSettings.LOW_POWER)) "auto" else "disabled"
             }
-            // PS2: o app só oferece OpenGL ES 3 (sem Vulkan): o ARMSX2 tem de usar o OpenGL.
-            SystemRegistry.Ids.PLAYSTATION_2 -> when (coreId) {
-                "armsx2" -> vars["armsx2_renderer"] = "OpenGL"
-                // Resolução interna: 2x deixa nítido; no modo econômico, a original (1x).
-                "play" -> vars["play_res_multi"] = if (snap.value(AppSettings.LOW_POWER)) "1x" else "2x"
+            // Nintendo 64: o app só oferece OpenGL ES 3 (sem Vulkan). Recompilador dinâmico e
+            // resolução 640x480 (320x240 no modo econômico).
+            SystemRegistry.Ids.NINTENDO_64 -> when (coreId) {
+                "mupen64plus_next_gles3" -> {
+                    vars["mupen64plus-rdp-plugin"] = "gliden64"
+                    vars["mupen64plus-rsp-plugin"] = "hle"
+                    vars["mupen64plus-cpucore"] = "dynamic_recompiler"
+                    vars["mupen64plus-43screensize"] = if (snap.value(AppSettings.LOW_POWER)) "320x240" else "640x480"
+                }
+                "parallel_n64" -> {
+                    vars["parallel-n64-gfxplugin"] = "glide64"
+                    vars["parallel-n64-cpucore"] = "dynamic_recompiler"
+                    vars["parallel-n64-screensize"] = if (snap.value(AppSettings.LOW_POWER)) "320x240" else "640x480"
+                }
+            }
+            // PSP: OpenGL, recompilador (JIT) e resolução 2x (1x no modo econômico, com pulo de quadros).
+            SystemRegistry.Ids.PSP -> if (coreId == "ppsspp") {
+                vars["ppsspp_backend"] = "opengl"
+                vars["ppsspp_cpu_core"] = "JIT"
+                val low = snap.value(AppSettings.LOW_POWER)
+                vars["ppsspp_internal_resolution"] = if (low) "480x272" else "960x544"
+                vars["ppsspp_frameskip"] = if (low) "1" else "disabled"
+                vars["ppsspp_auto_frameskip"] = if (low) "enabled" else "disabled"
             }
         }
         return CoreSetup(vars, pad)

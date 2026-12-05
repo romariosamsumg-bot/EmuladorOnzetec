@@ -129,6 +129,7 @@ class GameActivity : ComponentActivity(), GameMenuActions {
     @Inject lateinit var settings: SettingsRepository
     @Inject lateinit var coreOptionsCache: CoreOptionsCache
     @Inject lateinit var dat: com.retroplay.domain.library.DatLookup
+    @Inject lateinit var httpClient: okhttp3.OkHttpClient
 
     /** Escopo que sobrevive ao finish(): grava estatísticas e saves mesmo ao sair do jogo. */
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -258,14 +259,15 @@ class GameActivity : ComponentActivity(), GameMenuActions {
             showErrorAndExit(getString(R.string.game_error_core_missing, core.displayName))
             return
         }
-        // PS2: o ARMSX2 não roda sem a BIOS do console (fechava o app). Avisa em vez de abrir.
-        if (system.id == SystemRegistry.Ids.PLAYSTATION_2 && coreId == "armsx2" &&
-            withContext(Dispatchers.IO) { library.observeBios().first().none { it.system == system.id } }
-        ) {
-            showErrorAndExit(getString(R.string.ps2_bios_needed))
-            return
-        }
         val systemDir = File(filesDir, "system").apply { mkdirs() }
+        // PSP: o PPSSPP precisa das fontes e atlas dele (baixados uma vez).
+        if (system.id == SystemRegistry.Ids.PSP && !PspSystemFiles.present(systemDir)) {
+            flash(getString(R.string.psp_files_downloading))
+            if (!PspSystemFiles.ensure(systemDir, httpClient)) {
+                showErrorAndExit(getString(R.string.psp_files_failed))
+                return
+            }
+        }
         isArcade = system.identification == IdentificationStrategy.ARCADE_ROMSET
         val warnings = mutableListOf<ArcadeWarning>()
         val prepared = try {
@@ -302,8 +304,7 @@ class GameActivity : ComponentActivity(), GameMenuActions {
             } else if (system.identification == IdentificationStrategy.DISC_SERIAL) {
                 withContext(Dispatchers.IO) {
                     // BIOS encontradas na biblioteca (ex.: Jogos/BIOS/scph5501.bin) vão para a pasta do sistema.
-                    // PS2: o ARMSX2 procura em <system>/pcsx2/bios.
-                    val biosDir = if (system.id == SystemRegistry.Ids.PLAYSTATION_2) File(systemDir, "pcsx2/bios").apply { mkdirs() } else systemDir
+                    val biosDir = systemDir
                     library.observeBios().first().filter { it.system == system.id }.forEach { b ->
                         runCatching { romPreparer.stageSystemFile(b.uri, biosDir, b.setName + ".bin") }
                     }
@@ -510,11 +511,11 @@ class GameActivity : ComponentActivity(), GameMenuActions {
             if (next.dx != 0 || next.dy != 0) pressedNew = true
         }
         if (padSpec?.dualAnalog == true) {
-            // Dois analógicos (PS2): cada um vai para o seu lado; o direcional fica separado.
+            // Dois analógicos (N64: o direito faz os botões C): cada um vai para o seu lado; o direcional fica separado.
             if (next.lx != prev.lx || next.ly != prev.ly) view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, next.lx, next.ly, 0)
             if (next.rx != prev.rx || next.ry != prev.ry) view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, next.rx, next.ry, 0)
-        } else if (system.id == SystemRegistry.Ids.PLAYSTATION_2) {
-            // PS2 sem os dois analógicos: o direcional da tela vira também o analógico esquerdo.
+        } else if (system.id in ANALOG_SYSTEMS) {
+            // PSP: o direcional da tela vira também o analógico esquerdo.
             fun stick(s: com.retroplay.feature.game.touch.PadState): Pair<Float, Float> {
                 if (s.kx != 0f || s.ky != 0f) return s.kx to s.ky
                 val d = if (s.dx != 0 && s.dy != 0) 0.7071f else 1f // diagonal: mesmo alcance que reto
@@ -536,7 +537,7 @@ class GameActivity : ComponentActivity(), GameMenuActions {
         if (view != null) {
             padState.buttons.forEach { view.sendKeyEvent(KeyEvent.ACTION_UP, RetroPadKeys.keyCodeFor(it), 0) }
             if (padState.dx != 0 || padState.dy != 0) view.sendMotionEvent(GLRetroView.MOTION_SOURCE_DPAD, 0f, 0f, 0)
-            if (::system.isInitialized && system.id == SystemRegistry.Ids.PLAYSTATION_2) {
+            if (::system.isInitialized && system.id in ANALOG_SYSTEMS) {
                 view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, 0f, 0f, 0)
                 view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, 0f, 0f, 0)
             }
@@ -567,8 +568,6 @@ class GameActivity : ComponentActivity(), GameMenuActions {
         CoreAspect.forCore(coreId)?.let { opt ->
             if (aspect == AspectChoice.PIXEL_PERFECT) merged[opt.key] = opt.pixelPerfect
         }
-        // PS2 (ARMSX2): "Widescreen real" liga os patches de tela larga do jogo.
-        if (wideAvailable() && aspect == AspectChoice.WIDE) merged.putAll(CoreAspect.ps2Variables(aspect))
         return merged.map { (k, v) -> Variable(k, v) }.toTypedArray()
     }
 
@@ -855,8 +854,8 @@ class GameActivity : ComponentActivity(), GameMenuActions {
 
     // ------------------------------------------------------------------ escolhas e controles
 
-    /** PS2 com ARMSX2: dá para ligar a tela larga do próprio jogo. */
-    private fun wideAvailable() = system.id == SystemRegistry.Ids.PLAYSTATION_2 && coreId == "armsx2"
+    /** Tela larga real do jogo: nenhum núcleo atual oferece (o WIDE fica como 16:9). */
+    private fun wideAvailable() = false
 
     private val scopeLabels: List<Pair<ScopeRef, String>>
         get() = listOf(
@@ -993,18 +992,12 @@ class GameActivity : ComponentActivity(), GameMenuActions {
 
     /** Proporção: o app ajusta a imagem na hora; "pixels quadrados" também avisa o núcleo. */
     private fun setAspect(choice: AspectChoice) {
-        val before = aspect
         aspect = choice
         val view = retroView
         CoreAspect.override(choice).let { (mode, value) -> view?.setAspectOverride(mode, value) }
         CoreAspect.forCore(coreId)?.let { opt ->
             val v = if (choice == AspectChoice.PIXEL_PERFECT) opt.pixelPerfect else opt.original
             runCatching { view?.updateVariables(Variable(opt.key, v)) }
-        }
-        if (wideAvailable() && (choice == AspectChoice.WIDE) != (before == AspectChoice.WIDE)) {
-            // Os patches de tela larga do ARMSX2 só valem quando o jogo é aberto de novo.
-            runCatching { view?.updateVariables(*CoreAspect.ps2Variables(choice).map { Variable(it.key, it.value) }.toTypedArray()) }
-            flash(getString(R.string.aspect_wide_restart))
         }
         view?.requestRender()
         ioScope.launch { settings.set(AppSettings.ASPECT, ScopeRef.system(system.id), choice.key) }
@@ -1497,6 +1490,8 @@ class GameActivity : ComponentActivity(), GameMenuActions {
     }
 
     private companion object {
+        /** Consoles com analógico: o direcional da tela também move o analógico esquerdo. */
+        val ANALOG_SYSTEMS = setOf(SystemRegistry.Ids.NINTENDO_64, SystemRegistry.Ids.PSP)
         val DPAD_KEYS = setOf(KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT)
         const val TAG = "GameActivity"
         const val THUMB_W = 384

@@ -70,8 +70,8 @@ object StoreCatalog {
         val license = s("licenca") ?: return null
         val source = s("fonte")?.takeIf { it.startsWith("https://") || it.startsWith("http://") } ?: return null
         val url = s("url")?.let { resolve(baseUrl, it) }?.takeIf { it.startsWith("https://") } ?: return null
-        val browser = system.value == "ps2" && s("modo") == "externo" && URI(url).host == "www.mediafire.com"
-        val archive = s("sha1Zip")?.takeIf { system.value == "ps2" && URI(url).host == "archive.org" && it.matches(Regex("[0-9a-f]{40}")) }
+        val browser = false
+        val archive: String? = null
         val bytes = if (browser) 0L else o["bytes"]?.jsonPrimitive?.longOrNull?.takeIf { it > 0 } ?: return null
         val sha = if (browser || archive != null) "" else s("sha256")?.takeIf { SHA.matches(it) }?.lowercase() ?: return null
         val fileName = s("arquivo") ?: URLDecoder.decode(url.substringAfterLast('/').substringBefore('?'), "UTF-8")

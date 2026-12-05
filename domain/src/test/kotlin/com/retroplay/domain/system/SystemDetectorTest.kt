@@ -26,10 +26,10 @@ class SystemDetectorTest {
     }
 
     @Test
-    fun `zip e ambiguo entre os 8 sistemas`() {
+    fun `zip e ambiguo entre os 9 sistemas`() {
         val match = detector.matchByFileName("kof98.zip")
         assertTrue(match is ExtensionMatch.Ambiguous)
-        assertEquals(8, (match as ExtensionMatch.Ambiguous).candidates.size)
+        assertEquals(9, (match as ExtensionMatch.Ambiguous).candidates.size)
     }
 
     @Test

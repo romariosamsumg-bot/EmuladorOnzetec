@@ -1,6 +1,7 @@
 # Novidades da versão (uma por linha). Aparecem no aviso de atualização do app.
 # Linhas começando com # são ignoradas.
-Jogar com amigos chegou na TV: crie a sala na TV ou entre numa sala pelo controle remoto
-TV e celular jogam juntos na mesma sala, no mesmo Wi-Fi
-Na TV, fica no menu lateral e em Opções do jogo
-Busca direta da sala e endereço do Wi-Fi certo (também no celular)
+Novos consoles: Nintendo 64 e PSP, na TV e no celular
+N64 reconhece .z64, .n64 e .v64 com capa e nome; analógico direito faz os botões C
+PSP aceita .iso, .cso, .pbp e .chd; os arquivos do PPSSPP baixam sozinhos na 1ª vez
+PlayStation 2 removido (era pesado demais)
+Contagem de uso opcional (desligada), filtros na loja e fichas de Atari e PlayStation

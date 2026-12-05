@@ -3,7 +3,7 @@
     <string name="aspect_4_3">4:3</string>
     <string name="aspect_16_9">16:9 (stretch)</string>
     <string name="aspect_fill">Full screen</string>
-    <string name="aspect_wide">True widescreen (PS2)</string>
+    <string name="aspect_wide">True widescreen</string>
     <string name="aspect_original_desc">The console\'s own aspect ratio</string>
     <string name="aspect_pixel_desc">Square pixels, sharper image</string>
     <string name="aspect_fill_desc">Fills the whole screen (may distort)</string>
@@ -35,6 +35,6 @@
     <string name="ctl_remap">Set up buttons</string>
     <string name="ctl_remap_desc">Press each button on the gamepad, one at a time</string>
     <string name="ctl_saved">Controls saved</string>
-    <string name="set_touch_aim">Drag to aim (PS2)</string>
+    <string name="set_touch_aim">Drag to aim (N64)</string>
     <string name="set_touch_aim_desc">Dragging a finger on the free screen area moves the right stick, to aim and turn the camera.</string>
 </resources>

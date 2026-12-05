@@ -13,7 +13,7 @@ object AppSettings {
     val SHADER = Choice("video.shader", "none", listOf("none", "crt", "lcd", "sharp", "smooth"), scoped = true)
     /**
      * Proporção da imagem: a do console, pixels quadrados, 4:3, 16:9 (esticada), tela cheia e
-     * "wide" (PS2/ARMSX2: patches de tela larga + 16:9; nos demais vale como 16:9).
+     * "wide" (vale como 16:9).
      */
     val ASPECT = Choice("video.aspect", "original", listOf("original", "pixel", "4_3", "16_9", "fill", "wide"), scoped = true)
     val SHOW_FPS = Bool("video.fps", false)
@@ -56,7 +56,7 @@ object AppSettings {
     /** Posições personalizadas dos botões (por console ou jogo): "A:12.0,-30.0;dpad:0.0,10.0". */
     val TOUCH_LAYOUT = Text("controls.touch_layout", "", scoped = true)
     /**
-     * Mira arrastando na tela (consoles com dois analógicos, como o PS2): arrastar o dedo na
+     * Mira arrastando na tela (consoles com dois analógicos, como o N64): arrastar o dedo na
      * área livre da direita move o analógico direito (câmera/mira).
      */
     val TOUCH_AIM = Bool("controls.touch_aim", true, scoped = true)

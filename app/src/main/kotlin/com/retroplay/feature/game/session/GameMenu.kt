@@ -76,7 +76,7 @@ enum class ShaderChoice(val key: String, val label: Int) {
 /**
  * Proporção da imagem. Aplicada pelo app (não depende do núcleo), em qualquer console:
  * [ORIGINAL] a do console; [PIXEL_PERFECT] pixels quadrados; [R4_3]/[R16_9] fixas; [FILL] tela
- * inteira; [WIDE] (PS2 com ARMSX2) liga os patches de tela larga do jogo e usa 16:9.
+ * inteira; [WIDE] (sem núcleo que o ofereça hoje) vale como 16:9.
  */
 enum class AspectChoice(val key: String, val label: Int) {
     ORIGINAL("original", R.string.aspect_original),
@@ -889,9 +889,4 @@ object CoreAspect {
         AspectChoice.R16_9, AspectChoice.WIDE -> 1 to 16f / 9f
         AspectChoice.FILL -> 2 to 0f
     }
-
-    /** PS2 com ARMSX2: "wide" liga os patches de tela larga e pede 16:9 ao núcleo. */
-    fun ps2Variables(choice: AspectChoice): Map<String, String> =
-        if (choice == AspectChoice.WIDE) mapOf("armsx2_widescreen_patches" to "enabled", "armsx2_aspect_ratio" to "16:9")
-        else mapOf("armsx2_widescreen_patches" to "disabled", "armsx2_aspect_ratio" to "Auto 4:3/3:2")
 }

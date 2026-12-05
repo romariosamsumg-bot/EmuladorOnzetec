@@ -30,7 +30,7 @@
   </header>
 
   <main class="wrap manual">
-    <aside><nav aria-label="Sumário do manual"><a href="#comecar">Começando</a><a class="sub" href="#primeiros-passos">Primeiros 10 minutos</a><a class="sub" href="#glossario">Palavras do manual</a><a href="#instalar-tv">Instalar na TV, Box e Stick</a><a href="#instalar-celular">Instalar no celular</a><a href="#colocar-jogos">Colocar os jogos</a><a class="sub" href="#pasta-jogos">Pasta Jogos</a><a class="sub" href="#qr">Pelo celular (QR code)</a><a class="sub" href="#usb">Pendrive e HD USB</a><a class="sub" href="#smb">Pasta da rede</a><a class="sub" href="#celular-arquivos">No app de celular</a><a class="sub" href="#loja">Loja "Baixar jogos"</a><a href="#consoles">Consoles, formatos e BIOS</a><a class="sub" href="#ps2">PlayStation 2 (celular)</a><a href="#perfis">Abertura e perfis</a><a href="#navegar">Navegando no app</a><a class="sub" href="#tv-menu">Menu lateral (TV)</a><a class="sub" href="#inicio">A Início</a><a class="sub" href="#biblioteca">A Biblioteca</a><a class="sub" href="#celular-abas">Abas (celular)</a><a class="sub" href="#detalhes">Detalhes do jogo</a><a href="#jogando">Jogando</a><a class="sub" href="#menu-jogo">Menu do jogo</a><a class="sub" href="#atalhos">Atalhos do controle</a><a class="sub" href="#controle-tela">Controle na tela</a><a class="sub" href="#highlights">Destaques e screenshots</a><a class="sub" href="#amigos">Jogar com amigos</a><a href="#midia">Mídia</a><a href="#config">Configurações</a><a href="#feel">Sons, música e vibração</a><a href="#atualizacoes">Atualizações</a><a href="#aparelhos">Por aparelho</a><a href="#por-console">Por console</a><a href="#dicas">Dicas</a><a href="#faq">Perguntas frequentes</a><a href="#problemas">Solução de problemas</a><a href="#legal">Aviso legal</a></nav></aside>
+    <aside><nav aria-label="Sumário do manual"><a href="#comecar">Começando</a><a class="sub" href="#primeiros-passos">Primeiros 10 minutos</a><a class="sub" href="#glossario">Palavras do manual</a><a href="#instalar-tv">Instalar na TV, Box e Stick</a><a href="#instalar-celular">Instalar no celular</a><a href="#colocar-jogos">Colocar os jogos</a><a class="sub" href="#pasta-jogos">Pasta Jogos</a><a class="sub" href="#qr">Pelo celular (QR code)</a><a class="sub" href="#usb">Pendrive e HD USB</a><a class="sub" href="#smb">Pasta da rede</a><a class="sub" href="#celular-arquivos">No app de celular</a><a class="sub" href="#loja">Loja "Baixar jogos"</a><a href="#consoles">Consoles, formatos e BIOS</a><a class="sub" href="#n64">Nintendo 64</a><a class="sub" href="#psp">PSP</a><a href="#perfis">Abertura e perfis</a><a href="#navegar">Navegando no app</a><a class="sub" href="#tv-menu">Menu lateral (TV)</a><a class="sub" href="#inicio">A Início</a><a class="sub" href="#biblioteca">A Biblioteca</a><a class="sub" href="#celular-abas">Abas (celular)</a><a class="sub" href="#detalhes">Detalhes do jogo</a><a href="#jogando">Jogando</a><a class="sub" href="#menu-jogo">Menu do jogo</a><a class="sub" href="#atalhos">Atalhos do controle</a><a class="sub" href="#controle-tela">Controle na tela</a><a class="sub" href="#highlights">Destaques e screenshots</a><a class="sub" href="#amigos">Jogar com amigos</a><a href="#midia">Mídia</a><a href="#config">Configurações</a><a href="#feel">Sons, música e vibração</a><a href="#atualizacoes">Atualizações</a><a href="#aparelhos">Por aparelho</a><a href="#por-console">Por console</a><a href="#dicas">Dicas</a><a href="#faq">Perguntas frequentes</a><a href="#problemas">Solução de problemas</a><a href="#legal">Aviso legal</a></nav></aside>
     <article>
       <div class="manual-search" role="search">
         <input type="search" id="manual-q" placeholder="Buscar no manual (ex.: BIOS, controle, lento)" aria-label="Buscar no manual" autocomplete="off">
@@ -141,7 +141,8 @@
     <tr><td>Atari 2600</td><td><code>.a26 .bin</code></td><td>Stella 2014 · Stella</td><td>não precisa</td></tr>
     <tr><td>PlayStation</td><td><code>.chd .pbp .iso .cue</code>+<code>.bin</code>, <code>.m3u</code></td><td>PCSX ReARMed</td><td><code>scph5501.bin</code> recomendada</td></tr>
     <tr><td>Arcade</td><td>romsets <code>.zip</code> (sem descompactar)</td><td>MAME 2000 (0.37) · FinalBurn Neo · MAME 2003-Plus</td><td><code>neogeo.zip</code> para Neo Geo</td></tr>
-    <tr><td>PlayStation 2 <em>(só celular)</em></td><td><code>.iso .chd .cso .zso</code></td><td>ARMSX2 (com BIOS) · Play! (sem BIOS)</td><td>BIOS do PS2 (4 MB) para o ARMSX2</td></tr>
+    <tr><td>Nintendo 64</td><td><code>.z64 .n64 .v64</code></td><td>Mupen64Plus-Next · ParaLLEl N64</td><td>não precisa</td></tr>
+    <tr><td>PSP</td><td><code>.iso .cso .pbp .chd</code></td><td>PPSSPP</td><td>não precisa (baixa os arquivos do PPSSPP sozinho)</td></tr>
   </tbody>
 </table></div>
 <ul>
@@ -151,12 +152,20 @@
   <li>As BIOS vão em <code>Jogos/BIOS</code>. Em <strong>Configurações → BIOS</strong> você vê o que foi encontrado.</li>
 </ul>
 
-<h3 id="ps2">PlayStation 2 (no celular)</h3>
-<p>O app de celular roda jogos de PS2 em aparelhos de <strong>64 bits</strong>. É pesado: funciona melhor em celulares fortes (processador topo de linha dos últimos 3 anos). Em aparelhos simples alguns jogos ficam lentos; a TV e as TV Box não têm o PS2.</p>
+<h3 id="n64">Nintendo 64</h3>
+<p>Funciona na TV e no celular. É mais pesado que os consoles de 16 bits: vai bem em aparelhos intermediários para cima; em TV Box simples, use o <em>modo econômico</em> (resolução menor).</p>
 <ul>
-  <li><strong>Jogos:</strong> coloque em <code>Jogos/PlayStation 2</code> (<code>.iso</code>, <code>.chd</code>, <code>.cso</code> ou <code>.zso</code>). Cada jogo tem de 1 a 4 GB: confira o espaço livre. Por enquanto eles aparecem pelo nome do arquivo, sem capa.</li>
-  <li><strong>BIOS:</strong> com a BIOS do seu PS2 (arquivo de 4 MB, ex.: <code>scph39001.bin</code>) em <code>Jogos/BIOS</code>, o app usa o <strong>ARMSX2</strong>, o mais compatível. Sem ela, usa o <strong>Play!</strong>, que roda sem BIOS, mas menos jogos funcionam. Dá para escolher o núcleo em <em>Ajustes → Emulação</em>, com o PlayStation 2 selecionado no topo.</li>
-  <li><strong>Controle:</strong> o controle da tela imita o do PS2: direcional em cima à esquerda, <strong>dois analógicos</strong> embaixo (com L3 e R3 ao lado), botões em cima à direita e L1/L2/R2/R1 no topo. Com <em>mirar arrastando</em> ligado (padrão), arrastar o dedo na área livre da direita move o analógico direito, para mirar e virar a câmera.</li>
+  <li><strong>Jogos:</strong> em <code>Jogos/Nintendo 64</code>, nos formatos <code>.z64</code>, <code>.n64</code> ou <code>.v64</code> (as três ordens de bytes são reconhecidas), soltos ou dentro de <code>.zip</code>/<code>.7z</code>. Não precisa de BIOS.</li>
+  <li><strong>Núcleos:</strong> <strong>Mupen64Plus-Next</strong> (padrão, o mais compatível) e <strong>ParaLLEl N64</strong> (alternativa para algum jogo que não abra).</li>
+  <li><strong>Controle:</strong> na tela, analógico esquerdo e direcional; o analógico direito faz os <strong>botões C</strong>. Z, L e R no topo. Com <em>mirar arrastando</em>, arrastar o dedo na área livre da direita também aciona os botões C. Num gamepad: Z no L2.</li>
+</ul>
+
+<h3 id="psp">PSP</h3>
+<p>Funciona na TV e no celular, com o núcleo <strong>PPSSPP</strong>. Na primeira vez, o app baixa os arquivos de sistema do PPSSPP (cerca de 10 MB, uma vez só). Não precisa de BIOS.</p>
+<ul>
+  <li><strong>Jogos:</strong> em <code>Jogos/PSP</code>, nos formatos <code>.iso</code>, <code>.cso</code>, <code>.pbp</code> ou <code>.chd</code>. O app lê o código do jogo dentro do arquivo (ex.: ULUS-10041) e acha nome e capa. Um <code>.iso</code>/<code>.pbp</code> de PS1 continua indo para o PlayStation.</li>
+  <li><strong>Desempenho:</strong> resolução 2x por padrão; no <em>modo econômico</em>, a original com pulo de quadros.</li>
+  <li><strong>Jogar com amigos</strong> não está disponível no PSP.</li>
 </ul>
 
 <h2 id="perfis">Abertura e perfis</h2>
@@ -214,8 +223,8 @@
   <dt>Reiniciar · Inserir ficha</dt><dd>Reset do console; ficha só no Arcade.</dd>
   <dt>Acelerar</dt><dd>2x a 8x.</dd>
   <dt>Filtro</dt><dd>Nenhum, CRT, LCD, Nítido ou Suave. Fica salvo para o console.</dd>
-  <dt>Proporção</dt><dd>Em todos os consoles: <em>Original</em>, <em>Pixel perfeito</em>, <em>4:3</em>, <em>16:9 (esticar)</em> e <em>Tela inteira</em>. No PS2 com o ARMSX2 há também <em>Widescreen real</em>, que liga a tela larga do próprio jogo (vale ao reabrir o jogo). Fica salvo para o console.</dd>
-  <dt>Controles</dt><dd>A central dos controles, sem sair do jogo. <strong>Vale para</strong>: só este jogo, este console ou todos. Controle na tela: quando aparece, <em>mover e redimensionar botões</em> sobre o jogo, transparência, tamanho, modelo, tipo de direcional, vibração e, no PS2, <em>mirar arrastando</em>. Gamepad: os conectados, <em>configurar botões</em> (aperte cada botão) e restaurar o padrão.</dd>
+  <dt>Proporção</dt><dd>Em todos os consoles: <em>Original</em>, <em>Pixel perfeito</em>, <em>4:3</em>, <em>16:9 (esticar)</em> e <em>Tela inteira</em>. Fica salvo para o console.</dd>
+  <dt>Controles</dt><dd>A central dos controles, sem sair do jogo. <strong>Vale para</strong>: só este jogo, este console ou todos. Controle na tela: quando aparece, <em>mover e redimensionar botões</em> sobre o jogo, transparência, tamanho, modelo, tipo de direcional, vibração e, no N64, <em>mirar arrastando</em>. Gamepad: os conectados, <em>configurar botões</em> (aperte cada botão) e restaurar o padrão.</dd>
   <dt>Opções do núcleo</dt><dd>Opções do motor deste jogo.</dd>
   <dt>Mostrar FPS</dt><dd>Quadros por segundo no canto.</dd>
   <dt>Tirar screenshot</dt><dd>Salva a tela em Mídia.</dd>
@@ -255,7 +264,7 @@
 <p>Enquanto você joga, o app guarda os últimos 15 segundos de vídeo e som. No menu, <strong>Destaque → 5, 10 ou 15 segundos</strong> salva o trecho, com o som do jogo, em Mídia; o tempo com o menu aberto não entra. <strong>Tirar screenshot</strong> salva a imagem da tela. Se o jogo ficar lento num aparelho fraco, desligue em Configurações → Vídeo → Destaques.</p>
 
 <h3 id="amigos">Jogar com amigos (celular)</h3>
-<p>Até <strong>4 pessoas</strong> jogam juntas, <strong>cada uma no seu celular</strong>. Funciona no mesmo Wi-Fi e em todos os consoles, menos PlayStation 2. Todos precisam ter <strong>o mesmo arquivo do jogo</strong> na biblioteca: o app compara os arquivos e nunca envia o jogo de um celular para outro.</p>
+<p>Até <strong>4 pessoas</strong> jogam juntas, <strong>cada uma no seu celular</strong>. Funciona no mesmo Wi-Fi e em todos os consoles, menos PSP. Todos precisam ter <strong>o mesmo arquivo do jogo</strong> na biblioteca: o app compara os arquivos e nunca envia o jogo de um celular para outro.</p>
 <ol>
 <li>Na <strong>Início</strong>, toque no botão redondo laranja do topo (controle com sinal de Wi-Fi): é o <strong>Jogar com amigos</strong>. Também dá para abrir pelos Detalhes de um jogo.</li>
 <li><strong>Quem cria a sala:</strong> toque em <strong>Criar sala</strong> e escolha o jogo. Aparece o código da sala e o endereço do celular.</li>

@@ -29,18 +29,23 @@ A biblioteca, os núcleos, os saves, os perfis e o jogo em si são os mesmos.
 | Nintendinho (NES / Famicom) | fceumm (FCEUmm) | nestopia | .nes .unf .unif .zip .7z |
 | Game Boy Advance | mgba (mGBA) | vba_next (mais leve) | .gba .zip .7z — roda sem BIOS |
 | Atari 2600 | stella2014 (Stella 2014) | stella | .a26 .bin .zip .7z — um .bin de até 64 KB é Atari; maior, Mega Drive |
-| PlayStation 2 (só no app de celular, aparelhos de 64 bits) | armsx2 (ARMSX2, do PCSX2) com a BIOS; sem BIOS, play (Play!) | play | .iso .chd .cso .zso — BIOS do PS2 (4 MB) na pasta BIOS para o ARMSX2 |
+| Nintendo 64 | mupen64plus_next_gles3 (Mupen64Plus-Next) | parallel_n64 | .z64 .n64 .v64 .zip .7z — roda sem BIOS |
+| PSP | ppsspp (PPSSPP) | — | .iso .cso .pbp .chd — roda sem BIOS; os arquivos de sistema do PPSSPP (~10 MB) são baixados na 1ª vez |
 
-**PlayStation 2.** Só aparece no app de celular e em aparelhos de 64 bits (os núcleos de PS2 só
-existem para arm64). Os dois núcleos desenham com OpenGL ES 3 (o LibretroDroid não tem Vulkan): o app manda o
-ARMSX2 usar o OpenGL. Com a BIOS do PS2 na biblioteca (arquivo de 4 MB com "scph", "ps2" ou
-"bios" no nome), o app a copia para `<system>/pcsx2/bios` e usa o ARMSX2; sem ela, usa o Play!,
-que roda sem BIOS. PS1 ou PS2? O app decide pela pasta ("PlayStation 2"), pela extensão (.cso e
-.zso só PS2), pelo `SYSTEM.CNF` da .iso ("BOOT2" = PS2) e pelo tamanho (.chd maior que um CD =
-PS2). Os jogos de PS2 aparecem pelo nome do arquivo (ainda sem banco de dados nem capas). No
-controle da tela, o direcional também move o analógico esquerdo; para o analógico direito, use
-um gamepad. A loja "Baixar jogos" aceita jogos de PS2 (`"console": "ps2"`): aparecem
-só no celular de 64 bits e vão para `Jogos/PlayStation 2`.
+**Nintendo 64.** Os núcleos desenham com OpenGL ES 3 (o LibretroDroid não tem Vulkan): o
+Mupen64Plus-Next usa o GLideN64 e o recompilador dinâmico, em 640x480 (320x240 no modo econômico).
+ROMs nas três ordens de bytes (.z64, .v64, .n64) são identificadas: o CRC é calculado na ordem
+original (`N64Roms`), a mesma do No-Intro. No controle da tela, o analógico direito faz os botões C
+e o Z fica no L2.
+
+**PSP.** O PPSSPP (OpenGL, JIT, resolução 2x; 1x com pulo de quadros no modo econômico) precisa
+dos arquivos dele em `<system>/PPSSPP`: o app baixa `assets/system/PPSSPP.zip` do buildbot do
+libretro uma vez (`PspSystemFiles`). PS1 ou PSP? .iso, .pbp e .chd servem aos dois: o app decide
+pela pasta ("PSP"), pela extensão (.cso só PSP), pela pasta `PSP_GAME`/`UMD_DATA.BIN` da .iso e
+pela CATEGORY do PARAM.SFO do .pbp ("ME" = PS1). O código do jogo (ex.: ULUS-10041) sai do
+UMD_DATA.BIN ou do PARAM.SFO (também dentro do .cso, lendo só os blocos necessários) e é
+procurado no DAT Redump do PSP. O PlayStation 2 foi removido no Beta 1.0.5 (pesado demais nos
+aparelhos testados).
 
 ## Estado do desenvolvimento
 
@@ -120,7 +125,7 @@ Para atualizar, instale o APK novo por cima (os jogos, saves e configurações f
    jogo); os amigos abrem o mesmo botão e a sala aparece sozinha (ou use **Entrar pelo endereço**).
    Quem não tiver o jogo vê um aviso com o nome do jogo e o console que precisa adicionar. O jogo nunca é enviado entre
    os celulares: cada um roda o seu, e só os botões vão pela rede (modo lockstep, portas 45710–45712).
-   Não vale para PlayStation 2.
+   Não vale para PSP.
 
 Quem usava o APK único antigo no celular: instale o app de celular e, se quiser levar os saves,
 use **Configurações → Armazenamento → Fazer backup** no app antigo e **Ajustes → Armazenamento →
@@ -426,18 +431,18 @@ O app responde a cada ação com som, movimento e vibração, como um console:
   (espaços 1–9, com miniatura e data) · Carregar estado (inclui o automático) · Rewind ·
   Voltar 5 segundos · Reiniciar · Inserir ficha (Arcade) · Acelerar (2x/4x/8x) · Shader (CRT,
   LCD, Nítido) · **Proporção** (em todos os núcleos: original, pixel perfeito, 4:3, 16:9, tela
-  inteira; no PS2 com ARMSX2, widescreen real) · **Controles** · Opções do núcleo · Mostrar FPS ·
+  inteira) · **Controles** · Opções do núcleo · Mostrar FPS ·
   **Tirar screenshot** · **Destaque**.
 - **Menu do jogo no celular**: painel lateral com ✕ (fechar) e ← (voltar um passo; o gesto
   Voltar faz o mesmo), atalhos grandes (Continuar, Salvar, Carregar, Screenshot, Sair) e grupos com
   ícones (Jogo, Imagem, Controles, Avançado). Funciona por toque e por gamepad.
 - **Central de controles** (menu do jogo → Controles): "Vale para" este jogo, este console ou
   todos; controle na tela (quando aparece, mover/redimensionar botões sobre o jogo, transparência,
-  tamanho, modelo, direcional, vibração, mira do PS2) e gamepad (conectados, configurar botões,
+  tamanho, modelo, direcional, vibração, mira do N64) e gamepad (conectados, configurar botões,
   restaurar o padrão).
 - **Proporção**: aplicada pelo app no LibretroDroid (`setAspectOverride`), então vale em qualquer
   núcleo; "pixel perfeito" também avisa os núcleos que têm essa opção.
-- **PS2 com dois analógicos** no controle da tela (direcional separado, L3/R3) e **mirar
+- **N64 com dois analógicos** no controle da tela (direcional separado; o direito faz os botões C) e **mirar
   arrastando** na área livre da direita (analógico direito).
 - **Destaque**: enquanto você joga, o app guarda continuamente os últimos 15 s de vídeo (360p,
   24 quadros/s) **e do som do jogo** (~7 MB de memória). O som vem de um "grampo" no motor de
@@ -462,7 +467,7 @@ Categorias à esquerda, opções à direita (nome, descrição e valor atual). T
   quando o valor foi mudado naquele nível, ou "Herdado do global/console". Na lista de valores,
   **Usar o valor herdado** desfaz a personalização.
 - **Vídeo**: filtro (Nenhum, CRT, LCD, Nítido, Suave), proporção (original, pixel perfeito, 4:3,
-  16:9, tela inteira, widescreen real no PS2),
+  16:9, tela inteira),
   mostrar FPS, modo econômico.
 - **Áudio**: som do jogo, latência (baixa/normal), silenciar no menu.
 - **Controles**: controles conectados com perfil (Xbox, PlayStation, 8BitDo, genérico) e porta

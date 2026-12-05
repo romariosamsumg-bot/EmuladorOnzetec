@@ -175,7 +175,7 @@ class SettingsPane(
         choice(AppSettings.TOUCH_DPAD, R.string.set_touch_dpad, R.string.set_touch_dpad_desc)
         choice(AppSettings.TOUCH_STYLE, R.string.set_touch_style, R.string.set_touch_style_desc)
         choice(AppSettings.TOUCH_SIZE, R.string.set_touch_size, R.string.set_touch_size_desc)
-        if (inGlobal || system == com.retroplay.domain.system.SystemRegistry.Ids.PLAYSTATION_2) {
+        if (inGlobal || system == com.retroplay.domain.system.SystemRegistry.Ids.NINTENDO_64) {
             bool(AppSettings.TOUCH_AIM, R.string.set_touch_aim, R.string.set_touch_aim_desc)
         }
         touchLayoutRow()

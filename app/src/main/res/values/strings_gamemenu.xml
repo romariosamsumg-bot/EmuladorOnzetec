@@ -3,7 +3,7 @@
     <string name="aspect_4_3">4:3</string>
     <string name="aspect_16_9">16:9 (esticar)</string>
     <string name="aspect_fill">Tela inteira</string>
-    <string name="aspect_wide">Widescreen real (PS2)</string>
+    <string name="aspect_wide">Widescreen real</string>
     <string name="aspect_original_desc">A proporção que o console usa</string>
     <string name="aspect_pixel_desc">Pixels quadrados, imagem mais nítida</string>
     <string name="aspect_fill_desc">Ocupa a tela toda (pode deformar)</string>
@@ -35,6 +35,6 @@
     <string name="ctl_remap">Configurar botões</string>
     <string name="ctl_remap_desc">Aperte cada botão no gamepad, um por vez</string>
     <string name="ctl_saved">Controles salvos</string>
-    <string name="set_touch_aim">Mirar arrastando (PS2)</string>
+    <string name="set_touch_aim">Mirar arrastando (N64)</string>
     <string name="set_touch_aim_desc">Arrastar o dedo na tela livre move o analógico direito, como mirar e virar a câmera.</string>
 </resources>

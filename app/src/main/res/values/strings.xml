@@ -416,7 +416,6 @@
     <string name="about_help">Manual e ajuda</string>
     <string name="about_help_desc">Como usar cada parte do app, recomendações, dicas e perguntas frequentes.</string>
     <string name="help_qr_body">Aponte a câmera do celular para o código e leia o manual com calma no celular.</string>
-    <string name="ps2_bios_needed">O ARMSX2 precisa da BIOS do PlayStation 2. Coloque a BIOS do seu console (arquivo de 4 MB) em Jogos/BIOS, ou escolha o núcleo Play! nos ajustes do jogo.</string>
     <string name="store_developer_filter">Desenvolvedora</string>
     <string name="store_genre_filter">Estilo de jogo</string>
     <string name="store_all_developers">Todas as desenvolvedoras</string>
@@ -424,4 +423,6 @@
     <string name="store_filter_no_matches">Nenhuma opção encontrada</string>
     <string name="menu_quick_save">Salvar</string>
     <string name="menu_quick_load">Carregar</string>
+    <string name="psp_files_downloading">Baixando os arquivos do PSP (uma vez só, cerca de 10 MB)…</string>
+    <string name="psp_files_failed">Não deu para baixar os arquivos do PSP. Confira a internet e tente de novo.</string>
 </resources>

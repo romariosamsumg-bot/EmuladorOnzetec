@@ -3,7 +3,7 @@
     <string name="aspect_4_3">4:3</string>
     <string name="aspect_16_9">16:9 (estirar)</string>
     <string name="aspect_fill">Pantalla completa</string>
-    <string name="aspect_wide">Panorámico real (PS2)</string>
+    <string name="aspect_wide">Panorámico real</string>
     <string name="aspect_original_desc">La proporción que usa la consola</string>
     <string name="aspect_pixel_desc">Píxeles cuadrados, imagen más nítida</string>
     <string name="aspect_fill_desc">Ocupa toda la pantalla (puede deformar)</string>
@@ -35,6 +35,6 @@
     <string name="ctl_remap">Configurar botones</string>
     <string name="ctl_remap_desc">Pulsa cada botón del mando, uno por vez</string>
     <string name="ctl_saved">Controles guardados</string>
-    <string name="set_touch_aim">Apuntar arrastrando (PS2)</string>
+    <string name="set_touch_aim">Apuntar arrastrando (N64)</string>
     <string name="set_touch_aim_desc">Arrastrar el dedo en la zona libre mueve el stick derecho, para apuntar y girar la cámara.</string>
 </resources>

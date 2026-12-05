@@ -47,8 +47,8 @@ object Netplay {
     fun inputDelayFor(rttMs: Int): Int =
         (ceil((rttMs.coerceAtLeast(0) + 8) / 16.67).toInt() + 1).coerceIn(MIN_DELAY, MAX_DELAY)
 
-    /** Consoles com netplay: os que rodam igual em todos os aparelhos e salvam o estado rápido. */
-    fun supports(system: SystemId): Boolean = system != SystemRegistry.Ids.PLAYSTATION_2
+    /** Consoles com netplay: os que rodam igual em todos os aparelhos e salvam o estado rápido (o PSP não). */
+    fun supports(system: SystemId): Boolean = system != SystemRegistry.Ids.PSP
 
     /** Código da sala (4 dígitos) mostrado na tela para os amigos acharem a sala certa. */
     fun roomCode(random: kotlin.random.Random = kotlin.random.Random.Default): String =

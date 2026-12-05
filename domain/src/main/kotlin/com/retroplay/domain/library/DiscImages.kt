@@ -57,9 +57,6 @@ object DiscImages {
     /** Código do disco numa imagem ISO 9660 (crua de 2352 bytes por setor ou de 2048). */
     fun isoSerial(reader: Reader, fileSize: Long): String? = isoSystemCnf(reader, fileSize)?.let(::bootSerial)
 
-    /** true = disco de PlayStation 2 (o SYSTEM.CNF do PS2 tem "BOOT2 = cdrom0:..."). */
-    fun isPs2SystemCnf(systemCnf: String): Boolean = Regex("^\\s*BOOT2\\s*=", setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE)).containsMatchIn(systemCnf)
-
     /** Texto do SYSTEM.CNF da imagem ISO 9660, ou null se não tem. */
     fun isoSystemCnf(reader: Reader, fileSize: Long): String? {
         val layout = detectLayout(reader, fileSize) ?: return null
@@ -76,6 +73,109 @@ object DiscImages {
     fun bootSerial(systemCnf: String): String? {
         val boot = Regex("BOOT\\s*=\\s*cdrom:?\\\\*([^\\s;]+)", RegexOption.IGNORE_CASE).find(systemCnf)?.groupValues?.get(1) ?: return null
         return normalizeSerial(boot.substringAfterLast('\\').substringAfterLast('/'))
+    }
+
+    // ------------------------------------------------------------------ PSP
+
+    /** true = disco de PSP (UMD): a raiz tem a pasta PSP_GAME ou o arquivo UMD_DATA.BIN. */
+    fun isPspIso(reader: Reader, fileSize: Long): Boolean {
+        val dir = rootDirectory(reader, fileSize) ?: return false
+        return findFile(dir.second, "PSP_GAME") != null || findFile(dir.second, "UMD_DATA.BIN") != null
+    }
+
+    /** Código do jogo num disco de PSP: UMD_DATA.BIN ("ULUS-10041|..."), senão PSP_GAME/PARAM.SFO. */
+    fun pspIsoSerial(reader: Reader, fileSize: Long): String? {
+        val (layout, root) = rootDirectory(reader, fileSize) ?: return null
+        findFile(root, "UMD_DATA.BIN")?.let { (lba, size) ->
+            val text = layout.readSectors(reader, lba.toLong(), 1).copyOf(size.coerceIn(0, 2048)).toString(Charsets.ISO_8859_1)
+            normalizeSerial(text.substringBefore('|'))?.let { return it }
+        }
+        val game = findFile(root, "PSP_GAME") ?: return null
+        val dir = layout.readSectors(reader, game.first.toLong(), (game.second.coerceAtMost(16 * 2048) + 2047) / 2048)
+        val sfo = findFile(dir, "PARAM.SFO") ?: return null
+        val data = layout.readSectors(reader, sfo.first.toLong(), (sfo.second.coerceAtMost(64 * 1024) + 2047) / 2048)
+        return sfoValue(data.copyOf(sfo.second.coerceAtMost(data.size)), "DISC_ID")?.let(::normalizeSerial)
+    }
+
+    /**
+     * .pbp de PSP ou de PS1? O PARAM.SFO diz: CATEGORY "ME" é jogo de PS1 (da PSN); os demais
+     * ("EG", "UG", "MG"…) são de PSP; sem CATEGORY, fica como PS1 (como antes). null = não é um .pbp válido.
+     */
+    fun pbpIsPsp(reader: Reader): Boolean? = pbpSfo(reader)?.let { sfoValue(it, "CATEGORY").let { c -> c != null && c != "ME" } }
+
+    /** Tamanho da ISO original guardada num .cso, ou null se não é um .cso. */
+    fun csoSize(reader: Reader): Long? {
+        val head = reader.read(0, 24)
+        if (head.size < 24 || String(head, 0, 4, Charsets.ISO_8859_1) != "CISO") return null
+        return (le32(head, 8).toLong() and 0xFFFFFFFFL) or (le32(head, 12).toLong() shl 32)
+    }
+
+    /**
+     * Leitor de imagem .cso (ISO compactada em blocos com deflate): entrega os bytes da ISO
+     * original lendo só os blocos pedidos. null = não é um .cso.
+     */
+    fun cso(reader: Reader): Reader? {
+        val head = reader.read(0, 24)
+        if (head.size < 24 || String(head, 0, 4, Charsets.ISO_8859_1) != "CISO") return null
+        val total = le32(head, 8).toLong() and 0xFFFFFFFFL or (le32(head, 12).toLong() shl 32)
+        val block = le32(head, 16)
+        val align = head[21].toInt() and 0xFF
+        if (block !in 2048..(1 shl 20) || total <= 0) return null
+        val blocks = ((total + block - 1) / block).toInt()
+        return Reader { offset, length ->
+            val out = java.io.ByteArrayOutputStream(length)
+            var pos = offset
+            val end = minOf(offset + length, total)
+            while (pos < end) {
+                val index = (pos / block).toInt()
+                if (index >= blocks) break
+                val entries = reader.read(24 + index * 4L, 8)
+                if (entries.size < 8) break
+                val a = le32(entries, 0).toLong() and 0xFFFFFFFFL
+                val b = le32(entries, 4).toLong() and 0xFFFFFFFFL
+                val start = (a and 0x7FFFFFFF) shl align
+                val stop = (b and 0x7FFFFFFF) shl align
+                val raw = reader.read(start, (stop - start).toInt().coerceIn(0, block * 2))
+                val data = if (a and 0x80000000L != 0L) raw else {
+                    val inflater = java.util.zip.Inflater(true)
+                    try {
+                        inflater.setInput(raw)
+                        val buf = ByteArray(block)
+                        var n = 0
+                        while (n < block && !inflater.finished()) {
+                            val got = inflater.inflate(buf, n, block - n)
+                            if (got == 0 && (inflater.needsInput() || inflater.needsDictionary())) break
+                            n += got
+                        }
+                        buf.copyOf(n)
+                    } finally { inflater.end() }
+                }
+                val inBlock = (pos - index.toLong() * block).toInt()
+                val take = minOf(data.size - inBlock, (end - pos).toInt())
+                if (take <= 0) break
+                out.write(data, inBlock, take)
+                pos += take
+            }
+            out.toByteArray()
+        }
+    }
+
+    private fun rootDirectory(reader: Reader, fileSize: Long): Pair<Layout, ByteArray>? {
+        val layout = detectLayout(reader, fileSize) ?: return null
+        val pvd = layout.readSectors(reader, PVD_SECTOR, 1)
+        if (pvd.size < 190) return null
+        val root = pvd.copyOfRange(156, 156 + 34)
+        val rootSize = le32(root, 10).coerceAtMost(64 * 2048)
+        return layout to layout.readSectors(reader, le32(root, 2).toLong(), (rootSize + 2047) / 2048)
+    }
+
+    private fun pbpSfo(reader: Reader): ByteArray? {
+        val head = reader.read(0, 40)
+        if (head.size < 40 || head[0] != 0.toByte() || head[1] != 'P'.code.toByte() || head[2] != 'B'.code.toByte() || head[3] != 'P'.code.toByte()) return null
+        val sfoStart = le32(head, 8).toLong()
+        val len = (le32(head, 12).toLong() - sfoStart).toInt()
+        if (len !in 20..65_536) return null
+        return reader.read(sfoStart, len)
     }
 
     /** Código do disco num .pbp (PSP/PS1 "eboot"): chave DISC_ID do PARAM.SFO. */

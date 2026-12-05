@@ -138,8 +138,8 @@ class VirtualPadModelTest {
     }
 
     @Test
-    fun ps2_dois_analogicos_direcional_e_mira() {
-        val spec = VirtualPadSpecs.forSystem(SystemRegistry.PLAYSTATION_2)
+    fun n64_dois_analogicos_direcional_e_mira() {
+        val spec = VirtualPadSpecs.forSystem(SystemRegistry.NINTENDO_64)
         assertTrue(spec.dualAnalog)
         val m = VirtualPadModel(spec, w, h, aim = true)
         val l = m.leftStick!!
@@ -160,8 +160,8 @@ class VirtualPadModelTest {
         val free = Touch(w * 0.62f, h * 0.55f, startX = w * 0.58f, startY = h * 0.55f)
         assertTrue(m.state(listOf(free)).rx > 0.2f)
         assertEquals(0f, VirtualPadModel(spec, w, h, aim = false).state(listOf(free)).rx)
-        // L3 e R3 estão na tela.
+        // Z (L2) está na tela; sem L3/R3.
         val buttons = m.elements.mapNotNull { it.button }.toSet()
-        assertTrue(RetroPadButton.L3 in buttons && RetroPadButton.R3 in buttons)
+        assertTrue(RetroPadButton.L2 in buttons && RetroPadButton.L3 !in buttons)
     }
 }

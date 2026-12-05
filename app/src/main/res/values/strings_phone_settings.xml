@@ -24,7 +24,7 @@
     <string name="adv_audio_desc">Som por console e latência</string>
     <string name="adv_controls_desc">Botões, turbo, zona morta, atalhos, portas</string>
     <string name="adv_emulation_desc">Núcleo de cada console, rewind, saves, opções do núcleo</string>
-    <string name="adv_bios_desc">Arquivos de sistema do Arcade, PS1 e PS2</string>
+    <string name="adv_bios_desc">Arquivos de sistema do Arcade e PS1</string>
     <string name="adv_library_desc">Verificar pastas, duplicados, reconstruir</string>
     <string name="adv_cores_desc">Baixar e atualizar os motores de emulação</string>
     <string name="adv_interface_desc">Perfis, capas e fileiras da tela inicial</string>

@@ -18,7 +18,7 @@ internal class OfflineGameInfo(private val context: Context, private val online:
     override suspend fun summary(title: String, systemName: String): GameSummary? = lookup(listOf(title), title, systemName)
 
     private suspend fun lookup(names: List<String>, title: String, systemName: String): GameSummary? {
-        if (systemName in setOf("Atari 2600", "PlayStation", "PlayStation 2")) {
+        if (systemName in setOf("Atari 2600", "PlayStation")) {
             val text = withContext(Dispatchers.IO) {
                 val data = synchronized(catalogs) {
                     catalogs.getOrPut(systemName) {
