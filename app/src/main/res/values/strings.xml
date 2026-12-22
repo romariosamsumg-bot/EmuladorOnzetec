@@ -592,5 +592,5 @@
     <plurals name="ago_months"><item quantity="one">há %d mês</item><item quantity="many">há %d meses</item><item quantity="other">há %d meses</item></plurals>
     <plurals name="ago_years"><item quantity="one">há %d ano</item><item quantity="many">há %d anos</item><item quantity="other">há %d anos</item></plurals>
     <string name="set_intro_sound">Vinheta de abertura</string>
-    <string name="set_intro_sound_desc">Som curto ao abrir o app, antes de escolher o perfil. Não toca com o celular no silencioso.</string>
+    <string name="set_intro_sound_desc">Som curto ao abrir o app, antes de escolher o perfil. Segue o volume de mídia, como a música do menu.</string>
 </resources>

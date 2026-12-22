@@ -581,5 +581,5 @@
     <plurals name="ago_months"><item quantity="one">hace %d mes</item><item quantity="many">hace %d meses</item><item quantity="other">hace %d meses</item></plurals>
     <plurals name="ago_years"><item quantity="one">hace %d año</item><item quantity="many">hace %d años</item><item quantity="other">hace %d años</item></plurals>
     <string name="set_intro_sound">Sonido de apertura</string>
-    <string name="set_intro_sound_desc">Sonido corto al abrir la app, antes de elegir el perfil. No suena con el teléfono en silencio.</string>
+    <string name="set_intro_sound_desc">Sonido corto al abrir la app, antes de elegir el perfil. Sigue el volumen multimedia, como la música del menú.</string>
 </resources>

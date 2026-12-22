@@ -572,5 +572,5 @@
     <plurals name="ago_months"><item quantity="one">%d month ago</item><item quantity="other">%d months ago</item></plurals>
     <plurals name="ago_years"><item quantity="one">%d year ago</item><item quantity="other">%d years ago</item></plurals>
     <string name="set_intro_sound">Opening sound</string>
-    <string name="set_intro_sound_desc">Short sound when the app opens, before choosing the profile. Silent when the phone is on silent.</string>
+    <string name="set_intro_sound_desc">Short sound when the app opens, before choosing the profile. Follows the media volume, like the menu music.</string>
 </resources>

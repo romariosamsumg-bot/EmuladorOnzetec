@@ -36,8 +36,9 @@ object IntroSound {
     fun hapticsOn(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("haptics", true)
 
     /**
-     * Toca a vinheta, se ligada. Não toca com os sons da interface desligados, com o celular no
-     * silencioso/vibrar ou com outro app tocando música. Devolve se tocou.
+     * Toca a vinheta, se ligada. Não toca com os sons da interface desligados ou com outro app
+     * tocando música. Segue o volume de mídia, como a música do menu: toca também com o celular no
+     * silencioso ou no vibrar. Devolve se tocou.
      */
     fun play(context: Context): Boolean {
         stop()
@@ -47,7 +48,7 @@ object IntroSound {
         val volume = prefs.getFloat("volume", 0.5f)
         if (!prefs.getBoolean("on", true) || !prefs.getBoolean("sounds", true) || volume <= 0f) return false
         val audio = ctx.getSystemService(AudioManager::class.java)
-        if (audio != null && (audio.ringerMode != AudioManager.RINGER_MODE_NORMAL || audio.isMusicActive)) return false
+        if (audio?.isMusicActive == true) return false
         val mp = runCatching {
             MediaPlayer.create(
                 ctx, R.raw.sfx_intro,

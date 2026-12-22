@@ -10,7 +10,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowMediaPlayer
 
 @RunWith(AndroidJUnit4::class)
 @Config(application = android.app.Application::class)
@@ -30,13 +32,26 @@ class IntroSoundTest {
     }
 
     @Test
-    fun celular_no_silencioso_nao_toca() {
+    fun toca_tambem_no_silencioso_e_no_vibrar() {
+        ShadowMediaPlayer.setMediaInfoProvider { ShadowMediaPlayer.MediaInfo(2000, 0) }
         IntroSound.mirror(context, on = true, sounds = true, volume = 0.5f, haptics = false)
-        context.getSystemService(AudioManager::class.java).ringerMode = AudioManager.RINGER_MODE_VIBRATE
+        val audio = context.getSystemService(AudioManager::class.java)
+        for (mode in listOf(AudioManager.RINGER_MODE_NORMAL, AudioManager.RINGER_MODE_VIBRATE, AudioManager.RINGER_MODE_SILENT)) {
+            audio.ringerMode = mode
+            assertTrue("modo $mode", IntroSound.play(context))
+            assertTrue(IntroSound.holdingMusic)
+        }
+        assertFalse(IntroSound.hapticsOn(context))
+        audio.ringerMode = AudioManager.RINGER_MODE_NORMAL
+    }
+
+    @Test
+    fun outro_app_tocando_musica_nao_toca() {
+        ShadowMediaPlayer.setMediaInfoProvider { ShadowMediaPlayer.MediaInfo(2000, 0) }
+        IntroSound.mirror(context, on = true, sounds = true, volume = 0.5f, haptics = true)
+        shadowOf(context.getSystemService(AudioManager::class.java)).setIsMusicActive(true)
         assertFalse(IntroSound.play(context))
         assertFalse(IntroSound.holdingMusic)
-        assertFalse(IntroSound.hapticsOn(context))
-        context.getSystemService(AudioManager::class.java).ringerMode = AudioManager.RINGER_MODE_NORMAL
     }
 
     @Test

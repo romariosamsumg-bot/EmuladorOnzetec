@@ -4,6 +4,9 @@
 # Use | resumo no fim do cabeçalho para reunir novidades de versões anteriores. [arm64] é exclusivo do celular ARM64.
 # Escreva para o jogador: curto, sem termos técnicos. Até 3 versões e 8 itens aparecem de uma vez.
 
+## 407 | Beta 1.2.94
+- [celular] Vinheta também no silencioso|A vinheta de abertura agora toca mesmo com o celular no silencioso ou no vibrar, como a música do menu. Para não ouvir, baixe o volume de mídia ou desligue em Configurações > Vinheta de abertura.
+
 ## 406 | Beta 1.2.93
 - [tv] Adicionar jogos|O antigo "Transferir jogos" agora se chama "Adicionar jogos", no menu e na tela. Tudo continua no mesmo lugar e funciona igual.
 
