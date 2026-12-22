@@ -158,13 +158,14 @@ fun HomeScreen(
 
     // Onde está o foco. Mover o foco entre os cards só escreve aqui: a tela não se recompõe a
     // cada passo; só o destaque e o fundo mudam, quando o foco para.
-    val focus = remember { HomeFocus() }
+    // Voltando de um jogo, já começa no card em que o foco vai cair (o destaque não passa por outro jogo).
+    val focus = remember { HomeFocus().apply { startAt(memory.lastFocused, state.rows) } }
     val inRows = focus.inRows
     val expanded = !inRows
 
     // O destaque troca só depois de o foco parar (~280 ms): segurar o direcional não pisca nada.
     val heroNow by androidx.compose.runtime.rememberUpdatedState(state.hero)
-    val shown = remember { mutableStateOf(state.hero) }
+    val shown = remember { mutableStateOf(focus.game ?: state.hero) }
     androidx.compose.runtime.LaunchedEffect(focus, animations) {
         androidx.compose.runtime.snapshotFlow { ((if (focus.inRows) focus.game else heroNow) ?: heroNow) to !focus.inRows }
             .collectLatest { (target, exp) ->
@@ -288,6 +289,14 @@ internal class HomeFocus {
         this.index = index
         inRows = true
         moves++
+    }
+
+    /** [key] é a do card na memória de foco: "fileira/jogo". Sem ele na tela, começa no destaque. */
+    fun startAt(key: String?, rows: List<HomeRow>) {
+        val r = rows.indexOfFirst { key != null && key.startsWith(it.type.key + "/") }
+        val games = rows.getOrNull(r)?.games ?: return
+        val i = games.indexOfFirst { "${rows[r].type.key}/${it.id}" == key }
+        if (i >= 0) moved(games[i], r, i)
     }
 }
 

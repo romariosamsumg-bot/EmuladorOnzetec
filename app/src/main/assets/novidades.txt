@@ -4,6 +4,10 @@
 # Use | resumo no fim do cabeçalho para reunir novidades de versões anteriores. [arm64] é exclusivo do celular ARM64.
 # Escreva para o jogador: curto, sem termos técnicos. Até 3 versões e 8 itens aparecem de uma vez.
 
+## 408 | Beta 1.2.95
+- [tv] Tela do jogo arrumada|Ao escolher um jogo, a tela abre inteira, com o nome sem cortes, e não sobe nem desce sozinha quando você anda nos botões.
+- [tv] Entrar e voltar sem piscar|A tela não pisca mais em preto ao abrir um jogo, e a Início volta direto no jogo em que você estava.
+
 ## 407 | Beta 1.2.94
 - [celular] Vinheta também no silencioso|A vinheta de abertura agora toca mesmo com o celular no silencioso ou no vibrar, como a música do menu. Para não ouvir, baixe o volume de mídia ou desligue em Configurações > Vinheta de abertura.
 

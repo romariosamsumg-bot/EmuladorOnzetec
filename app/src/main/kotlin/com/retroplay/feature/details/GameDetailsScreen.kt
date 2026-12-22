@@ -6,9 +6,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.graphics.graphicsLayer
 import com.retroplay.ui.components.flyFrom
-import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.ui.focus.onFocusChanged
-import kotlinx.coroutines.launch
+import com.retroplay.ui.components.keepWhole
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import android.text.format.DateUtils
@@ -196,8 +194,8 @@ fun GameDetailsScreen(
     fetching: Boolean = false,
     /** "Não é esse jogo?"; null = sem a opção (arcade). */
     onMatch: (() -> Unit)? = null,
-    /** "Mais como este": jogos parecidos (com o console de cada um). */
-    similar: List<Pair<Game, GameSystem>> = emptyList(),
+    /** "Mais como este": jogos parecidos (com o console de cada um); null = ainda procurando. */
+    similar: List<Pair<Game, GameSystem>>? = emptyList(),
     /** Abre outro jogo (da fileira "Mais como este"); null = sem a fileira. */
     onOpenGame: ((Game) -> Unit)? = null,
 ) {
@@ -240,19 +238,26 @@ fun GameDetailsScreen(
         val padH = if (small) 20.dp else 34.dp
         val poster = (maxWidth * .26f).coerceAtMost(262.dp)
         // Estilo cinema: a primeira tela é o jogo; "Mais como este" aparece na beirada de baixo,
-        // avisando que a página continua.
-        val peek = if (similar.isNotEmpty() && onOpenGame != null) MorePeek else 0.dp
+        // avisando que a página continua. O espaço é o mesmo antes de a fileira carregar (e sem ela
+        // aparecem as cenas): nada muda de lugar depois que a tela abriu.
+        val showMore = onOpenGame != null && similar?.isEmpty() != true
+        val peek = if (onOpenGame != null) MorePeek else 0.dp
         val heroHeight = (maxHeight - peek).coerceAtLeast(300.dp)
         val posterHeight = minOf(heroHeight * .7f, 310.dp)
         Box(Modifier.fillMaxSize().then(revealed)) { DetailArt(game, system, colors.background, true) }
         val scroll = rememberScrollState()
-        val scope = androidx.compose.runtime.rememberCoroutineScope()
-        val moreView = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+        val viewport = constraints.maxHeight
+        val margin = with(androidx.compose.ui.platform.LocalDensity.current) { 20.dp.roundToPx() }
+        // As fileiras (horizontais) continuam com a rolagem de antes; só a página muda.
+        val rowScroll = androidx.compose.foundation.gestures.LocalBringIntoViewSpec.current
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides com.retroplay.ui.components.MinimalScroll,
+        ) {
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = heroHeight)
-                    // Voltando o foco para cima (botões, resumo), a página volta inteira para o topo.
-                    .onFocusChanged { if (it.hasFocus && scroll.value > 0) scope.launch { scroll.animateScrollTo(0) } }
+                    // Foco nos botões ou no resumo: a página fica (ou volta) inteira no topo.
+                    .keepWhole(viewport)
                     .padding(start = padH, end = padH, top = if (small) 16.dp else 26.dp, bottom = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(if (small) 18.dp else 40.dp),
@@ -357,14 +362,14 @@ fun GameDetailsScreen(
                     .padding(start = padH, end = padH, top = 6.dp, bottom = 30.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                if (peek > 0.dp && onOpenGame != null) Column(
-                    Modifier.fillMaxWidth()
-                        .bringIntoViewRequester(moreView)
-                        // Com o foco na fileira, ela aparece inteira (título, capas e o nome embaixo).
-                        .onFocusChanged { if (it.hasFocus) scope.launch { moreView.bringIntoView() } },
+                if (showMore) Column(
+                    // Com o foco na fileira, ela aparece inteira (título, capas e o nome embaixo).
+                    Modifier.fillMaxWidth().keepWhole(viewport),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(stringResource(R.string.details_more_like_this), style = type.titleMedium, modifier = Modifier.testTag("details_more_title"))
+                    if (similar == null) Spacer(Modifier.height(MoreLoading))
+                    else androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides rowScroll) {
                     androidx.compose.foundation.lazy.LazyRow(
                         Modifier.fillMaxWidth().testTag("details_more"),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -372,11 +377,13 @@ fun GameDetailsScreen(
                     ) {
                         items(similar.size, key = { similar[it].first.id }) { i ->
                             val (g, sys) = similar[i]
-                            com.retroplay.ui.components.GameCard(sys, g, g.title, onClick = { onOpenGame(g) },
+                            com.retroplay.ui.components.GameCard(sys, g, g.title, onClick = { onOpenGame?.invoke(g) },
                                 width = 104.dp, testTag = "more_${g.id}")
                         }
                     }
+                    }
                 }
+                Column(Modifier.keepWhole(viewport, margin), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text(stringResource(R.string.details_scenes), style = type.titleSmall)
                 Row(Modifier.fillMaxWidth().testTag("details_scenes"), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     MediaTile(scenes.firstOrNull()?.let { CoverUrls.url(system, game, it) }, true,
@@ -385,9 +392,10 @@ fun GameDetailsScreen(
                         MediaTile(CoverUrls.url(system, game, t), false, Modifier.weight(1f).height(if (small) 90.dp else 112.dp)) { scene = t }
                     }
                 }
+                }
                 // "Você sabia?": curiosidade da Revista, com a matéria que conta mais.
                 if (didYouKnow != null) {
-                    Column(Modifier.padding(top = 6.dp).testTag("details_trivia")) {
+                    Column(Modifier.keepWhole(viewport, margin).padding(top = 6.dp).testTag("details_trivia")) {
                         Text(stringResource(R.string.magazine_did_you_know), style = type.titleSmall, color = colors.primary)
                         Text(didYouKnow.text, style = type.bodyLarge, modifier = Modifier.padding(top = 2.dp))
                         val articleId = didYouKnow.articleId
@@ -399,6 +407,7 @@ fun GameDetailsScreen(
                     }
                 }
                 // Selo de compatibilidade e "Como rodou?" (o relato do jogador vira o selo do jogo).
+                Column(Modifier.keepWhole(viewport, margin), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text(
                     listOfNotNull(stringResource(R.string.compat_title), compat?.let { compatText(it) }).joinToString(" · "),
                     style = type.titleSmall, color = colors.onSurfaceVariant,
@@ -412,7 +421,9 @@ fun GameDetailsScreen(
                         else OutlinedButton(onClick = { onRate(level) }, modifier = Modifier.testTag(tag)) { Text(stringResource(compatLabel(level))) }
                     }
                 }
+                }
             }
+        }
         }
     }
     scene?.let { selected ->
@@ -659,6 +670,8 @@ private fun MediaTile(url:String?, trailer:Boolean, modifier:Modifier, click:()-
 
 /** Quanto da fileira "Mais como este" aparece embaixo da primeira tela. */
 private val MorePeek = 112.dp
+/** Lugar guardado para as capas de "Mais como este" enquanto a fileira carrega (maior que a beirada). */
+private val MoreLoading = 170.dp
 private const val REVEAL_DELAY_MS = 90L
 private const val REVEAL_MS = 320
 

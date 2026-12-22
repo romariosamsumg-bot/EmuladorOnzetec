@@ -86,6 +86,8 @@ private val ItemHeight = 44.dp
 
 /** Espaço entre os blocos do menu (o olho separa os grupos sem precisar de linhas). */
 private val GroupGap = 14.dp
+/** Quanto a tela anterior espera, no máximo, a do jogo carregar. */
+private const val OpenGameHoldMs = 250
 
 /**
  * Menu lateral da TV em blocos: achar e jogar; jogar com amigos e trazer jogos; ajustes.
@@ -276,7 +278,12 @@ fun RetroPlayShell(
                 // inteiras (cada uma com fundo, capas e degradês) eram desenhadas juntas e
                 // semitransparentes durante a troca: o dobro de trabalho justo ao mudar de aba.
                 enterTransition = { fadeIn(tween(150)) },
-                exitTransition = { fadeOut(snap()) },
+                // Abrindo um jogo pelo cartão, a tela anterior fica parada atrás até a do jogo carregar
+                // (a do jogo tem fundo próprio e cobre tudo): sem isso a tela piscava preta.
+                exitTransition = {
+                    val opening = targetState.destination.hasRoute<GameDetailsRoute>() && !initialState.destination.hasRoute<GameDetailsRoute>()
+                    if (opening && com.retroplay.ui.components.FlyingCover.pending()) fadeOut(snap(delayMillis = OpenGameHoldMs)) else fadeOut(snap())
+                },
                 popEnterTransition = { fadeIn(tween(150)) },
                 popExitTransition = { fadeOut(snap()) },
             ) {
@@ -284,7 +291,7 @@ fun RetroPlayShell(
                     HomeEntry(
                         onOpenTransfer = { navController.navigateTopLevel(TopLevelDestination.TRANSFER) },
                         onOpenConsole = { navController.navigate(ConsoleDetailRoute(it.id.value)) },
-                        onOpenGame = { navController.navigate(GameDetailsRoute(it.id)) },
+                        onOpenGame = { navController.navigate(GameDetailsRoute(it.id)) { launchSingleTop = true } },
                     )
                 }
                 composable<com.retroplay.navigation.MagazineRoute> {
@@ -302,14 +309,14 @@ fun RetroPlayShell(
                 composable<com.retroplay.navigation.ArticleRoute> { entry ->
                     com.retroplay.feature.magazine.ArticleScreen(entry.toRoute<com.retroplay.navigation.ArticleRoute>().id)
                 }
-                composable<SearchRoute> { SearchScreen(onOpenGame = { navController.navigate(GameDetailsRoute(it.id)) }) }
+                composable<SearchRoute> { SearchScreen(onOpenGame = { navController.navigate(GameDetailsRoute(it.id)) { launchSingleTop = true } }) }
                 composable<LibraryRoute> {
                     com.retroplay.feature.library.LibraryEntry(
-                        onOpenGame = { navController.navigate(GameDetailsRoute(it.id)) },
+                        onOpenGame = { navController.navigate(GameDetailsRoute(it.id)) { launchSingleTop = true } },
                         onOpenConsole = { navController.navigate(ConsoleDetailRoute(it.id.value)) },
                     )
                 }
-                composable<ConsoleDetailRoute> { ConsoleEntry(onOpenGame = { navController.navigate(GameDetailsRoute(it.id)) }) }
+                composable<ConsoleDetailRoute> { ConsoleEntry(onOpenGame = { navController.navigate(GameDetailsRoute(it.id)) { launchSingleTop = true } }) }
                 composable<GameDetailsRoute>(
                     // Com a capa "voando" do cartão, a tela entra na hora: a transição é a capa
                     // (e o resto da página aparece suave enquanto ela voa).
@@ -328,13 +335,13 @@ fun RetroPlayShell(
                 }
                 composable<FavoritesRoute> {
                     FavoritesScreen(
-                        onOpenGame = { navController.navigate(GameDetailsRoute(it.id)) },
+                        onOpenGame = { navController.navigate(GameDetailsRoute(it.id)) { launchSingleTop = true } },
                         onBrowse = { navController.navigateTopLevel(TopLevelDestination.LIBRARY) },
                     )
                 }
                 composable<TransferRoute> { TransferScreen(onOpenStore = { navController.navigate(com.retroplay.navigation.StoreRoute) }) }
                 composable<com.retroplay.navigation.StoreRoute> {
-                    com.retroplay.feature.store.StoreScreen(onOpenGame = { navController.navigate(GameDetailsRoute(it)) })
+                    com.retroplay.feature.store.StoreScreen(onOpenGame = { navController.navigate(GameDetailsRoute(it)) { launchSingleTop = true } })
                 }
                 composable<com.retroplay.navigation.NetplayRoute> {
                     com.retroplay.feature.netplay.NetplayScreen(onAddGames = { navController.navigateTopLevel(TopLevelDestination.TRANSFER) })
@@ -343,7 +350,7 @@ fun RetroPlayShell(
                 composable<com.retroplay.navigation.MyProfileRoute> {
                     com.retroplay.feature.profiles.MyProfileEntry(
                         onSwitchProfile = { onSwitchProfile?.invoke() },
-                        onOpenGame = { navController.navigate(GameDetailsRoute(it.id)) },
+                        onOpenGame = { navController.navigate(GameDetailsRoute(it.id)) { launchSingleTop = true } },
                         // Mídia agora mora em "Meu perfil": Voltar volta para o perfil.
                         onOpenMedia = { navController.navigate(com.retroplay.navigation.MediaRoute) { launchSingleTop = true } },
                     )

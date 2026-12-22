@@ -172,6 +172,76 @@ class DetailsCinemaTest {
         }
     }
 
+    /** Aparelho de TV de verdade: o Android puxa o item em foco para ~30% da altura da tela. */
+    private fun realTv() =
+        org.robolectric.Shadows.shadowOf(compose.activity.packageManager).setSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK, true)
+
+    @Test
+    fun na_tv_a_ficha_abre_no_topo_e_nao_se_mexe_ao_andar_nos_botoes() {
+        realTv()
+        waitFor("hero_play")
+        press(Key.DirectionDown)
+        press(Key.DirectionDown)
+        compose.mainClock.autoAdvance = false
+        press(Key.DirectionCenter, advance = 16)
+        // Quadro a quadro: desde que aparece, o título não sai do lugar (nem quando "Mais como este" chega).
+        val tops = mutableListOf<Float>()
+        fun shows(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        repeat(120) {
+            compose.mainClock.advanceTimeByFrame()
+            // Nunca uma tela vazia no meio, nem o foco passando pelo menu lateral.
+            assertTrue("tela vazia no quadro $it", shows("screen_home") || shows("details_title"))
+            assertTrue("foco no quadro $it: ${focusedTags()}", focusedTags().none { t -> t.startsWith("nav_") })
+            compose.onAllNodesWithTag("details_title", useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()?.let { tops += it.positionInRoot.y }
+        }
+        compose.mainClock.autoAdvance = true
+        waitFor("details_more")
+        tops += compose.onNodeWithTag("details_title", useUnmergedTree = true).fetchSemanticsNode().positionInRoot.y
+        assertEquals("posições do título: ${tops.distinct()}", 1, tops.distinct().size)
+        screenshot("41_ficha_na_tv")
+        val system = bounds("details_system")
+        assertTrue("console cortado: $system", system.height > 0f && system.top >= 0f)
+        node("details_play").assertIsFocused()
+        for (tag in listOf("details_favorite", "details_options", "details_completed")) {
+            press(Key.DirectionRight)
+            node(tag).assertIsFocused()
+            assertEquals(tag, tops.last(), node("details_title").fetchSemanticsNode().positionInRoot.y, 0.5f)
+        }
+        // ↓ até "Mais como este": a fileira aparece inteira, com o título dela.
+        repeat(4) { if (focusedTags().none { it.startsWith("more_") }) press(Key.DirectionDown, advance = 900) }
+        val more = focusedTags().first { it.startsWith("more_") }
+        screenshot("42_ficha_na_tv_mais_como_este")
+        assertTrue(bounds("details_more_title").height > 0f)
+        assertTrue(bounds("${more}_title").bottom <= compose.onRoot().fetchSemanticsNode().boundsInRoot.bottom)
+        press(Key.DirectionDown, advance = 900)
+        screenshot("43_ficha_na_tv_cenas")
+        repeat(4) { if (focusedTags().none { it.startsWith("details_") && it != "details_trailer" }) press(Key.DirectionUp, advance = 900) }
+        assertEquals(tops.last(), node("details_title").fetchSemanticsNode().positionInRoot.y, 0.5f)
+    }
+
+    @Test
+    fun ao_voltar_a_inicio_ja_mostra_o_jogo_que_estava_escolhido() {
+        waitFor("hero_play")
+        press(Key.DirectionDown)
+        press(Key.DirectionDown)
+        node("card_favorites/3").assertIsFocused()
+        press(Key.DirectionCenter)
+        waitFor("details_title")
+        compose.mainClock.autoAdvance = false
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        val titles = mutableSetOf<String>()
+        repeat(60) {
+            compose.mainClock.advanceTimeByFrame()
+            listOf("hero_title", "focus_title").flatMap { compose.onAllNodesWithTag(it, useUnmergedTree = true).fetchSemanticsNodes() }.forEach { n ->
+                titles += n.config.getOrElseNullable(SemanticsProperties.Text) { null }.orEmpty().joinToString("")
+            }
+        }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(setOf("Sonic The Hedgehog"), titles)
+        node("card_favorites/3").assertIsFocused()
+    }
+
     @Test
     fun voo_so_vale_para_o_mesmo_jogo_e_uma_vez() {
         val r = Rect(10f, 10f, 110f, 150f)

@@ -223,18 +223,19 @@ class GameDetailsViewModel @Inject constructor(
     /**
      * "Mais como este": os jogos da biblioteca mais parecidos pela ficha (mesma série, gênero ou
      * empresa). Só refaz quando muda a ficha deste jogo, a biblioteca ou "esconder não identificados".
+     * Null enquanto carrega (a tela guarda o lugar da fileira).
      */
-    val similar: StateFlow<List<Pair<Game, GameSystem>>> by lazy {
+    val similar: StateFlow<List<Pair<Game, GameSystem>>?> by lazy {
         val target = state.map { (it as? DetailsState.Ready)?.game }
             .distinctUntilChanged { a, b -> similarKey(a) == similarKey(b) }
         val hide = settings.snapshots.map { it.value(AppSettings.HIDE_UNIDENTIFIED) }.distinctUntilChanged()
         kotlinx.coroutines.flow.combine(target, library.observeAll().distinctUntilChanged(), hide) { game, all, hidden ->
-            if (game == null) emptyList()
+            if (game == null) null
             else com.retroplay.domain.library.SimilarGames.find(game, all.visible(hidden))
                 .mapNotNull { g -> g.systemId?.let { catalog.byId(it) }?.let { g to it } }
         }
             .flowOn(Dispatchers.Default)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     }
 
     private fun similarKey(g: Game?) = g?.let { listOf(it.id, it.title, it.genre, it.developer, it.year, it.players, it.systemId) }
