@@ -34,7 +34,11 @@ import com.retroplay.feature.game.session.GameMenu
 import com.retroplay.feature.game.session.GameMenuActions
 import com.retroplay.feature.game.session.GameMenuState
 import com.retroplay.feature.game.session.MenuPage
+import com.retroplay.feature.game.session.CheatsState
+import com.retroplay.feature.game.session.CheatsStatus
+import com.retroplay.domain.cheats.Cheat
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -70,7 +74,7 @@ class GameMenuTest {
         override fun rewindSeconds() { calls += "rewind5" }
         override fun openChoice(id: String) {
             calls += "choice:$id"
-            val back = if (id == "aspect" || id == "shader") MenuPage.MAIN else MenuPage.CONTROLS
+            val back = if (id == "aspect" || id == "shader" || id == "graphics") MenuPage.MAIN else MenuPage.CONTROLS
             val options = if (id == "aspect") AspectChoice.entries.map { it.key to it.name } else listOf("a" to "A", "b" to "B")
             update { copy(page = MenuPage.CHOICE, choice = MenuChoice(id, id, options, options.first().first, back)) }
         }
@@ -81,7 +85,20 @@ class GameMenuTest {
         override fun toggleFps() { calls += "fps" }
         override fun screenshot() { calls += "shot" }
         override fun exit() { calls += "exit" }
+        override fun toggleDualShock() { calls += "dualshock"; update { copy(dualShock = dualShock?.not()) } }
         override fun saveHighlight(seconds: Int) { calls += "highlight:$seconds" }
+        override fun downloadCheats() {
+            calls += "cheats:download"
+            update { copy(cheats = CheatsState(CheatsStatus.READY, SAMPLE_CHEATS)) }
+        }
+        override fun toggleCheat(index: Int) {
+            calls += "cheat:$index"
+            update { copy(cheats = cheats!!.copy(list = cheats!!.list.mapIndexed { i, c -> if (i == index) c.copy(enabled = !c.enabled) else c })) }
+        }
+        override fun cheatsAllOff() {
+            calls += "cheats:off"
+            update { copy(cheats = cheats!!.copy(list = cheats!!.list.map { it.copy(enabled = false) })) }
+        }
     }
 
     private fun show(
@@ -91,13 +108,15 @@ class GameMenuTest {
         highlightSeconds: Int = 0,
         mobile: Boolean = false,
         controls: ControlsState = ControlsState(),
+        cheats: CheatsState? = null,
+        dualShock: Boolean? = null,
     ) {
         compose.setContent {
             var state by remember {
                 mutableStateOf(
                     GameMenuState(
                         "Super Mario World", system, slots = slots, aspect = aspect, highlightSeconds = highlightSeconds, highlightsOn = true,
-                        mobile = mobile, focusFirst = !mobile, controls = controls,
+                        mobile = mobile, focusFirst = !mobile, controls = controls, cheats = cheats, dualShock = dualShock,
                     ),
                 )
             }
@@ -130,16 +149,66 @@ class GameMenuTest {
     fun menu_principal_por_dpad_e_voltar_continua() {
         show(SystemRegistry.SNES)
         node("menu_resume").assertIsFocused()
+        // "Sair" é a primeira opção da lista (acima de "Continuar"), a um ↑ de distância.
+        assertTrue(node("menu_exit").fetchSemanticsNode().boundsInRoot.top < node("menu_resume").fetchSemanticsNode().boundsInRoot.top)
+        screenshot("tv_game")
+        press(Key.DirectionUp)
+        node("menu_exit").assertIsFocused()
+        press(Key.DirectionDown)
+        node("menu_resume").assertIsFocused()
         node("menu_load").assertIsNotEnabled() // sem saves
         press(Key.DirectionDown)
         node("menu_save").assertIsFocused()
         // "Carregar" desabilitado é pulado pelo D-pad.
         press(Key.DirectionDown)
-        node("menu_rewind").assertIsFocused()
+        node("menu_screenshot").assertIsFocused()
         press(Key.DirectionCenter)
         node("menu_coin").assertDoesNotExist() // ficha só no Neo Geo
         back()
-        assertEquals(listOf("rewind", "resume"), calls)
+        assertEquals(listOf("shot", "resume"), calls)
+    }
+
+    @Test
+    fun trapacas_baixa_a_lista_e_liga_pelo_controle() {
+        show(SystemRegistry.SNES, cheats = CheatsState())
+        compose.onNodeWithTag("menu_list").performScrollToNode(androidx.compose.ui.test.hasTestTag("menu_cheats"))
+        node("menu_cheats").performClick()
+        compose.waitForIdle()
+        node("cheats_download").assertIsFocused()
+        compose.onNodeWithTag("cheats_message").assertTextContains("banco aberto do libretro", substring = true)
+        press(Key.DirectionCenter)
+        node("cheat_0").assertIsFocused()
+        node("cheats_all_off").assertDoesNotExist()
+        press(Key.DirectionDown)
+        press(Key.DirectionCenter)
+        compose.onNodeWithTag("cheat_1").assertTextContains("Ligado", substring = true)
+        node("cheats_all_off").assertExists()
+        screenshot("69_trapacas_tv")
+        back()
+        compose.onNodeWithTag("menu_cheats").assertTextContains("1 ligada", substring = true)
+        assertEquals(listOf("page:CHEATS", "cheats:download", "cheat:1", "page:MAIN"), calls)
+    }
+
+    @Test
+    fun trapacas_no_celular_e_desligar_todas() {
+        show(SystemRegistry.SNES, mobile = true, cheats = CheatsState(CheatsStatus.READY, SAMPLE_CHEATS.mapIndexed { i, c -> c.copy(enabled = i == 0) }))
+        compose.onNodeWithTag("menu_list").performScrollToNode(androidx.compose.ui.test.hasTestTag("menu_cheats"))
+        compose.onNodeWithTag("menu_cheats").assertTextContains("1 ligada", substring = true)
+        node("menu_cheats").performClick()
+        compose.waitForIdle()
+        node("cheat_2").performClick()
+        compose.waitForIdle()
+        screenshot("70_trapacas_celular")
+        node("cheats_all_off").performClick()
+        compose.waitForIdle()
+        node("cheats_all_off").assertDoesNotExist()
+        assertEquals(listOf("page:CHEATS", "cheat:2", "cheats:off"), calls)
+    }
+
+    @Test
+    fun sem_trapacas_no_fliperama_e_jogando_com_amigos() {
+        show(SystemRegistry.ARCADE)
+        node("menu_cheats").assertDoesNotExist()
     }
 
     @Test
@@ -156,7 +225,7 @@ class GameMenuTest {
         press(Key.DirectionCenter)
         assertEquals(listOf("page:SAVE", "save:1"), calls)
         back()
-        node("menu_resume").assertExists()
+        node("menu_save").assertIsFocused()
     }
 
     @Test
@@ -196,7 +265,7 @@ class GameMenuTest {
         node("opt_aspect_original").assertIsFocused()
         node("opt_aspect_fill").performClick()
         back()
-        node("menu_resume").assertExists()
+        node("menu_aspect").assertIsFocused()
         assertEquals(listOf("choice:aspect", "choose:aspect=fill", "page:MAIN"), calls)
     }
 
@@ -230,10 +299,13 @@ class GameMenuTest {
         node("menu_controls").performClick()
         compose.waitForIdle()
         compose.onNodeWithTag("ctl_scope").assertTextContains("Este console", substring = true)
+        node("controls_tab_2").performClick()
+        compose.onNodeWithTag("controls_page").performScrollToNode(androidx.compose.ui.test.hasTestTag("ctl_edit"))
         node("ctl_edit").performClick()
         compose.onNodeWithTag("controls_page").performScrollToNode(androidx.compose.ui.test.hasTestTag("ctl_aim"))
         node("ctl_aim").performClick()
         screenshot("53_central_controles")
+        node("controls_tab_0").performClick()
         compose.onNodeWithTag("controls_page").performScrollToNode(androidx.compose.ui.test.hasTestTag("ctl_gamepad"))
         node("ctl_gamepad").performClick()
         compose.waitForIdle()
@@ -242,6 +314,7 @@ class GameMenuTest {
         node("ctl_remap_reset").assertIsNotEnabled() // nada remapeado
         back()
         node("controls_page").assertExists()
+        compose.onNodeWithTag("controls_page").performScrollToNode(androidx.compose.ui.test.hasTestTag("ctl_pad"))
         node("ctl_pad").performClick()
         compose.waitForIdle()
         node("choice_pad_mode").assertExists()
@@ -270,7 +343,7 @@ class GameMenuTest {
         press(Key.DirectionCenter)
         assertEquals(listOf("page:HIGHLIGHT", "highlight:10"), calls)
         back()
-        node("menu_resume").assertExists()
+        node("menu_highlight").assertIsFocused()
     }
 
     @Test
@@ -280,5 +353,30 @@ class GameMenuTest {
         node("menu_highlight").performClick()
         compose.waitForIdle()
         node("highlight_5").assertIsNotEnabled()
+    }
+
+    private companion object {
+        val SAMPLE_CHEATS = listOf(
+            Cheat("Vidas infinitas", "7E0DBE:63"),
+            Cheat("Capa sempre", "7E0019:02"),
+            Cheat("Moedas no máximo", "7E0DBF:63"),
+        )
+    }
+
+    @Test
+    fun ps1_liga_e_desliga_os_analogicos_como_o_botao_analog() {
+        show(SystemRegistry.PLAYSTATION, dualShock = true)
+        compose.onNodeWithTag("menu_list").performScrollToNode(androidx.compose.ui.test.hasTestTag("menu_dualshock"))
+        compose.onNodeWithTag("menu_dualshock").assertTextContains("Ligado", substring = true)
+        node("menu_dualshock").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("menu_dualshock").assertTextContains("Desligado", substring = true)
+        assertEquals(listOf("dualshock"), calls)
+    }
+
+    @Test
+    fun analogicos_so_aparecem_no_ps1() {
+        show(SystemRegistry.SNES)
+        node("menu_dualshock").assertDoesNotExist()
     }
 }

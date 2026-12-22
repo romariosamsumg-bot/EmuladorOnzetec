@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ps2_bios_needed">O ARMSX2 precisa da BIOS do PlayStation 2. Coloque a BIOS do seu console (arquivo de 4 MB) em Jogos/BIOS, ou abra no Play!, que roda sem ela.</string>
+    <string name="ps2_hot">O aparelho esquentou. Reduzi a qualidade gráfica.</string>
+    <string name="ps2_cool">O aparelho esfriou. Restaurei o perfil da partida.</string>
+    <string name="ps2_chd_tip">Dica: jogos de PS2 em CHD ocupam menos espaço e carregam mais rápido que em ISO</string>
+    <string name="set_ps2_quality">Modo de jogo</string>
+    <string name="set_ps2_quality_desc">Original é o padrão. Os ajustes são aplicados ao continuar a partida, conforme o suporte do jogo.</string>
+    <string name="ps2_quality_auto">Automático</string>
+    <string name="ps2_quality_light">Levíssimo</string>
+    <string name="ps2_quality_balanced">Equilibrada</string>
+    <string name="ps2_quality_beautiful">Mais bonita</string>
+    <string name="set_ps2_renderer">Motor de vídeo do PS2</string>
+    <string name="set_ps2_renderer_desc">Vulkan costuma ser mais rápido. Automático usa Vulkan quando o aparelho aguenta e volta para OpenGL sozinho se der problema.</string>
+    <string name="ps2_renderer_auto">Automático</string>
+    <string name="ps2_renderer_vulkan">Vulkan</string>
+    <string name="ps2_renderer_opengl">OpenGL</string>
+    <string name="ps2_vulkan_fallback">O Vulkan não funcionou neste aparelho. O jogo vai abrir em OpenGL.</string>
+    <string name="ps2_vulkan_forced_failed">O Vulkan não funcionou neste aparelho. Em Configurações do PS2, troque o Motor de vídeo para Automático ou OpenGL.</string>
+    <string name="ps2_effects_first">Primeira vez deste jogo: o PS2 está montando os efeitos visuais e pode engasgar um pouco no começo. Das próximas vezes eles vêm prontos da memória.</string>
+    <string name="ps2_learn_down">O jogo ficou lento. Ajustei os gráficos do PS2 para esta partida.</string>
+    <string name="set_ps2_effects">Memória de efeitos do PS2</string>
+    <string name="set_ps2_effects_desc">Efeitos visuais já montados ficam guardados, mesmo depois de atualizar o app. Toque para apagar (só se algum jogo mostrar imagem errada).</string>
+    <string name="ps2_effects_cleared">Memória de efeitos apagada. Os jogos montam os efeitos de novo na próxima vez.</string>
+    <string name="set_ps2_learn_reset">Recomeçar o ajuste automático</string>
+    <string name="set_ps2_learn_reset_desc">No modo Automático, o app aprende a velocidade de cada jogo neste aparelho. Toque para esquecer e medir de novo.</string>
+    <string name="ps2_learn_forgotten">Ajustes aprendidos apagados. O app mede de novo ao jogar.</string>
+    <string name="ps2_no_rewind">Voltar no tempo fica desligado no PS2: cada ponto de volta é o console inteiro e deixaria o jogo lento. Use os estados salvos.</string>
+    <string name="ps2_original">Original</string>
+    <string name="ps2_enhanced">Gráficos altos</string>
+    <string name="ps2_auto_hint">Combina os ajustes da loja com o que o aparelho aprende ao jogar.</string>
+    <string name="ps2_original_hint">Resolução original (1×) e ritmo padrão do console.</string>
+    <string name="ps2_enhanced_hint">Imagem mais nítida em até 2×. Pode consumir mais bateria e reduzir a fluidez.</string>
+    <string name="ps2_light_hint">Resolução nativa, sem filtros e sem corte de ciclos. Limita a saída de vídeo ao iniciar.</string>
+    <string name="ps2_inherit_mode">Usar padrão do console (%1$s)</string>
+    <string name="ps2_low_hint">Economia de bateria ativa. A resolução fica em 1×.</string>
+    <string name="ps2_mode_failed">Não foi possível salvar. Tente novamente.</string>
+    <string name="quality_max">Gráficos máximos</string>
+    <string name="quality_max_hint">Resolução 4× para aparelhos potentes. Se ficar lento, escolha Gráficos altos.</string>
+    <string name="psp_high_hint">Resolução 3× para melhorar os detalhes em 3D.</string>
+    <string name="ps1_max_hint">Dobra a resolução 3D quando o núcleo oferece suporte. Se houver falhas visuais, use Original.</string>
+    <string name="quality_light_hint">Resolução nativa sem pular quadros. Inicia sem filtros, Destaques ou retrocesso.</string>
+    <string name="quality_auto_hint">Segue os ajustes de imagem e a capacidade do aparelho.</string>
+    <string name="quality_next">Ajuste salvo. O emulador não confirmou a mudança durante a partida.</string>
+    <string name="quality_suggestion">Para uma imagem mais nítida, experimente\n%1$s  ›  %2$s</string>
+    <string name="quality_slow">O jogo está lento. Experimente %1$s › %2$s.</string>
+</resources>

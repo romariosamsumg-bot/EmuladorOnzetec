@@ -19,6 +19,9 @@
 
 #include <EGL/egl.h>
 
+#include <algorithm>
+#include <chrono>
+#include <cmath>
 #include <string>
 #include <utility>
 #include <vector>
@@ -35,6 +38,7 @@
 #include "fpssync.h"
 #include "input.h"
 #include "rumble.h"
+#include "cheevos.h"
 #include "shadermanager.h"
 #include "utils/javautils.h"
 #include "environment.h"
@@ -45,6 +49,7 @@
 #include "utils/rect.h"
 #include "errorcodes.h"
 #include "vfs/vfs.h"
+#include "vulkanbridge.h"
 
 namespace libretrodroid {
 
@@ -148,7 +153,10 @@ void LibretroDroid::setControllerType(unsigned int port, unsigned int type) {
 bool LibretroDroid::unserializeState(int8_t *data, size_t size) {
     std::lock_guard<std::mutex> lock(coreLock);
 
-    return core->retro_unserialize(data, size);
+    const bool loaded = core->retro_unserialize(data, size);
+    // Conquistas: o progresso parcial (contagens, "segure por N quadros") recomeça do estado.
+    if (loaded) Cheevos::get().stateLoaded();
+    return loaded;
 }
 
 JNIEXPORT jboolean JNICALL LibretroDroid::unserializeSRAM(int8_t* data, size_t size) {
@@ -202,7 +210,8 @@ void LibretroDroid::onSurfaceCreated() {
         Environment::getInstance().isUseDepth(),
         Environment::getInstance().isUseStencil(),
         openglESVersion,
-        Environment::getInstance().getPixelFormat()
+        Environment::getInstance().getPixelFormat(),
+        VulkanBridge::get().isRequested()
     };
 
     auto newVideo = new Video(
@@ -218,6 +227,16 @@ void LibretroDroid::onSurfaceCreated() {
     );
 
     video = std::unique_ptr<Video>(newVideo);
+
+    // Onzetec Games: núcleo em Vulkan. A ponte cria a instância e o aparelho antes do
+    // context_reset (o núcleo pede a interface dentro dele). Falhou: o app vê o estado
+    // "falhou" e abre o jogo de novo em OpenGL.
+    if (VulkanBridge::get().isRequested() && VulkanBridge::get().isReady()) {
+        VulkanBridge::get().forgetGlTarget();
+    }
+    if (VulkanBridge::get().isRequested() && !VulkanBridge::get().init()) {
+        throw LibretroDroidError("Cannot create the Vulkan context", ERROR_VULKAN);
+    }
 
     if (Environment::getInstance().getHwContextReset() != nullptr) {
         Environment::getInstance().getHwContextReset()();
@@ -277,6 +296,9 @@ void LibretroDroid::create(
 
     openglESVersion = GLESVersion;
     screenRefreshRate = refreshRate;
+    pendingScreenRefreshRate.store(0.0F, std::memory_order_relaxed);
+    contentSampleRate = 0.0;
+    resetRunAhead();
     skipDuplicateFrames = duplicateFrames;
     immersiveModeEnabled = GLESVersion >= 3 && immersiveModeConfig.has_value();
     this->immersiveModeConfig = immersiveModeConfig.value_or(ImmersiveMode::Config{});
@@ -410,18 +432,26 @@ void LibretroDroid::destroy() {
 
     LOGD("Performing libretrodroid destroy");
 
-    if (Environment::getInstance().getHwContextDestroy() != nullptr) {
+    bool vulkan = VulkanBridge::get().isRequested();
+    if (Environment::getInstance().getHwContextDestroy() != nullptr && (!vulkan || VulkanBridge::get().isReady())) {
         Environment::getInstance().getHwContextDestroy()();
     }
 
+    // Conquistas: param de ler a memória antes do núcleo largá-la.
+    Cheevos::get().detachMemory();
+
     core->retro_unload_game();
     core->retro_deinit();
+
+    // Depois do núcleo largar tudo: aparelho e instância Vulkan.
+    VulkanBridge::get().destroy();
 
     video = nullptr;
     core = nullptr;
     rumble = nullptr;
     fpsSync = nullptr;
     audio = nullptr;
+    resetRunAhead();
 
     Environment::getInstance().deinitialize();
     VFS::getInstance().deinitialize();
@@ -512,14 +542,25 @@ int16_t LibretroDroid::netplayInputState(unsigned port, unsigned device, unsigne
     }
 }
 
-void LibretroDroid::step(const NetplayHook& netplayHook) {
+long long LibretroDroid::step(const NetplayHook& netplayHook, bool pacePs2) {
     std::lock_guard<std::mutex> lock(coreLock);
 
     LOGD("Stepping into retro_run()");
 
+    // A tela mudou de frequência: o ritmo passa a seguir a tela (vsync) ou o relógio. O som só é
+    // refeito quando o modo vsync entra ou sai (no relógio a frequência da tela não importa).
+    const float newScreenRate = pendingScreenRefreshRate.exchange(0.0F, std::memory_order_relaxed);
+    if (newScreenRate > 0.0F && std::abs(newScreenRate - screenRefreshRate) > 0.01F) {
+        const double fps = getContentFps();
+        const bool rebuild = fpsSync && fps > 0.0 && contentSampleRate > 0.0 &&
+            (FPSSync::usesVSync(fps, screenRefreshRate) || FPSSync::usesVSync(fps, newScreenRate));
+        screenRefreshRate = newScreenRate;
+        if (rebuild) applyTiming(fps, contentSampleRate, true);
+    }
+
     unsigned frames = 1;
     if (fpsSync) {
-        unsigned requestedFrames = fpsSync->advanceFrames();
+        unsigned requestedFrames = fpsSync->advanceFrames(pacePs2 && !netplayHook && frameSpeed == 1);
 
         // If the application runs too slow it's better to just skip those frames.
         frames = std::min(requestedFrames, 2u);
@@ -533,27 +574,53 @@ void LibretroDroid::step(const NetplayHook& netplayHook) {
             if (!netplayHook(local, netplayInputs)) break;
             netplayActive = true;
             core->retro_run();
+            Cheevos::get().doFrame();
         }
     } else {
         netplayActive = false;
-        for (size_t i = 0; i < frames * frameSpeed; i++)
-            core->retro_run();
+        const size_t total = frames * frameSpeed;
+        // Resposta instantânea: só na velocidade normal e só no último quadro deste desenho.
+        const unsigned ahead = frameSpeed == 1 && !pacePs2 ? runAheadFrames.load(std::memory_order_relaxed) : 0u;
+        if (ahead != runAheadLast) {
+            runAheadLast = ahead;
+            runAheadSampled = 0;
+            runAheadSlow = 0;
+        }
+        for (size_t i = 0; i < total; i++) {
+            // Report FIFO pressure on the emulation thread, never on the audio callback.
+            if (auto status = Environment::getInstance().audioBufferStatus) {
+                const int fill = audio && audioEnabled && frameSpeed == 1 ? audio->bufferPercent() : -1;
+                status(fill >= 0, fill >= 0 ? static_cast<unsigned>(fill) : 0u, fill >= 0 && fill < 20);
+            }
+            if (ahead > 0 && i + 1 == total) {
+                runFrameAhead(ahead);
+            } else {
+                core->retro_run();
+            }
+            // Conquistas: um quadro de verdade por vez (nunca os adiantados da resposta instantânea).
+            Cheevos::get().doFrame();
+        }
+    }
+
+    // O núcleo mudou a temporização (PS2 PAL a 50 Hz): ritmo e som acompanham.
+    double newFps = 0.0, newSampleRate = 0.0;
+    if (Environment::getInstance().takeTimingUpdate(newFps, newSampleRate)) {
+        applyTiming(newFps, newSampleRate, true);
     }
 
     if (video && !video->rendersInVideoCallback()) {
         video->renderFrame();
     }
 
-    if (fpsSync) {
-        fpsSync->wait();
-    }
+    const auto sleepNanos = fpsSync ? fpsSync->wait(pacePs2) : 0LL;
 
     if (rumble && rumbleEnabled) {
         rumble->fetchFromEnvironment();
     }
 
     // Some games override the core geometry at runtime. These fields get updated in retro_run().
-    if (video && Environment::getInstance().isGameGeometryUpdated()) {
+    // (Em Vulkan o tamanho vem de cada quadro: ver handleVideoRefresh.)
+    if (video && Environment::getInstance().isGameGeometryUpdated() && !VulkanBridge::get().isRequested()) {
         Environment::getInstance().clearGameGeometryUpdated();
 
         video->updateRendererSize(
@@ -569,6 +636,7 @@ void LibretroDroid::step(const NetplayHook& netplayHook) {
 
         video->updateRotation(Environment::getInstance().getScreenRotation());
     }
+    return sleepNanos;
 }
 
 float LibretroDroid::getAspectRatio() {
@@ -626,12 +694,106 @@ void LibretroDroid::setShaderConfig(ShaderManager::Config shaderConfig) {
     }
 }
 
+void LibretroDroid::setRunAhead(unsigned frames) {
+    const unsigned n = std::min(frames, RUN_AHEAD_MAX_FRAMES);
+    runAheadFrames.store(n, std::memory_order_relaxed);
+    runAheadStatus.store(n > 0 ? 1 : 0, std::memory_order_relaxed);
+}
+
+void LibretroDroid::resetRunAhead() {
+    runAheadFrames.store(0, std::memory_order_relaxed);
+    runAheadStatus.store(0, std::memory_order_relaxed);
+    runAheadPhase = RUN_AHEAD_NONE;
+    std::vector<uint8_t>().swap(runAheadState);
+    runAheadLast = 0;
+    runAheadSampled = 0;
+    runAheadSlow = 0;
+}
+
+void LibretroDroid::giveUpRunAhead(int status) {
+    LOGI("Run-ahead disabled (%d)", status);
+    runAheadFrames.store(0, std::memory_order_relaxed);
+    runAheadStatus.store(status, std::memory_order_relaxed);
+    runAheadPhase = RUN_AHEAD_NONE;
+    std::vector<uint8_t>().swap(runAheadState);
+}
+
+void LibretroDroid::runFrameAhead(unsigned ahead) {
+    const auto start = std::chrono::steady_clock::now();
+
+    // 1) O quadro de verdade, com o botão de agora (sem imagem nem som).
+    runAheadPhase = RUN_AHEAD_REAL;
+    core->retro_run();
+
+    // 2) Guarda o momento real na memória.
+    const size_t size = core->retro_serialize_size();
+    if (size == 0 || size > RUN_AHEAD_MAX_STATE) {
+        giveUpRunAhead(-2);
+        return;
+    }
+    if (runAheadState.size() < size) runAheadState.resize(size);
+    if (!core->retro_serialize(runAheadState.data(), size)) {
+        giveUpRunAhead(-2);
+        return;
+    }
+
+    // 3) Adianta: só o último quadro vai para a tela e para o som.
+    for (unsigned k = 1; k <= ahead; k++) {
+        runAheadPhase = k == ahead ? RUN_AHEAD_SHOWN : RUN_AHEAD_HIDDEN;
+        core->retro_run();
+    }
+    runAheadPhase = RUN_AHEAD_NONE;
+
+    // 4) Volta ao momento real.
+    if (!core->retro_unserialize(runAheadState.data(), size)) {
+        giveUpRunAhead(-2);
+        return;
+    }
+
+    // Sem folga (o jogo passaria a engasgar): desliga sozinha e o jogo segue como antes.
+    const double fps = getContentFps();
+    if (fps <= 0.0) return;
+    const auto took = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - start).count();
+    if (++runAheadSampled <= RUN_AHEAD_WARMUP) return;
+    if ((double) took > 0.75 * 1e9 / fps) runAheadSlow++;
+    if ((runAheadSampled - RUN_AHEAD_WARMUP) % RUN_AHEAD_WINDOW == 0) {
+        if (runAheadSlow > RUN_AHEAD_WINDOW / 4) {
+            giveUpRunAhead(-1);
+            return;
+        }
+        runAheadSlow = 0;
+    }
+}
+
 void LibretroDroid::handleVideoRefresh(
     const void *data,
     unsigned int width,
     unsigned int height,
     size_t pitch
 ) {
+    // Só quadros novos contam: núcleos com thread própria (PS2) repetem o último com data nula
+    // quando a emulação atrasa, e o ajuste que aprende precisa ver esse atraso.
+    // Resposta instantânea: conta o quadro real, não os adiantados.
+    if (data != nullptr && runAheadPhase != RUN_AHEAD_HIDDEN && runAheadPhase != RUN_AHEAD_SHOWN) {
+        framesRun.fetch_add(1, std::memory_order_relaxed);
+    }
+    // Quadro real e adiantados do meio: não vão para a tela (só o último adiantado aparece).
+    if (runAheadPhase == RUN_AHEAD_REAL || runAheadPhase == RUN_AHEAD_HIDDEN) return;
+
+    if (video && VulkanBridge::get().isRequested()) {
+        auto& bridge = VulkanBridge::get();
+        if (data == RETRO_HW_FRAME_BUFFER_VALID && width && height && bridge.present(width, height)) {
+            video->updateRendererSize(width, height);
+            video->onNewFrame(data, width, height, pitch);
+        }
+        // Mesmo nos quadros repetidos, a última textura válida é a fonte para o GL.
+        if (GLuint texture = bridge.texture()) {
+            video->renderFrame(texture);
+            bridge.finishRead();
+        }
+        return;
+    }
+
     if (video) {
         video->onNewFrame(data, width, height, pitch);
 
@@ -642,6 +804,8 @@ void LibretroDroid::handleVideoRefresh(
 }
 
 size_t LibretroDroid::handleAudioCallback(const int16_t *data, size_t frames) {
+    // Resposta instantânea: o som também vem do quadro que aparece (a linha do tempo só se adianta).
+    if (runAheadPhase == RUN_AHEAD_REAL || runAheadPhase == RUN_AHEAD_HIDDEN) return frames;
     // Onzetec Games: cópia do som para os highlights (antes do "som ligado": grava mesmo mudo).
     AudioTap::getInstance().push(data, frames);
     if (audio && audioEnabled) {
@@ -676,17 +840,34 @@ void LibretroDroid::reset() {
     std::lock_guard<std::mutex> lock(coreLock);
 
     core->retro_reset();
+    Cheevos::get().reset();
 }
 
 std::pair<int8_t*, size_t> LibretroDroid::serializeState() {
     std::lock_guard<std::mutex> lock(coreLock);
 
     size_t size = core->retro_serialize_size();
+    if (size == 0) return std::pair<int8_t*, size_t>(nullptr, 0);
     auto data = new int8_t[size];
 
-    core->retro_serialize(data, size);
+    if (!core->retro_serialize(data, size)) {
+        delete[] data;
+        return std::pair<int8_t*, size_t>(nullptr, 0);
+    }
 
-    return std::pair(data, size);
+    return std::pair(data, trimmedStateSize(data, size));
+}
+
+// O PS2 reserva 68 MB por estado, mas grava "tamanho (u64) + zip" e o resto fica vazio.
+// Corta o que sobra; o núcleo aceita de volta qualquer tamanho que contenha o zip.
+size_t LibretroDroid::trimmedStateSize(const int8_t* data, size_t size) {
+    if (size < 16u * 1024u * 1024u) return size;
+    uint64_t length = 0;
+    for (int i = 7; i >= 0; i--) length = (length << 8) | (uint8_t) data[i];
+    if (length < 4 || length > size - 8) return size;
+    const auto* zip = (const uint8_t*) data + 8;
+    if (zip[0] != 'P' || zip[1] != 'K' || zip[2] != 3 || zip[3] != 4) return size;
+    return (size_t) length + 8;
 }
 
 void LibretroDroid::resetCheat() {
@@ -713,23 +894,37 @@ void LibretroDroid::afterGameLoad() {
     struct retro_system_av_info system_av_info {};
     core->retro_get_system_av_info(&system_av_info);
 
-    fpsSync = std::make_unique<FPSSync>(system_av_info.timing.fps, screenRefreshRate);
-
-    double inputSampleRate = system_av_info.timing.sample_rate * fpsSync->getTimeStretchFactor();
-
-    AudioTap::getInstance().setSampleRate((int32_t) std::lround(inputSampleRate));
-
-    audio = std::make_unique<Audio>(
-        (int32_t) std::lround(inputSampleRate),
-        system_av_info.timing.fps,
-        preferLowLatencyAudio
-    );
-
-    updateAudioSampleRateMultiplier();
+    applyTiming(system_av_info.timing.fps, system_av_info.timing.sample_rate, false);
 
     defaultAspectRatio = findDefaultAspectRatio(system_av_info);
     baseWidth = system_av_info.geometry.base_width;
     baseHeight = system_av_info.geometry.base_height;
+
+    // Conquistas: liga a memória do console (só faz algo se o app preparou o console antes).
+    Cheevos::get().attachMemory(Environment::getInstance().getMemoryMap(), core->retro_get_memory_data, core->retro_get_memory_size);
+}
+
+void LibretroDroid::applyTiming(double fps, double sampleRate, bool running) {
+    contentSampleRate = sampleRate;
+    fpsSync = std::make_unique<FPSSync>(fps, screenRefreshRate);
+    contentFps.store(fps, std::memory_order_relaxed);
+
+    double inputSampleRate = sampleRate * fpsSync->getTimeStretchFactor();
+
+    AudioTap::getInstance().setSampleRate((int32_t) std::lround(inputSampleRate));
+
+    if (audio && running) audio->stop();
+    audio = std::make_unique<Audio>(
+        (int32_t) std::lround(inputSampleRate),
+        fps,
+        preferLowLatencyAudio
+    );
+
+    updateAudioSampleRateMultiplier();
+    if (running) {
+        fpsSync->reset();
+        audio->start();
+    }
 }
 
 float LibretroDroid::findDefaultAspectRatio(const retro_system_av_info& system_av_info) {

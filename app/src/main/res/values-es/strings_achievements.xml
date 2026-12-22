@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Conquistas do RetroAchievements (Beta 1.2.90). -->
+<resources>
+    <string name="ra_title">Logros (RetroAchievements)</string>
+    <string name="ra_desc">Gana logros mientras juegas, con tu cuenta de RetroAchievements</string>
+    <string name="ra_not_connected">Desconectado</string>
+    <string name="ra_dialog_note">Crea la cuenta gratis en retroachievements.org. La contraseña solo se usa para entrar y nunca se guarda en el dispositivo.</string>
+    <string name="ra_user">Usuario</string>
+    <string name="ra_password">Contraseña</string>
+    <string name="ra_login">Entrar</string>
+    <string name="ra_logging_in">Entrando…</string>
+    <string name="ra_login_failed">No se pudo entrar. Revisa el usuario, la contraseña e internet.</string>
+    <string name="ra_connected_as">Conectado como %1$s · Puntos: %2$d</string>
+    <string name="ra_hardcore">Modo desafío (hardcore)</string>
+    <string name="ra_hardcore_desc">Sin cargar estados, rebobinar ni trucos. Vale más puntos.</string>
+    <string name="ra_hardcore_note">El modo desafío solo cuenta en el sitio después de que RetroAchievements apruebe Onzetec Games. Hasta entonces los logros valen en modo normal.</string>
+    <string name="ra_logout">Cerrar sesión</string>
+    <string name="ra_start">Logros: %1$d/%2$d · Puntos: %3$d/%4$d</string>
+    <string name="ra_hardcore_short">Modo desafío</string>
+    <string name="ra_completed">¡Juego completado!</string>
+    <string name="ra_mastered">¡Juego dominado!</string>
+    <string name="ra_board_started">Marcador en juego</string>
+    <string name="ra_board_sent">Marcador enviado</string>
+    <string name="ra_offline">Sin internet: los logros se guardan y se envían cuando vuelva</string>
+    <string name="ra_online">Logros conectados de nuevo</string>
+    <string name="ra_server_error">RetroAchievements rechazó una solicitud</string>
+    <string name="ra_login_again">Vuelve a entrar en RetroAchievements (Ajustes)</string>
+    <string name="ra_menu">Logros</string>
+    <string name="ra_menu_empty">Este juego no tiene logros en RetroAchievements (o esta versión del juego no se reconoce).</string>
+    <string name="ra_menu_loading">Cargando logros…</string>
+    <string name="ra_menu_summary">Logros: %1$d/%2$d · Puntos: %3$d/%4$d</string>
+    <string name="ra_blocked_load">Modo desafío: no se permite cargar estados</string>
+    <string name="ra_blocked_rewind">Modo desafío: no se permite rebobinar</string>
+    <string name="ra_blocked_pause">Modo desafío: espera un momento para pausar</string>
+    <string name="ra_left_hardcore">Empezó desde un estado guardado: logros en modo normal en esta partida</string>
+    <plurals name="ra_unlocked">
+        <item quantity="one">¡Logro! · %d punto</item>
+        <item quantity="many">¡Logro! · %d puntos</item>
+        <item quantity="other">¡Logro! · %d puntos</item>
+    </plurals>
+</resources>

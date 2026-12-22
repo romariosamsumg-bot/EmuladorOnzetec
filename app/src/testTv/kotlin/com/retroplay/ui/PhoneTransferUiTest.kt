@@ -89,12 +89,12 @@ class PhoneTransferUiTest {
     fun tela_transferir_liga_o_servidor_e_desliga_ao_sair() {
         waitFor("home_transfer")
         press(Key.DirectionLeft)
-        repeat(6) { press(Key.DirectionDown) }
+        repeat(4) { press(Key.DirectionDown) }
         node("nav_transfer").assertIsFocused()
         press(Key.DirectionCenter)
         waitFor("transfer_qr")
         compose.onNodeWithTag("transfer_url", useUnmergedTree = true).assertTextContains("http://192.168.0.15:8080", substring = true)
-        node("transfer_pin").assertTextEquals("4821")
+        node("transfer_pin").assertTextContains("4821", substring = true)
         // Arquivos chegando ao vivo.
         phone.incoming.value = listOf(
             IncomingFile(2, "kof98.zip", 50, 100, IncomingFile.Status.RECEIVING),

@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="np_tv_your_address">This phone\'s address: %1$s</string>
+  <string name="np_tv_problem_no_game">This game isn\'t on this phone. Add the same file to the library and try again.</string>
+  <string name="set_rewind_mb_desc">More memory keeps more seconds. This phone has %1$s of RAM.</string>
+  <string name="rewind_ram_warning">Warning: above 32 MB may slow down a 2 GB phone.</string>
+  <string name="smb_note">The password stays only on this phone, outside the backup. Games are copied to the phone when you play.</string>
+  <string name="neogeo_parent_missing">This game is an alternate version and needs the main romset %1$s. Copy it to the phone, in the same folder or another library folder.</string>
+  <string name="core_error_no_network">No internet. Check the phone Wi-Fi and try again.</string>
+  <string name="error_no_space">Not enough space on the phone. Free some space (delete games or apps) and try again.</string>
+  <string name="no_picker">This phone has no file picker. Copy ROMs to the folder shown below (via USB or adb).</string>
+  <string name="game_error_gl">This phone does not support the required graphics (OpenGL ES 2.0).</string>
+  <string name="folders_body">Choose other phone folders or a USB drive. Games are read directly from there.</string>
+  <string name="no_folder_picker">This phone has no folder picker. Use the Games folder (allow file access).</string>
+  <plurals name="folder_info_file">
+    <item quantity="one">%1$d game · phone storage</item>
+    <item quantity="other">%1$d games · phone storage</item>
+  </plurals>
+  <string name="copy_to_tv">Copy to phone</string>
+  <plurals name="copy_done">
+    <item quantity="one">%1$d game copied to the phone. You can remove the USB drive now.</item>
+    <item quantity="other">%1$d games copied to the phone. You can remove the USB drive now.</item>
+  </plurals>
+  <plurals name="copy_failed_space">
+    <item quantity="one">Copy stopped: not enough space on the phone (%1$d game copied).</item>
+    <item quantity="other">Copy stopped: not enough space on the phone (%1$d games copied).</item>
+  </plurals>
+  <string name="home_step_1">Open “Transfer games” and allow file access: Onzetec Games creates the Jogos folder on the phone.</string>
+  <string name="delete_body">The file %1$s will be deleted from the phone. This cannot be undone.</string>
+  <string name="search_no_voice">Voice search is not available on this phone.</string>
+  <string name="all_files_steps">In Onzetec Games, go to Permissions → Files and media and choose \"Allow all\" (manage all files). \"Media only\" is not enough to read the games. Then come back with Back: the Jogos folder is created right away.\n\nManual path in the phone Settings: Apps → Onzetec Games → Permissions → Files and media → Allow all. On other phones: Apps → Special app access → All files access → Onzetec Games.</string>
+  <string name="all_files_open_settings">Open phone Settings</string>
+</resources>

@@ -12,15 +12,12 @@
     <string name="np_badge_short">%1$d players</string>
     <string name="np_port_busy">Couldn\'t start the group game: close other game apps and try again.</string>
     <string name="np_play_with_friends">Play with friends</string>
-    <string name="np_settings_desc">Everyone on their own phone, on the same Wi-Fi</string>
     <string name="np_how">Each person plays on their own phone. Everyone must be on the same Wi-Fi and have this same game on the device.</string>
     <string name="np_create">Create room</string>
-    <string name="np_pick_game_hint">To create a room, open a game and tap Play with friends. Rooms created by other phones on your Wi-Fi show up below.</string>
     <string name="np_rooms">Rooms on your Wi-Fi</string>
     <string name="np_by_address">Join by address</string>
     <string name="np_searching">Looking for rooms…</string>
     <string name="np_room_line">%1$s · %2$d of %3$d players</string>
-    <string name="np_other_game">A different game or file than yours</string>
     <string name="np_full">Full</string>
     <string name="np_join">Join</string>
     <string name="np_room_code">Room code</string>

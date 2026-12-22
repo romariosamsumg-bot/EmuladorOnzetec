@@ -1,0 +1,9 @@
+<resources>
+    <string name="tv_common">Common settings</string>
+    <string name="tv_advanced">Advanced settings</string>
+    <string name="tv_pad_more">Advanced controller options</string>
+    <string name="tv_pad_detail">Mapping, turbo, dead zone and shortcuts</string>
+    <string name="tv_scan_hint">Scan with your phone on the same Wi-Fi network.</string>
+    <string name="tv_incoming">Transfers</string>
+    <string name="tv_finish">End session</string>
+</resources>

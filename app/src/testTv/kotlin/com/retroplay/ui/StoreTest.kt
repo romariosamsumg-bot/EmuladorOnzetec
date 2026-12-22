@@ -117,7 +117,9 @@ class StoreTest {
         click("store_key_ok")
         countIs(1)
         node("store_item_megadrive/Exemplo C.md").assertExists()
-        // Baixar: o botão vira o progresso.
+        // Baixar: o botão vira o progresso. A permissão de notificação já foi respondida
+        // (no aparelho, a janela do sistema responde e o download começa do mesmo jeito).
+        org.robolectric.Shadows.shadowOf(compose.activity.application).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
         click("store_action_megadrive/Exemplo C.md")
         assertEquals(listOf("megadrive/Exemplo C.md"), store.requested)
         compose.onNodeWithTag("store_action_megadrive/Exemplo C.md").assertTextContains("Baixando 50%", substring = true)

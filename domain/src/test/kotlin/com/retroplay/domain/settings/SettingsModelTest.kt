@@ -20,7 +20,7 @@ class SettingsModelTest {
         assertEquals(Resolved("sharp", Scope.GAME), s.resolve(AppSettings.SHADER, snes, smw))
         assertEquals(Resolved("lcd", Scope.SYSTEM), s.resolve(AppSettings.SHADER, snes, "snes/outro"))
         assertEquals(Resolved("crt", Scope.GLOBAL), s.resolve(AppSettings.SHADER, md))
-        assertEquals(Resolved("none", null), SettingsSnapshot().resolve(AppSettings.SHADER, snes, smw))
+        assertEquals(Resolved("auto", null), SettingsSnapshot().resolve(AppSettings.SHADER, snes, smw))
         assertTrue(SettingsSnapshot().resolve(AppSettings.SHADER).isDefault)
     }
 

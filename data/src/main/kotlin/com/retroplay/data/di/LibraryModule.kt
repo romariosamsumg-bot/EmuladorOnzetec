@@ -31,7 +31,7 @@ object LibraryModule {
         Room.databaseBuilder(context, LibraryDatabase::class.java, "library.db")
             // O jogo roda no processo ":game": mantém os dois processos sincronizados.
             .enableMultiInstanceInvalidation()
-            .addMigrations(com.retroplay.data.library.MIGRATION_1_2, com.retroplay.data.library.MIGRATION_2_3, com.retroplay.data.library.MIGRATION_3_4, com.retroplay.data.library.MIGRATION_4_5, com.retroplay.data.library.MIGRATION_5_6)
+            .addMigrations(com.retroplay.data.library.MIGRATION_1_2, com.retroplay.data.library.MIGRATION_2_3, com.retroplay.data.library.MIGRATION_3_4, com.retroplay.data.library.MIGRATION_4_5, com.retroplay.data.library.MIGRATION_5_6, com.retroplay.data.library.MIGRATION_6_7, com.retroplay.data.library.MIGRATION_7_8, com.retroplay.data.library.MIGRATION_8_9, com.retroplay.data.library.MIGRATION_9_10, com.retroplay.data.library.MIGRATION_10_11, com.retroplay.data.library.MIGRATION_11_12)
             .addCallback(com.retroplay.data.library.CREATE_DEFAULT_PROFILE)
             .build()
 
@@ -73,8 +73,10 @@ object LibraryModule {
         gamesFolder: GamesFolderManager,
         files: FileAccess,
         settings: com.retroplay.domain.settings.SettingsRepository,
+        catalog: SystemCatalog,
     ): RoomLibraryRepository = RoomLibraryRepository(
         db, WorkManager.getInstance(context), gamesFolder, files,
+        supportsPs2 = catalog.all.any { it.id.value == "ps2" },
         activeProfile = settings.snapshots.map { it.value(com.retroplay.domain.settings.AppSettings.ACTIVE_PROFILE).toLongOrNull() ?: 1L },
     )
 
@@ -99,6 +101,7 @@ object ProfileModule {
         @ApplicationContext context: Context,
         db: LibraryDatabase,
         settings: com.retroplay.domain.settings.SettingsRepository,
+        catalog: SystemCatalog,
     ): com.retroplay.domain.profile.ProfileRepository =
         com.retroplay.data.library.RoomProfileRepository(db, settings, listOf(java.io.File(context.filesDir, "states"), java.io.File(context.filesDir, "saves")))
 }

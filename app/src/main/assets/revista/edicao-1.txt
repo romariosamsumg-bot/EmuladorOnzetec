@@ -1,0 +1,351 @@
+# Revista Onzetec. Textos escritos para o app; fatos e números com as fontes no fim de cada matéria.
+# Formato: cabeçalho da edição; cada matéria começa com "=== id". Veja MagazineParser.
+edicao: 1
+mes: Dezembro de 2026
+manchete: guerra-16-bits
+
+=== guerra-16-bits
+secao: reportagem
+titulo: A guerra dos 16 bits
+linha: Mega Drive contra Super Nintendo: a briga que dividiu recreios, locadoras e famílias no começo dos anos 90.
+ano: 1991
+consoles: megadrive, snes
+jogos: megadrive|Sonic the Hedgehog; snes|Super Mario World; snes|Street Fighter II - The World Warrior; megadrive|Mortal Kombat; snes|Mortal Kombat
+fontes: Nintendo (vendas do Super Nintendo); Wikipédia: Mega Drive; Wikipédia: Super Nintendo Entertainment System; Wikipédia: Console wars
+
+Quem cresceu nos anos 90 lembra: ou você era do Mega, ou era do Super. Não existia meio-termo. A disputa entre a Sega e a Nintendo foi a primeira grande guerra de consoles, e muita coisa que hoje parece normal nos videogames nasceu ali.
+
+## A Sega sai na frente
+
+O Mega Drive chegou ao Japão em 1988 e aos Estados Unidos em 1989, com o nome de Genesis. A Nintendo ainda vivia do sucesso do Nintendinho e demorou a responder: o Super Famicom só saiu no Japão no fim de 1990, e o Super Nintendo chegou aos americanos em 1991. No Brasil, a Tectoy lançou o Mega Drive em 1990, e o Super Nintendo só ganhou distribuição oficial em 1993, pela Playtronic.
+
+A Sega aproveitou a vantagem com propaganda provocativa. O slogan americano "Genesis does what Nintendon't" (o Genesis faz o que a Nintendo não faz) colocava a marca como a escolha dos mais velhos e mais rápidos.
+
+## Um porco-espinho contra um encanador
+
+Faltava um herói. Em 1991, a Sega lançou Sonic the Hedgehog e, pouco depois, passou a vender o jogo junto com o console. Era a resposta direta a Super Mario World, que vinha na caixa do Super Nintendo. De um lado, velocidade e atitude; do outro, fases enormes e cheias de segredos.
+
+> Ou você era do Mega, ou era do Super.
+
+## Cada um com sua força
+
+Por dentro, os dois eram bem diferentes. O processador do Mega Drive era mais rápido, o que ajudava em jogos de ação. O Super Nintendo mostrava mais cores ao mesmo tempo, tinha um chip de som caprichado e efeitos como o Modo 7, que girava e ampliava o cenário em jogos como F-Zero e Super Mario Kart.
+
+Em 1993, Mortal Kombat virou o símbolo da briga. Na versão do Super Nintendo, o sangue foi trocado por "suor" cinza; no Mega Drive, um código liberava o sangue. A versão da Sega vendeu mais, e a polêmica ajudou a criar, em 1994, a classificação indicativa dos jogos nos Estados Unidos.
+
+## Quem ganhou?
+
+Nos números, a Nintendo: segundo a própria empresa, foram cerca de 49 milhões de Super Nintendo vendidos no mundo. As estimativas para o Mega Drive ficam na casa dos 30 milhões. Mas no Brasil a história foi outra: com a Tectoy fabricando o console aqui e lançando jogos adaptados, o Mega Drive foi muito forte por aqui durante toda a década.
+
+No fim, quem ganhou foi quem jogava. A concorrência obrigou as duas empresas a caprichar, e boa parte dos clássicos mais lembrados até hoje saiu dessa época.
+
+=== tectoy-master-system
+secao: reportagem
+titulo: Tectoy: o Master System que virou brasileiro
+linha: Como um console que perdeu a briga lá fora se tornou campeão de vendas no Brasil e não saiu mais das lojas.
+ano: 1989
+consoles: mastersystem
+jogos: mastersystem|Alex Kidd in Miracle World; mastersystem|Monica no Castelo do Dragao; mastersystem|Sonic the Hedgehog; mastersystem|Street Fighter II
+fontes: Tectoy; Wikipédia: Master System; Wikipédia: Tectoy
+
+Nos Estados Unidos e no Japão, o Master System ficou à sombra do Nintendinho. No Brasil, aconteceu o contrário: ele virou o videogame de uma geração inteira, e continuou à venda por muito mais tempo do que em qualquer outro lugar do mundo.
+
+## Uma empresa nova com uma aposta grande
+
+A Tectoy nasceu em 1987, em São Paulo, e fechou uma parceria com a Sega. Em 1989, lançou o Master System no Brasil, fabricado aqui. Num país em que eletrônicos importados eram caros e difíceis de achar, ter um console com garantia, manual em português e jogos nas lojas fez toda a diferença.
+
+Muitos modelos vendidos aqui já vinham com jogos na memória, sem precisar de cartucho. Alex Kidd in Miracle World foi o primeiro contato de muita gente com os videogames.
+
+## Jogos com cara de Brasil
+
+A Tectoy não só vendia: adaptava. Em 1991 saiu Mônica no Castelo do Dragão, uma versão de Wonder Boy in Monster Land com a personagem de Mauricio de Sousa no lugar do herói original. Depois vieram outros, como Turma da Mônica em: O Resgate e Chapolim x Drácula. Para a criançada da época, eram jogos "nossos".
+
+> Para a criançada da época, eram jogos "nossos".
+
+## Mais tempo do que todo mundo
+
+Enquanto o console já tinha saído das lojas lá fora, por aqui ele seguia firme. A Tectoy lançou jogos que só existiram no Brasil, como a versão de Street Fighter II para Master System, de 1997. E o aparelho continuou sendo fabricado em versões novas por muitos anos, com jogos na memória e controles sem fio.
+
+## Por que isso importa
+
+A história do Master System no Brasil mostra que o sucesso de um videogame não depende só da máquina, mas de preço, distribuição e carinho com o público. Não é exagero dizer que a Tectoy ajudou a formar a geração de jogadores brasileiros.
+
+=== sonic-mascote
+secao: curiosidade
+titulo: Sonic: o mascote criado para enfrentar o Mario
+linha: O porco-espinho azul saiu de um concurso interno da Sega, e quase se chamou Mr. Needlemouse.
+ano: 1991
+consoles: megadrive, mastersystem
+jogos: megadrive|Sonic the Hedgehog; mastersystem|Sonic the Hedgehog; megadrive|Sonic the Hedgehog 2
+fontes: Wikipédia: Sonic the Hedgehog (personagem); Wikipédia: Sonic the Hedgehog (jogo de 1991); Entrevistas de Naoto Ohshima e Yuji Naka
+
+No fim dos anos 80, a Sega tinha um problema: a Nintendo tinha o Mario, e a Sega não tinha ninguém à altura. Alex Kidd era simpático, mas não ia segurar uma guerra. A empresa precisava de um mascote novo.
+
+## O concurso
+
+A Sega pediu ideias à equipe. Entre os desenhos apareceram um coelho, um tatu e um homem de bigode. O escolhido foi o porco-espinho azul de Naoto Ohshima. O homem de bigode não foi descartado: virou o vilão, o Dr. Robotnik, também chamado de Eggman.
+
+## Por que azul?
+
+O azul é a cor do logotipo da Sega. Os sapatos vermelhos e brancos, segundo Ohshima, foram inspirados nas botas de Michael Jackson e nas cores do Papai Noel. Durante o desenvolvimento, o personagem tinha um apelido provisório: Mr. Needlemouse.
+
+> O homem de bigode não foi descartado: virou o vilão.
+
+## Velocidade como marca
+
+O programador Yuji Naka queria um jogo em que o cenário passasse rápido, coisa difícil de fazer na época. Junto com o projetista de fases Hirokazu Yasuhara, o grupo criou fases com rampas, loops e molas, feitas para serem atravessadas correndo. A equipe adotou o nome do herói e virou a Sonic Team.
+
+## Deu certo
+
+Sonic the Hedgehog saiu em 1991 e logo passou a vir junto com o Mega Drive nos Estados Unidos. Também ganhou uma versão própria para o Master System, que fez muito sucesso no Brasil. Pela primeira vez, a Nintendo tinha um rival à altura do Mario.
+
+=== et-1983
+secao: noticia
+titulo: Os cartuchos enterrados no deserto
+linha: A crise dos videogames de 1983, o jogo de E.T. e a lenda que só foi confirmada 31 anos depois.
+ano: 1983
+consoles: atari2600
+jogos: atari2600|E.T. the Extra-Terrestrial; atari2600|Pac-Man; atari2600|Pitfall!
+fontes: The New York Times (setembro de 1983); Wikipédia: Crise dos videogames de 1983; Wikipédia: Atari video game burial; Documentário Atari: Game Over (2014)
+
+Em setembro de 1983, um jornal americano publicou uma notícia estranha: caminhões da Atari estavam despejando cartuchos e aparelhos num aterro da cidade de Alamogordo, no deserto do Novo México. A história virou lenda. Diziam que ali estavam milhões de cópias de E.T., considerado por muitos o pior jogo de todos os tempos.
+
+## Um jogo feito às pressas
+
+O filme E.T. foi o maior sucesso de 1982, e a Atari queria o jogo nas lojas para o Natal. O programador Howard Scott Warshaw teve cerca de cinco semanas para fazer tudo. O resultado foi um jogo confuso, em que o jogador passava boa parte do tempo caindo em buracos. Muita gente devolveu o cartucho.
+
+## A crise
+
+E.T. não foi o único problema. O mercado estava lotado de consoles e de jogos ruins, vendidos a preço cada vez mais baixo. Entre 1983 e 1985, a receita dos videogames domésticos nos Estados Unidos caiu algo em torno de 97%, segundo estimativas citadas pela Wikipédia. Muitas empresas fecharam, e lojistas passaram a achar que videogame era moda passageira.
+
+> Diziam que ali estavam milhões de cópias de E.T.
+
+## A escavação
+
+Por mais de 30 anos, ninguém sabia se a história era verdade. Em abril de 2014, uma equipe que gravava um documentário cavou o aterro com autorização da prefeitura. Encontraram cartuchos de E.T. e de vários outros jogos da Atari. Cerca de 1.300 cartuchos foram retirados, e parte deles foi leiloada.
+
+## O que veio depois
+
+A crise abriu caminho para uma empresa japonesa. Em 1985, a Nintendo lançou o Nintendinho nos Estados Unidos com um selo de qualidade para os jogos aprovados, justamente para recuperar a confiança de quem tinha se decepcionado. O resto é história.
+
+=== nintendinho-brasil
+secao: reportagem
+titulo: O Nintendinho chegou antes da Nintendo
+linha: Phantom System, Dynavision e companhia: como os clones nacionais fizeram o Brasil jogar Mario anos antes do console original.
+ano: 1989
+consoles: nes
+jogos: nes|Super Mario Bros.; nes|Duck Hunt; nes|Contra
+fontes: Wikipédia: Phantom System; Wikipédia: Playtronic; Wikipédia: Clones do Nintendo Entertainment System
+
+Nos anos 80, quem queria um Nintendo no Brasil não achava o original nas lojas. A Nintendo não vendia aqui, e trazer eletrônicos de fora era caro e complicado: a reserva de mercado da informática limitava a entrada de aparelhos importados. A saída foi bem brasileira: fabricar compatíveis.
+
+## Os clones
+
+Em 1989, a Gradiente lançou o Phantom System, que rodava os jogos do Famicom japonês e do NES americano. Outras marcas vieram atrás, como o Dynavision, da Dynacom, e o Top Game, da CCE. Muitos vinham com uma pistola para jogar Duck Hunt, e a caça aos patos virou programa de família.
+
+Os cartuchos japoneses e americanos tinham tamanhos diferentes: 60 e 72 pinos. Era comum o aparelho aceitar um tipo e usar adaptador para o outro. Quem nunca soprou um cartucho para ele funcionar?
+
+> O Nintendinho chegou ao Brasil antes da Nintendo.
+
+## As fitas e as locadoras
+
+Por aqui, cartucho virou "fita". As locadoras alugavam jogos por dia, e o fim de semana era o momento de tentar zerar antes de devolver. Também circulavam os cartuchos "tantos-em-1", com dezenas ou centenas de jogos (muitos repetidos), quase sempre piratas.
+
+## O original chega
+
+Só em 1993 a Nintendo passou a ter distribuição oficial no Brasil, pela Playtronic, empresa criada pela Gradiente e pela Estrela. Nessa altura, os clones já tinham feito o trabalho: Mario e companhia eram velhos conhecidos de uma geração inteira.
+
+=== playstation-nintendo
+secao: reportagem
+titulo: PlayStation: o console que nasceu de um "não"
+linha: A Sony ia fazer um acessório de CD para o Super Nintendo. A parceria acabou em público, e a Sony resolveu fazer o próprio videogame.
+ano: 1994
+consoles: psx, snes
+jogos: psx|Final Fantasy VII; psx|Gran Turismo; psx|Metal Gear Solid
+fontes: Sony Interactive Entertainment (vendas do PlayStation); Wikipédia: PlayStation; Wikipédia: Super NES CD-ROM; Heritage Auctions (leilão de 2020)
+
+No fim dos anos 80, Nintendo e Sony fecharam um acordo: a Sony faria um leitor de CD para o Super Nintendo. O CD guardava muito mais dados que um cartucho e era mais barato de fabricar. O projeto ganhou um nome: Play Station.
+
+## O anúncio que deu errado
+
+Em junho de 1991, numa feira de eletrônicos nos Estados Unidos, a Sony apresentou o aparelho. No dia seguinte, a Nintendo surpreendeu todo mundo ao anunciar uma parceria com a Philips para o mesmo fim. O acordo com a Sony tinha ido por água abaixo.
+
+Dentro da Sony, o engenheiro Ken Kutaragi defendeu que a empresa seguisse sozinha. Em vez de um acessório, ela faria um console completo.
+
+> Em vez de um acessório, a Sony faria um console completo.
+
+## O CD muda o jogo
+
+O PlayStation chegou ao Japão em dezembro de 1994 e aos Estados Unidos em setembro de 1995. Com CDs baratos e cheios de espaço, atraiu as produtoras. A série Final Fantasy, que era da Nintendo, foi para o PlayStation com Final Fantasy VII, em 1997, cheio de cenas em vídeo que não caberiam num cartucho.
+
+O resultado: segundo a Sony, mais de 102 milhões de PlayStation vendidos, o primeiro console de mesa a passar dos 100 milhões.
+
+## O protótipo perdido
+
+O Play Station do Super Nintendo nunca foi lançado, mas alguns protótipos foram feitos. Um deles apareceu em 2015 nos Estados Unidos e, em 2020, foi leiloado por cerca de 360 mil dólares.
+
+=== salto-3d
+secao: reportagem
+titulo: O salto para o 3D
+linha: Nintendo 64 e Super Mario 64 ensinaram uma geração a jogar em três dimensões, com um controle que tinha um analógico no meio.
+ano: 1996
+consoles: n64
+jogos: n64|Super Mario 64; n64|GoldenEye 007; n64|The Legend of Zelda: Ocarina of Time; n64|Star Fox 64; n64|Mario Kart 64
+fontes: Nintendo (vendas do Nintendo 64); Wikipédia: Nintendo 64; Wikipédia: Super Mario 64
+
+Em 1996, a Nintendo lançou o Nintendo 64 com um desafio: fazer o jogador se mover com liberdade num mundo em três dimensões. A resposta veio no controle, que tinha um analógico no centro, e no jogo que veio junto: Super Mario 64.
+
+## Um mundo para explorar
+
+Dirigido por Shigeru Miyamoto, Super Mario 64 trocou as fases em linha reta por mundos abertos, com estrelas escondidas para achar. Até a câmera era um personagem: um Lakitu filmava o Mario, e o jogador podia girar a visão. Muita coisa que hoje é padrão em jogos 3D foi resolvida ali.
+
+> Até a câmera era um personagem.
+
+## Cartucho em vez de CD
+
+Enquanto o PlayStation usava CDs, a Nintendo manteve os cartuchos. Eles carregavam quase na hora e eram mais difíceis de copiar, mas guardavam menos e custavam mais para fabricar, o que afastou algumas produtoras.
+
+## Quatro controles na sala
+
+O Nintendo 64 já vinha com quatro entradas para controle, e isso mudou as tardes de muita gente. Mario Kart 64 e GoldenEye 007, de 1997, viraram sinônimo de jogar em quatro na mesma tela. No mesmo ano, Star Fox 64 trouxe o Rumble Pak, que fazia o controle vibrar. Em 1998, Ocarina of Time criou a mira que trava no inimigo, copiada por muitos jogos de ação depois.
+
+Segundo a Nintendo, foram cerca de 33 milhões de Nintendo 64 vendidos no mundo.
+
+=== segredos-classicos
+secao: curiosidade
+titulo: Segredos que viraram lenda
+linha: Atalhos escondidos, códigos e salas secretas que corriam de boca em boca no recreio, muito antes da internet.
+consoles: nes, snes, atari2600
+jogos: nes|Super Mario Bros.; nes|Contra; snes|Super Mario World; atari2600|Adventure
+fontes: Wikipédia: Código Konami; Wikipédia: Super Mario Bros.; Wikipédia: Super Mario World; Wikipédia: Adventure (Atari 2600)
+
+Antes da internet, segredo de videogame se espalhava no boca a boca, nas revistas e nas locadoras. Alguns ficaram famosos para sempre.
+
+## A sala secreta do Atari
+
+Em Adventure, de 1980, o programador Warren Robinett escondeu uma sala com o próprio nome. Na época, a Atari não dava crédito aos criadores dos jogos, e essa foi a forma de assinar o trabalho. É um dos primeiros "easter eggs" famosos dos videogames.
+
+## Os atalhos do Mario
+
+Em Super Mario Bros., de 1985, quem corria por cima do teto no fim da fase 1-2 encontrava os canos da "Warp Zone", que pulavam direto para os mundos 2, 3 e 4. Um erro no mesmo lugar ainda levava ao "mundo menos um", uma fase aquática sem fim.
+
+> Segredo de videogame se espalhava no boca a boca.
+
+## O código mais famoso
+
+Cima, cima, baixo, baixo, esquerda, direita, esquerda, direita, B, A. O Código Konami foi criado por Kazuhisa Hashimoto para facilitar os testes de Gradius. Em Contra, na versão americana, ele dá 30 vidas, e foi assim que muita gente conseguiu terminar o jogo.
+
+## O mundo escondido
+
+Super Mario World tem 96 saídas de fase, e algumas levam à Estrada das Estrelas e à Zona Especial, com oito fases difíceis. Quem termina a Zona Especial vê o mapa ganhar cores de outono e alguns inimigos mudarem de visual.
+
+=== psp-umd
+secao: curiosidade
+titulo: PSP: o portátil que também passava filmes
+linha: Tela grande, gráficos de console de mesa e um disco próprio, o UMD, que prometia levar o cinema para o bolso.
+ano: 2004
+consoles: psp
+jogos: psp|Grand Theft Auto: Liberty City Stories; psp|Grand Theft Auto: Vice City Stories
+fontes: Wikipédia: PlayStation Portable; Wikipédia: Universal Media Disc
+
+O PSP chegou ao Japão em dezembro de 2004 e aos Estados Unidos em março de 2005. Era o primeiro portátil da Sony e tinha uma tela larga de 4,3 polegadas, enorme para a época, com gráficos perto do que se via no PlayStation 2.
+
+## O UMD
+
+Os jogos vinham num disco pequeno, dentro de uma capinha de plástico: o UMD, com até 1,8 GB. A Sony também vendeu filmes nesse formato, e durante um tempo as lojas tinham prateleiras de filmes para o PSP.
+
+> A ideia era levar o cinema no bolso.
+
+## Os filmes não pegaram
+
+Os filmes em UMD custavam quase o mesmo que um DVD e só tocavam no PSP. As vendas caíram rápido, e os estúdios diminuíram os lançamentos. Em 2009, a Sony lançou o PSP Go, um modelo sem leitor de UMD, que só jogava o que era baixado pela internet.
+
+## Muito além dos jogos
+
+O PSP tocava músicas, mostrava fotos, navegava na internet pelo Wi-Fi e permitia jogar com amigos por perto, sem fio. As estimativas falam em cerca de 80 milhões de aparelhos vendidos.
+
+=== consoles-mais-vendidos
+secao: numeros
+titulo: Os consoles mais vendidos do app
+linha: Quantos aparelhos de cada console do Onzetec foram vendidos no mundo, segundo os fabricantes ou as melhores estimativas.
+consoles: psx, gba, psp, nes, snes, n64, atari2600, megadrive, mastersystem
+fontes: Sony Interactive Entertainment; Nintendo (dados de vendas por plataforma); Wikipédia: Lista de consoles de videogame mais vendidos
+
+Números de venda de videogames antigos nem sempre são exatos. Quando o fabricante divulgou o total, usamos o número oficial. Quando não, indicamos que é estimativa.
+
+## O ranking
+
+- PlayStation: 102,5 milhões (Sony)
+- Game Boy Advance: 81,5 milhões (Nintendo)
+- PSP: cerca de 80 milhões (estimativa)
+- Nintendinho (NES): 61,9 milhões (Nintendo)
+- Super Nintendo: 49,1 milhões (Nintendo)
+- Nintendo 64: 32,9 milhões (Nintendo)
+- Atari 2600: cerca de 30 milhões (estimativa)
+- Mega Drive: perto de 30 milhões (as estimativas variam)
+
+> O PlayStation foi o primeiro console de mesa a passar dos 100 milhões.
+
+## E o Master System?
+
+As estimativas para o Master System variam muito, porque ele continuou à venda no Brasil por décadas, em modelos novos da Tectoy. O Brasil é um dos maiores mercados da história do console.
+
+## O que os números não contam
+
+Os clones também ficaram fora da conta. Só no Brasil, Phantom System, Dynavision e outros compatíveis levaram o Nintendinho para muitas casas que nunca tiveram um aparelho original.
+
+=== jogos-mais-vendidos
+secao: numeros
+titulo: Os campeões de cada console
+linha: O jogo mais vendido de cada console do app, e por que alguns números vêm com asterisco.
+consoles: nes, snes, n64, psx, gba, megadrive, atari2600, psp
+jogos: nes|Super Mario Bros.; snes|Super Mario World; n64|Super Mario 64; psx|Gran Turismo; gba|Pokemon Ruby Version; gba|Pokemon Sapphire Version; megadrive|Sonic the Hedgehog; atari2600|Pac-Man; psp|Grand Theft Auto: Liberty City Stories
+fontes: Nintendo; Sony Interactive Entertainment; Wikipédia: Lista de jogos mais vendidos de cada console
+
+Vários campeões de venda têm um segredo: vinham na caixa do console. Isso conta como venda, mas ajuda bastante. Os números abaixo são os mais citados pelos fabricantes ou as melhores estimativas.
+
+## Campeões
+
+- Nintendinho: Super Mario Bros., cerca de 40 milhões (contando as cópias que vinham com o console)
+- Super Nintendo: Super Mario World, cerca de 20,6 milhões (também vinha com o console)
+- Mega Drive: Sonic the Hedgehog, cerca de 15 milhões (estimativa, contando as cópias que vinham com o console)
+- Game Boy Advance: Pokémon Ruby e Sapphire, cerca de 16 milhões somados
+- Nintendo 64: Super Mario 64, cerca de 11,9 milhões
+- PlayStation: Gran Turismo, cerca de 10,8 milhões
+- PSP: Grand Theft Auto: Liberty City Stories, perto de 8 milhões (estimativa)
+- Atari 2600: Pac-Man, perto de 8 milhões (estimativa)
+
+> Vários campeões de venda vinham na caixa do console.
+
+## O caso do Master System
+
+No Brasil, Alex Kidd in Miracle World vinha gravado na memória de muitos Master System. Foi jogado por milhões de pessoas, mas não aparece em lista de vendas, porque nunca foi vendido sozinho nesses aparelhos.
+
+=== fliperama-sf2
+secao: noticia
+titulo: A febre do Street Fighter II
+linha: Fichas na máquina para marcar a vez, um lutador brasileiro no elenco e versões piratas que obrigaram a Capcom a correr.
+ano: 1991
+consoles: arcade, snes
+jogos: arcade|Street Fighter II: The World Warrior; snes|Street Fighter II - The World Warrior; arcade|The King of Fighters '94; mastersystem|Street Fighter II
+fontes: Capcom (vendas da versão de Super Nintendo); Wikipédia: Street Fighter II
+
+Em 1991, a Capcom lançou Street Fighter II nos fliperamas, e nada mais foi igual. Oito lutadores, cada um com seus golpes especiais, e a chance de desafiar quem estivesse do lado. No Brasil, as máquinas apareceram em bares, padarias e salões de fliperama, e a regra era clara: quem queria jogar deixava a ficha em cima da máquina para marcar a vez.
+
+## Um brasileiro no elenco
+
+Entre os lutadores estava Blanka, criado na selva brasileira, verde e capaz de soltar choques. Para muita criança daqui, foi a primeira vez que o Brasil apareceu num videogame famoso.
+
+> Quem queria jogar deixava a ficha em cima da máquina.
+
+## O combo que era um erro
+
+Encadear golpes, o famoso combo, não foi bem planejado: era uma brecha no tempo dos golpes que os jogadores descobriram. A Capcom gostou e manteve. Hoje, combos estão em quase todo jogo de luta.
+
+## Piratas na máquina
+
+O sucesso foi tão grande que começaram a circular placas modificadas, com golpes e velocidades que o jogo original não tinha. A Capcom respondeu com versões oficiais novas, como a Champion Edition, de 1992, e a Turbo, que deixaram o jogo mais rápido.
+
+## Em casa
+
+A versão do Super Nintendo, de 1992, vendeu cerca de 6,3 milhões de cópias, segundo a Capcom. Depois vieram Mortal Kombat e, em 1994, The King of Fighters, série que até hoje tem muitos fãs no Brasil. E a Tectoy ainda lançou, em 1997, uma versão de Street Fighter II para o Master System, só aqui.

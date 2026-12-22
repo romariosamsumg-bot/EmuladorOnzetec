@@ -1,7 +1,6 @@
 package com.retroplay.domain.library
 
 import com.retroplay.domain.system.SystemId
-import java.text.Normalizer
 
 /** Ordem da grade "Todos os jogos" da Biblioteca. */
 enum class LibrarySort { AZ, ZA, NEWEST, OLDEST, MOST_PLAYED, RECENT }
@@ -46,13 +45,20 @@ data class LibraryPage(
 
 /** Filtragem, ordenação, contagens e índice de letras da Biblioteca. Puro e testável. */
 object LibraryBrowser {
+    private val YEAR = Regex("(19|20)\\d\\d")
+    private val NOTE = Regex("\\([^)]*\\)")
+    private val SPACES = Regex("\\s+")
+    private val NO_DEVELOPER = setOf("unknown", "<unknown>", "unlicensed", "homebrew", "various", "n/a", "none")
+
     const val UNKNOWN = ""
     const val UNKNOWN_YEAR = -1
     const val OTHER_LETTER = '#'
 
     fun page(all: List<Game>, query: LibraryQuery, systemOrder: List<SystemId>): LibraryPage {
         val games = all.filter { it.systemId != null }
-        val info = games.associateWith { Info(it) }
+        // Por identidade: Game é data class e o hashCode dela percorre todos os campos a cada
+        // consulta (e a lista consulta este mapa milhares de vezes ao filtrar e ordenar).
+        val info: Map<Game, Info> = java.util.IdentityHashMap<Game, Info>(games.size).apply { games.forEach { put(it, Info(it)) } }
         fun List<Game>.matching(skip: Dim?) = filter { g ->
             val i = info.getValue(g)
             (skip == Dim.SYSTEM || query.systems.isEmpty() || g.systemId!!.value in query.systems) &&
@@ -90,10 +96,12 @@ object LibraryBrowser {
         val decade = if (year == UNKNOWN_YEAR) UNKNOWN_YEAR else year / 10 * 10
         val genre = genreKey(g.genre)
         val developer = developerName(g.developer) ?: UNKNOWN
+        val sortKey = sortKey(g.title)
     }
 
     private fun sort(list: List<Game>, sort: LibrarySort, info: Map<Game, Info>): List<Game> {
-        val az = compareBy<Game> { sortKey(it.title) }.thenBy { it.id }
+        // Chave calculada uma vez por jogo (o comparador roda ~n·log n vezes).
+        val az = compareBy<Game> { info.getValue(it).sortKey }.thenBy { it.id }
         return when (sort) {
             LibrarySort.AZ -> list.sortedWith(az)
             LibrarySort.ZA -> list.sortedWith(az.reversed())
@@ -109,7 +117,7 @@ object LibraryBrowser {
 
     /** Chave de ordem alfabética: sem acentos e sem "The " no começo (The Legend of Zelda → L). */
     fun sortKey(title: String): String {
-        val t = Normalizer.normalize(title, Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").lowercase().trim()
+        val t = Accents.strip(title).lowercase().trim()
         return t.removePrefix("the ").trimStart()
     }
 
@@ -121,7 +129,7 @@ object LibraryBrowser {
 
     /** "1991", "1991?", "1979-2023" → 1991/1979; o resto → [UNKNOWN_YEAR]. */
     fun yearOf(raw: String?): Int =
-        raw?.let { Regex("(19|20)\\d\\d").find(it)?.value?.toInt() } ?: UNKNOWN_YEAR
+        raw?.let { YEAR.find(it)?.value?.toInt() } ?: UNKNOWN_YEAR
 
     /**
      * Estilo do jogo em grupos (o banco tem ~30 nomes, alguns quase iguais). Devolve uma chave
@@ -163,6 +171,9 @@ object LibraryBrowser {
         "Squaresoft", "THQ", "Eidos", "Codemasters", "Infogrames", "Spectrum HoloByte", "Accolade", "Epyx",
     ).sortedByDescending { it.length }
 
+    /** As marcas com o nome já em minúsculas (comparadas para cada jogo da biblioteca). */
+    private val BRANDS_LOWER = BRANDS.map { it to it.lowercase() }
+
     private val ALIASES = mapOf("Squaresoft" to "Square", "Bally" to "Midway", "Hal Laboratory" to "HAL Laboratory")
 
     /** Sufixos de razão social e de filial que não mudam a empresa. */
@@ -178,13 +189,13 @@ object LibraryBrowser {
      */
     fun developerName(raw: String?): String? {
         // "(AMI license)", "(Paul Goes)": observação, não faz parte do nome.
-        var s = raw?.replace("?", "")?.replace(Regex("\\([^)]*\\)"), " ")?.replace(Regex("\\s+"), " ")?.trim() ?: return null
+        var s = raw?.replace("?", "")?.replace(NOTE, " ")?.replace(SPACES, " ")?.trim() ?: return null
         // Vários estúdios ("Capcom / Arika"): fica o primeiro.
         s = s.split(" / ", "/", ";", " & ").first().trim()
         if (s.isEmpty()) return null
         val lower = s.lowercase()
-        if (lower in setOf("unknown", "<unknown>", "unlicensed", "homebrew", "various", "n/a", "none") || lower.startsWith("bootleg") || lower.startsWith("hack")) return null
-        BRANDS.firstOrNull { b -> lower == b.lowercase() || lower.startsWith(b.lowercase() + " ") || lower.startsWith(b.lowercase() + ",") }?.let {
+        if (lower in NO_DEVELOPER || lower.startsWith("bootleg") || lower.startsWith("hack")) return null
+        BRANDS_LOWER.firstOrNull { (_, b) -> lower == b || lower.startsWith("$b ") || lower.startsWith("$b,") }?.first?.let {
             return ALIASES[it] ?: it
         }
         var prev: String

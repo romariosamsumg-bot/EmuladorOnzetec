@@ -80,11 +80,31 @@ class ConsoleOptionsTest {
 
     @Test
     fun playstation_recompilador_ligado_e_pula_quadros_no_modo_economico() {
-        val normal = ConsoleCoreOptions.setup(Ids.PLAYSTATION, "pcsx_rearmed", snap(), null).variables
+        val normal = ConsoleCoreOptions.setup(Ids.PLAYSTATION, "pcsx_rearmed", snap("g|console.ps1_quality" to "auto"), null).variables
         assertEquals("enabled", normal["pcsx_rearmed_drc"])
         assertEquals("disabled", normal["pcsx_rearmed_show_bios_bootlogo"])
         assertEquals("disabled", normal["pcsx_rearmed_frameskip_type"])
         val eco = ConsoleCoreOptions.setup(Ids.PLAYSTATION, "pcsx_rearmed", snap("g|video.low_power" to "true"), null).variables
-        assertEquals("auto", eco["pcsx_rearmed_frameskip_type"])
+        assertEquals("disabled", eco["pcsx_rearmed_frameskip_type"])
+    }
+
+    /** Chaves e valores conferidos no núcleo (pcsx_rearmed_libretro.so: opções e "standard"/"dualshock"). */
+    @Test
+    fun playstation_dualshock_por_padrao_com_vibracao_e_botao_analog() {
+        assertEquals(listOf(ConsoleSettings.PS1_QUALITY, ConsoleSettings.PS1_PAD), ConsoleSettings.forSystem(Ids.PLAYSTATION))
+        val ds = ConsoleCoreOptions.setup(Ids.PLAYSTATION, "pcsx_rearmed", snap(), null)
+        assertEquals(PadType.PS1_DUALSHOCK, ds.padType)
+        assertEquals("enabled", ds.variables["pcsx_rearmed_vibration"])
+        assertEquals("l1+r1+select", ds.variables["pcsx_rearmed_analog_combo"])
+        assertEquals("dualshock", ConsoleCoreOptions.padDescription(PadType.PS1_DUALSHOCK))
+        assertEquals(517, ConsoleCoreOptions.padFallbackId(PadType.PS1_DUALSHOCK))
+
+        // Um jogo antigo no controle comum; os outros continuam com DualShock.
+        val s = snap("j|psx/crash|console.ps1_pad" to "standard")
+        val crash = ConsoleCoreOptions.setup(Ids.PLAYSTATION, "pcsx_rearmed", s, "psx/crash")
+        assertEquals(PadType.PS1_STANDARD, crash.padType)
+        assertEquals("disabled", crash.variables["pcsx_rearmed_vibration"])
+        assertEquals(1, ConsoleCoreOptions.padFallbackId(PadType.PS1_STANDARD))
+        assertEquals(PadType.PS1_DUALSHOCK, ConsoleCoreOptions.setup(Ids.PLAYSTATION, "pcsx_rearmed", s, "psx/gt").padType)
     }
 }

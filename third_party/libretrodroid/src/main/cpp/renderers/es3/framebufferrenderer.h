@@ -33,7 +33,8 @@ public:
         unsigned height,
         bool depth,
         bool stencil,
-        ShaderManager::Chain shaders
+        ShaderManager::Chain shaders,
+        bool shared = false
     );
     uintptr_t getTexture() override;
     uintptr_t getFramebuffer() override;
@@ -47,6 +48,7 @@ public:
     PassData getPassData(unsigned int layer) override;
 
 private:
+    bool shared = false;
     bool depth = false;
     bool stencil = false;
 

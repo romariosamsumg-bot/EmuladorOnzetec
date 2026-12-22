@@ -58,4 +58,14 @@ class StoreCatalogTest {
         val ps2 = """{"jogos":[${jogo().replace("\"nes\"", "\"ps2\"")}]}"""
         assertEquals(0, StoreCatalog.parse(ps2, base, SystemRegistry)!!.entries.size)
     }
+
+    @Test
+    fun lojaPs2DisponivelApenasEmArm64Mobile() {
+        val payload = java.io.File("src/main/assets/store/jogos.json").readText()
+        val arm = StoreCatalog.parse(payload, base, SystemRegistry.withExperimental)!!.entries.filter { it.system.value == "ps2" }
+        assertEquals(8, arm.size)
+        assertEquals(5, arm.count { it.browserLink })
+        assertEquals(3, arm.count { it.archiveSha1 != null })
+        assertEquals(0, StoreCatalog.parse(payload, base, SystemRegistry)!!.entries.count { it.system.value == "ps2" })
+    }
 }

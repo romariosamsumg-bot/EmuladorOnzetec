@@ -39,23 +39,18 @@ import com.retroplay.ui.components.QrCode
 fun ColumnScope.PhoneTransferColumn(state: PhoneTransferState, incoming: List<IncomingFile>) {
     when (state) {
         is PhoneTransferState.Running -> {
-            Text(stringResource(R.string.phone_steps_short), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            if (density.fontScale <= 1.3f) Text(
+                stringResource(R.string.tv_scan_hint), style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                QrCode(state.qrUrl, min(min(maxWidth, maxHeight), 240.dp), Modifier.testTag("transfer_qr"))
+                QrCode(state.qrUrl, min(min(maxWidth, maxHeight), 232.dp), Modifier.testTag("transfer_qr"))
             }
-            Text(state.url, style = MaterialTheme.typography.bodyMedium, maxLines = 1, modifier = Modifier.testTag("transfer_url"))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.phone_pin), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    state.pin,
-                    fontSize = 30.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 8.sp,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.testTag("transfer_pin"),
-                )
-            }
-            incoming.take(3).forEach { IncomingRow(it) }
+            Text(state.url, style = MaterialTheme.typography.bodyMedium, maxLines = 2,
+                modifier = Modifier.testTag("transfer_url"))
+            Text(stringResource(R.string.phone_pin) + " " + state.pin,
+                style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary, maxLines = 1, modifier = Modifier.testTag("transfer_pin"))
         }
         else -> PhoneTransferPanel(state, incoming)
     }
@@ -113,7 +108,7 @@ fun PhoneTransferPanel(state: PhoneTransferState, incoming: List<IncomingFile>, 
 }
 
 @Composable
-private fun IncomingRow(file: IncomingFile) {
+internal fun IncomingRow(file: IncomingFile) {
     val text = when (file.status) {
         IncomingFile.Status.RECEIVING -> stringResource(R.string.phone_receiving, file.name, (file.fraction * 100).toInt())
         IncomingFile.Status.DONE -> when {
@@ -144,7 +139,7 @@ private fun IncomingRow(file: IncomingFile) {
         )
         if (file.status == IncomingFile.Status.RECEIVING) {
             Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)).background(MaterialTheme.colorScheme.background)) {
-                Box(Modifier.fillMaxWidth(file.fraction).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
+                Box(Modifier.fillMaxWidth(file.fraction.coerceIn(0f, 1f)).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
             }
         }
     }

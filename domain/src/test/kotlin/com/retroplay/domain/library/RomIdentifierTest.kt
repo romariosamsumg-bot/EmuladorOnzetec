@@ -220,4 +220,33 @@ class RomIdentifierTest {
         assertEquals("supermarioworld", RomIdentifier.normalizeTitle("Super Mario World (USA) [!].sfc"))
         assertEquals("thelegendofzeldaalinktothepast", RomIdentifier.normalizeTitle("Legend of Zelda, The - A Link to the Past (U).smc"))
     }
+
+    @Test
+    fun `hack fora do banco vira variante do jogo pelo cartucho`() {
+        val n64 = SystemRegistry.Ids.NINTENDO_64
+        val oot = DatGame(50, n64, "The Legend of Zelda - Ocarina of Time (USA)", "The Legend of Zelda - Ocarina of Time", "USA", "1998", "Nintendo EAD", null, 1, 1, null)
+        val mm = DatGame(51, n64, "The Legend of Zelda - Majora's Mask (USA)", "The Legend of Zelda - Majora's Mask", "USA", "2000", null, null, 1, 1, null)
+        val withTitles = object : DatLookup by dat {
+            override fun titles(system: SystemId) = if (system == n64) listOf(oot, mm) else emptyList()
+        }
+        val head = ByteArray(0x1000).also {
+            byteArrayOf(0x80.toByte(), 0x37, 0x12, 0x40).copyInto(it)
+            "THE LEGEND OF ZELDA ".toByteArray().copyInto(it, 0x20)
+        }
+        val target = object : ScanTarget {
+            override val fileName = "ocarina-redux.7z"
+            override val size = 32L * 1024 * 1024
+            override val parentNames = emptyList<String>()
+            override val siblingNames = emptySet<String>()
+            override fun archiveEntries() = listOf(ArchiveEntry("ocarina-redux.z64", 32L * 1024 * 1024, null))
+            override fun crc32(skipBytes: Long) = 0x99L
+            override fun md5(skipBytes: Long) = byteArrayOf()
+            override fun archiveEntryHead(entryName: String, length: Int) = head
+        }
+        val id = game(RomIdentifier(SystemRegistry, withTitles).identify(target))
+        assertEquals(n64, id.system)
+        assertEquals(oot, id.dat)
+        assertEquals(IdentStatus.IDENTIFIED, id.status)
+        assertTrue(id.basedOn)
+    }
 }

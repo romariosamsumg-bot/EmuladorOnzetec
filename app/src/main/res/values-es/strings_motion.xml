@@ -1,0 +1,30 @@
+<resources>
+    <string name="motion_general">General</string>
+    <string name="motion_tab">Movimiento</string>
+    <string name="motion_buttons">Botones</string>
+    <string name="motion_zone">Ignorar pequeños movimientos</string>
+    <string name="motion_low">Responde a movimientos sutiles.</string>
+    <string name="motion_medium">Equilibra precisión y estabilidad.</string>
+    <string name="motion_high">Filtra más temblores. Mueve un poco más para empezar.</string>
+    <string name="motion_center">Mantén el teléfono en posición de conducir un instante.</string>
+    <string name="motion_on">Mira por movimiento activada</string>
+    <string name="motion_off">Movimiento desactivado</string>
+    <string name="motion_error">No se pudo guardar. Inténtalo de nuevo.</string>
+    <string name="motion_unavailable">Sin sensor de inclinación. Usa el volante en pantalla.</string>
+    <string name="motion_drive_help">Elige conducir por inclinación. Al volver al juego, mantén el teléfono centrado un instante y gíralo como un volante.</string>
+    <string name="motion_no_gyro">Sin giroscopio. Puedes apuntar con el dedo.</string>
+    <string name="motion_target_help">Elige la palanca o la cruceta que apunta en el juego para activar el giroscopio.</string>
+    <string name="motion_shoot_help">Elige cuándo usar el giroscopio. Mueve el teléfono para apuntar y desliza el dedo para girar más rápido.</string>
+    <string name="motion_preset_help">Elige Carreras para conducir por inclinación o Disparos para apuntar con el giroscopio.</string>
+    <string name="motion_pedals">Pedales</string>
+    <string name="motion_shoot">Mira y disparo</string>
+    <string name="motion_layout">Posición y atajos</string>
+    <string name="motion_appearance">Apariencia y vibración</string>
+    <string name="motion_toggle">Activar movimiento</string>
+    <string name="gyro_continuous">Solo movimiento • giro continuo</string>
+    <string name="gyro_continuous_desc">Sostén el celular en la posición neutra al entrar. Gira y mantén para seguir girando. Vuelve al centro para parar. Pausa y reanuda para recalibrar.</string>
+    <string name="sens_fast">Muy alta</string>
+    <string name="sens_extra">Extra</string>
+    <string name="sens_turbo">Turbo</string>
+    <string name="sens_max">Máxima</string>
+</resources>

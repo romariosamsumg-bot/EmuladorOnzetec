@@ -12,7 +12,7 @@ import kotlinx.serialization.json.longOrNull
 import java.net.URI
 import java.net.URLDecoder
 
-data class ZipMember(val url: String, val start: Long, val end: Long, val deflated: Boolean)
+data class ZipMember(val url: String, val start: Long, val end: Long, val deflated: Boolean) : java.io.Serializable
 
 /** Um jogo da loja "Baixar jogos" (vem do catálogo do site, `data/jogos.json`). */
 data class StoreEntry(
@@ -37,7 +37,12 @@ data class StoreEntry(
     val member: ZipMember? = null,
     val developer: String? = null,
     val genre: String? = null,
-)
+    val referenceOnly: Boolean = false,
+    val coverAliases: List<String> = emptyList(),
+    val curiosity: String? = null,
+    val curiositySource: String? = null,
+    val ps2Profile: com.retroplay.domain.settings.Ps2Profile? = null,
+) : java.io.Serializable
 
 data class ParsedStore(val entries: List<StoreEntry>, val skipped: Int, val revision: Long = 0)
 
@@ -55,11 +60,30 @@ object StoreCatalog {
         val list = runCatching { root["jogos"]?.jsonArray }.getOrNull() ?: return ParsedStore(emptyList(), 0)
         var skipped = 0
         val seen = HashSet<String>()
+        val facts = (root["curiosidades"] as? kotlinx.serialization.json.JsonArray).orEmpty()
+            .mapNotNull { it as? JsonObject }
+            .associateBy { it["console"]?.jsonPrimitive?.contentOrNull to it["titulo"]?.jsonPrimitive?.contentOrNull }
         val entries = list.mapNotNull { el ->
             val e = runCatching { entry(el.jsonObject, baseUrl, systems) }.getOrNull()
-            if (e == null || !seen.add(e.id)) { skipped++; null } else e
+            if (e == null || !seen.add(e.id)) { skipped++; null } else {
+                val fact = facts[e.system.value to e.title]
+                e.copy(curiosity = fact?.get("texto")?.jsonPrimitive?.contentOrNull,
+                    curiositySource = fact?.get("fonte")?.jsonPrimitive?.contentOrNull?.takeIf { it.startsWith("https://") })
+            }
         }
-        return ParsedStore(entries, skipped, root["versaoCatalogo"]?.jsonPrimitive?.longOrNull ?: 0)
+        val titles = entries.filter { it.system.value == "psx" }.map { it.title.lowercase() }.toSet()
+        val refs = (root["fichas"] as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { el ->
+            val o = el as? JsonObject ?: return@mapNotNull null
+            fun field(k: String) = (o[k] as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull
+            val title = field("titulo") ?: return@mapNotNull null
+            if (field("console") != "psx" || title.lowercase() in titles || systems.byId(SystemId("psx")) == null) return@mapNotNull null
+            val dev = field("desenvolvedora") ?: return@mapNotNull null
+            StoreEntry(id = "ficha/psx/$title", title = title, system = SystemId("psx"), year = field("ano"),
+                author = dev, license = "", source = "", description = field("descricao"),
+                coverUrl = field("capa")?.let { resolve(baseUrl,it) }?.takeIf { it.startsWith("https://") },
+                fileUrl = "", fileName = "", sizeBytes = 0, sha256 = "", developer = dev, genre = field("estilo"), referenceOnly = true)
+        }.distinctBy { it.id }
+        return ParsedStore(entries + refs, skipped, root["versaoCatalogo"]?.jsonPrimitive?.longOrNull ?: 0)
     }
 
     private fun entry(o: JsonObject, baseUrl: String, systems: SystemCatalog): StoreEntry? {
@@ -70,8 +94,11 @@ object StoreCatalog {
         val license = s("licenca") ?: return null
         val source = s("fonte")?.takeIf { it.startsWith("https://") || it.startsWith("http://") } ?: return null
         val url = s("url")?.let { resolve(baseUrl, it) }?.takeIf { it.startsWith("https://") } ?: return null
-        val browser = false
-        val archive: String? = null
+        val browser = system.value == "ps2" && s("modo") == "externo" &&
+            URI(url).host in setOf("www.mediafire.com", "mediafire.com") && URI(url).path.startsWith("/file/")
+        val archive = s("sha1Zip")?.lowercase()?.takeIf {
+            (system.value in setOf("psx","psp") || (system.value == "ps2" && URI(url).path.endsWith(".zip", true))) && URI(url).host == "archive.org" && it.matches(Regex("[a-f0-9]{40}"))
+        }
         val bytes = if (browser) 0L else o["bytes"]?.jsonPrimitive?.longOrNull?.takeIf { it > 0 } ?: return null
         val sha = if (browser || archive != null) "" else s("sha256")?.takeIf { SHA.matches(it) }?.lowercase() ?: return null
         val fileName = s("arquivo") ?: URLDecoder.decode(url.substringAfterLast('/').substringBefore('?'), "UTF-8")
@@ -95,8 +122,10 @@ object StoreCatalog {
             source = source,
             description = s("descricao"),
             coverUrl = s("capa")?.let { resolve(baseUrl, it) }?.takeIf { it.startsWith("https://") },
+            coverAliases = s("nomesCapa")?.split(";")?.take(20).orEmpty(),
             fileUrl = url,
             developer = s("desenvolvedora"), genre = s("estilo"),
+            ps2Profile = if (system.value == "ps2") Ps2Profiles.parse(o["perfilPs2"]) else null,
             fileName = fileName,
             sizeBytes = bytes,
             sha256 = sha, browserLink = browser, archiveSha1 = archive, member = member,
@@ -104,4 +133,11 @@ object StoreCatalog {
     }
 
     private fun resolve(base: String, ref: String): String? = runCatching { URI(base).resolve(ref.replace(" ", "%20")).toString() }.getOrNull()
+}
+
+/** As miniaturas desta edição acompanham o aplicativo, inclusive na primeira abertura offline. */
+internal fun StoreEntry.storeCoverModel(): String? {
+    val cover = coverUrl ?: return null
+    val canonical = "https://onzetecgames.pages.dev/assets/img/capas318/"
+    return if (cover.startsWith(canonical)) "file:///android_asset/capas318/" + cover.removePrefix(canonical) else cover
 }

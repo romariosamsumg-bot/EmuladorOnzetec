@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_magazine">Magazine</string>
+    <string name="magazine_title">Onzetec Magazine</string>
+    <string name="magazine_edition">Issue %1$d · %2$s</string>
+    <string name="magazine_note">Articles are in Portuguese for now.</string>
+    <string name="magazine_all">All</string>
+    <string name="magazine_section_reportagem">Features</string>
+    <string name="magazine_section_curiosidade">Trivia</string>
+    <string name="magazine_section_numeros">By the numbers</string>
+    <string name="magazine_section_noticia">In the news</string>
+    <string name="magazine_kicker_reportagem">Feature</string>
+    <string name="magazine_kicker_curiosidade">Trivia</string>
+    <string name="magazine_kicker_numeros">By the numbers</string>
+    <string name="magazine_kicker_noticia">In the news</string>
+    <string name="magazine_minutes">%1$d min read</string>
+    <string name="magazine_owned">In your library</string>
+    <string name="magazine_play">Play %1$s</string>
+    <string name="magazine_also">Also in this article: %1$s</string>
+    <string name="magazine_sources">Sources</string>
+    <string name="magazine_empty">The Magazine has no articles yet.</string>
+    <string name="magazine_years">By year</string>
+    <plurals name="magazine_year_items">
+        <item quantity="one">%d highlight</item>
+        <item quantity="other">%d highlights</item>
+    </plurals>
+    <string name="magazine_did_you_know">Did you know?</string>
+    <string name="magazine_read_more">Read in the Magazine</string>
+</resources>

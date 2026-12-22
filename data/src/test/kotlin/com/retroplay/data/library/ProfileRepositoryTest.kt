@@ -41,7 +41,9 @@ class ProfileRepositoryTest {
             val k = scope.prefix + key
             state.value = SettingsSnapshot(if (value == null) state.value.raw - k else state.value.raw + (k to value))
         }
-        override suspend fun clear(scope: ScopeRef, keyPrefix: String) = Unit
+        override suspend fun clear(scope: ScopeRef, keyPrefix: String) {
+            state.value = SettingsSnapshot(state.value.raw.filterKeys { !it.startsWith(scope.prefix + keyPrefix) })
+        }
     }
 
     private lateinit var db: LibraryDatabase
@@ -64,6 +66,20 @@ class ProfileRepositoryTest {
 
     @After
     fun tearDown() = db.close()
+
+    @Test
+    fun tipo_e_pin_do_perfil_sao_guardados_e_crianca_perde_o_pin() = runTest {
+        val ana = repo.create("Ana")
+        assertEquals(com.retroplay.domain.profile.ProfileKind.ADULT, repo.profiles.first().last().kind)
+        repo.setPin(ana.id, "v1\$1\$c2Fs\$aGFzaA==")
+        assertTrue(repo.profiles.first().last().hasPin)
+        repo.setKind(ana.id, com.retroplay.domain.profile.ProfileKind.CHILD)
+        val child = repo.profiles.first().last()
+        assertTrue(child.isChild)
+        assertFalse(child.hasPin)
+        repo.setPin(ana.id, "")
+        assertFalse(repo.profiles.first().last().hasPin)
+    }
 
     @Test
     fun perfis_tem_favoritos_e_historico_separados() = runTest {
@@ -89,6 +105,13 @@ class ProfileRepositoryTest {
         val forP1 = library.observeAll().first().single()
         assertTrue(forP1.isFavorite)
         assertEquals(1, forP1.playCount)
+        // Ficha com memória: a primeira vez não muda quando joga de novo.
+        assertEquals(500L, forP1.firstPlayedAt)
+        assertNull(forAna.firstPlayedAt)
+        library.recordPlayStarted(id, 900)
+        val again = library.observeAll().first().single()
+        assertEquals(500L, again.firstPlayedAt)
+        assertEquals(900L, again.lastPlayedAt)
     }
 
     @Test
@@ -109,5 +132,37 @@ class ProfileRepositoryTest {
         assertEquals(1, repo.profiles.first().size)
         repo.rename(1, "Casa")
         assertEquals("Casa", repo.active.first().name)
+    }
+
+    @Test
+    fun convidado_some_ao_trocar_de_perfil_com_tudo_dele() = runTest {
+        val guest = repo.guest("Convidado")
+        assertEquals(com.retroplay.domain.profile.ProfileKind.GUEST, guest.kind)
+        // Um convidado por vez.
+        assertEquals(guest.id, repo.guest("Outro").id)
+        repo.switchTo(guest.id)
+        settings.setRaw("ui.theme", ScopeRef.profile(guest.id), "oled")
+        val saves = SaveStateStore(tmp.root) { guest.id }
+        saves.write(SystemRegistry.Ids.SNES, "mario.sfc", 1, byteArrayOf(1))
+        assertEquals(2, repo.profiles.first().size)
+
+        repo.switchTo(1)
+        assertEquals(listOf(1L), repo.profiles.first().map { it.id })
+        assertFalse(java.io.File(tmp.root, "p${guest.id}").exists())
+        assertNull(settings.state.value.raw["p|${guest.id}|ui.theme"])
+
+        val again = repo.guest("Convidado")
+        repo.removeGuests()
+        assertTrue(repo.profiles.first().none { it.id == again.id })
+    }
+
+    @Test
+    fun apagar_perfil_leva_as_preferencias_dele() = runTest {
+        val ana = repo.create("Ana")
+        settings.setRaw("ui.theme", ScopeRef.profile(ana.id), "oled")
+        settings.setRaw("ui.theme", ScopeRef.profile(1), "dark")
+        assertTrue(repo.delete(ana.id))
+        assertNull(settings.state.value.raw["p|${ana.id}|ui.theme"])
+        assertEquals("dark", settings.state.value.raw["p|1|ui.theme"])
     }
 }

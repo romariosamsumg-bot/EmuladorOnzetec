@@ -1,6 +1,8 @@
 package com.retroplay.ui.components
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -49,8 +51,37 @@ fun Modifier.rememberFocus(memory: FocusMemory, key: String): Modifier =
  * Foco ao abrir a tela: volta ao último item focado; senão usa [initial].
  * @param ready false enquanto o conteúdo carrega.
  */
+/**
+ * Para onde o foco volta quando o item focado some da tela (o botão virou outro, a lista mudou,
+ * voltou de um jogo...). Cada tela aberta registra o seu; vale o da tela mais recente.
+ * Sem isso o foco caía no primeiro item da janela: o menu lateral, que abria sozinho.
+ */
+class FocusFallbacks {
+    private val stack = ArrayList<() -> Boolean>()
+    fun push(f: () -> Boolean) { stack.add(f) }
+    fun remove(f: () -> Boolean) { stack.remove(f) }
+    /** true se alguma tela recebeu o foco. */
+    fun restore(): Boolean = stack.lastOrNull()?.let { runCatching { it() }.getOrDefault(false) } ?: false
+}
+
+val LocalFocusFallbacks = staticCompositionLocalOf<FocusFallbacks?> { null }
+
+/** Registra, enquanto a tela está aberta, para onde o foco volta se o item focado sumir. */
+@Composable
+fun FocusFallback(target: () -> Boolean) {
+    val fallbacks = LocalFocusFallbacks.current ?: return
+    val latest = androidx.compose.runtime.rememberUpdatedState(target)
+    DisposableEffect(fallbacks) {
+        val f: () -> Boolean = { latest.value() }
+        fallbacks.push(f)
+        onDispose { fallbacks.remove(f) }
+    }
+}
+
 @Composable
 fun RestoreOrInitialFocus(memory: FocusMemory, initial: FocusRequester, ready: Boolean = true) {
+    // Se o item focado sumir, o foco volta ao último lembrado desta tela ou ao inicial.
+    FocusFallback { memory.restore() || runCatching { initial.requestFocus(FocusDirection.Enter) }.getOrDefault(false) }
     LaunchedEffect(ready) {
         if (!ready) return@LaunchedEffect
         // Itens de listas preguiçosas só existem depois do layout: tenta por alguns quadros.

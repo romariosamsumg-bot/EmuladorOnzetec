@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Conquistas do RetroAchievements (Beta 1.2.90). -->
+<resources>
+    <string name="ra_title">Achievements (RetroAchievements)</string>
+    <string name="ra_desc">Earn achievements while you play, with your RetroAchievements account</string>
+    <string name="ra_not_connected">Signed out</string>
+    <string name="ra_dialog_note">Create a free account at retroachievements.org. Your password is only used to sign in and is never stored on the device.</string>
+    <string name="ra_user">Username</string>
+    <string name="ra_password">Password</string>
+    <string name="ra_login">Sign in</string>
+    <string name="ra_logging_in">Signing in…</string>
+    <string name="ra_login_failed">Could not sign in. Check the username, password and internet.</string>
+    <string name="ra_connected_as">Signed in as %1$s · Points: %2$d</string>
+    <string name="ra_hardcore">Hardcore mode</string>
+    <string name="ra_hardcore_desc">No save states, rewind or cheats. Worth more points.</string>
+    <string name="ra_hardcore_note">Hardcore only counts on the site after RetroAchievements approves Onzetec Games. Until then achievements count as softcore.</string>
+    <string name="ra_logout">Sign out</string>
+    <string name="ra_start">Achievements: %1$d/%2$d · Points: %3$d/%4$d</string>
+    <string name="ra_hardcore_short">Hardcore</string>
+    <string name="ra_completed">Game completed!</string>
+    <string name="ra_mastered">Game mastered!</string>
+    <string name="ra_board_started">Leaderboard attempt started</string>
+    <string name="ra_board_sent">Leaderboard submitted</string>
+    <string name="ra_offline">No internet: achievements are kept and sent when it is back</string>
+    <string name="ra_online">Achievements connected again</string>
+    <string name="ra_server_error">RetroAchievements rejected a request</string>
+    <string name="ra_login_again">Sign in to RetroAchievements again (Settings)</string>
+    <string name="ra_menu">Achievements</string>
+    <string name="ra_menu_empty">This game has no achievements on RetroAchievements (or this version of the game is not recognized).</string>
+    <string name="ra_menu_loading">Loading achievements…</string>
+    <string name="ra_menu_summary">Achievements: %1$d/%2$d · Points: %3$d/%4$d</string>
+    <string name="ra_blocked_load">Hardcore: loading states is not allowed</string>
+    <string name="ra_blocked_rewind">Hardcore: rewind is not allowed</string>
+    <string name="ra_blocked_pause">Hardcore: wait a moment to pause</string>
+    <string name="ra_left_hardcore">Started from a save state: achievements are softcore this session</string>
+    <plurals name="ra_unlocked">
+        <item quantity="one">Achievement! · %d point</item>
+        <item quantity="other">Achievement! · %d points</item>
+    </plurals>
+</resources>

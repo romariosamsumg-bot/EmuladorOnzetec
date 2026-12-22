@@ -1,0 +1,456 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Jogo para o Android (Modo de Jogo / painel de jogos): o app trata o "economia de bateria" e o
+         "desempenho" sozinho (PS2 mais leve na economia) e não deixa o sistema baixar a resolução. -->
+    <application android:appCategory="game">
+        <service android:name=".mobile.ImportService" android:exported="false" android:foregroundServiceType="dataSync" />
+        <meta-data android:name="android.game_mode_config" android:resource="@xml/game_mode_config" />
+        <activity android:name=".mobile.OpenGameActivity" android:theme="@style/Theme.RetroPlay" android:exported="true" android:excludeFromRecents="true" android:taskAffinity="${applicationId}.openfile">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/vnd.rar" />
+                <data android:mimeType="application/x-rar-compressed" />
+                <data android:mimeType="application/x-rar" />
+                <data android:mimeType="application/x-tar" />
+                <data android:mimeType="application/gzip" />
+                <data android:mimeType="application/x-gzip" />
+                <data android:mimeType="application/x-compressed-tar" />
+                <data android:mimeType="application/x-zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+                <data android:mimeType="application/x-7z-compressed" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/x-iso9660-image" />
+                <data android:mimeType="application/x-cd-image" />
+                <data android:mimeType="application/x-cue" />
+                <data android:mimeType="application/x-mame-chd" />
+                <data android:mimeType="application/vnd.nintendo.snes.rom" />
+                <data android:mimeType="application/vnd.nintendo.nes.rom" />
+                <data android:mimeType="application/x-nes-rom" />
+                <data android:mimeType="application/x-snes-rom" />
+                <data android:mimeType="application/x-n64-rom" />
+                <data android:mimeType="application/x-gba-rom" />
+                <data android:mimeType="application/x-gameboy-advance-rom" />
+                <data android:mimeType="application/x-genesis-rom" />
+                <data android:mimeType="application/x-megadrive-rom" />
+                <data android:mimeType="application/x-sega-rom" />
+                <data android:mimeType="application/x-sms-rom" />
+                <data android:mimeType="application/x-atari-2600-rom" />
+                <data android:mimeType="application/x-cso" />
+                <data android:mimeType="application/x-zso" />
+                <data android:mimeType="audio/x-mpegurl" />
+                <data android:mimeType="audio/mpegurl" />
+                <data android:mimeType="application/vnd.apple.mpegurl" />
+                <data android:mimeType="application/x-mpegurl" />
+                <data android:mimeType="application/x-psp-iso" />
+                <data android:mimeType="application/x-psx-rom" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:pathPattern=".*\\.7Z" android:pathSuffix=".7Z" />
+                <data android:pathPattern=".*\\.7z" android:pathSuffix=".7z" />
+                <data android:pathPattern=".*\\.A26" android:pathSuffix=".A26" />
+                <data android:pathPattern=".*\\.a26" android:pathSuffix=".a26" />
+                <data android:pathPattern=".*\\.BIN" android:pathSuffix=".BIN" />
+                <data android:pathPattern=".*\\.BIn" android:pathSuffix=".BIn" />
+                <data android:pathPattern=".*\\.BiN" android:pathSuffix=".BiN" />
+                <data android:pathPattern=".*\\.Bin" android:pathSuffix=".Bin" />
+                <data android:pathPattern=".*\\.bIN" android:pathSuffix=".bIN" />
+                <data android:pathPattern=".*\\.bIn" android:pathSuffix=".bIn" />
+                <data android:pathPattern=".*\\.biN" android:pathSuffix=".biN" />
+                <data android:pathPattern=".*\\.bin" android:pathSuffix=".bin" />
+                <data android:pathPattern=".*\\.CHD" android:pathSuffix=".CHD" />
+                <data android:pathPattern=".*\\.CHd" android:pathSuffix=".CHd" />
+                <data android:pathPattern=".*\\.ChD" android:pathSuffix=".ChD" />
+                <data android:pathPattern=".*\\.Chd" android:pathSuffix=".Chd" />
+                <data android:pathPattern=".*\\.cHD" android:pathSuffix=".cHD" />
+                <data android:pathPattern=".*\\.cHd" android:pathSuffix=".cHd" />
+                <data android:pathPattern=".*\\.chD" android:pathSuffix=".chD" />
+                <data android:pathPattern=".*\\.chd" android:pathSuffix=".chd" />
+                <data android:pathPattern=".*\\.CSO" android:pathSuffix=".CSO" />
+                <data android:pathPattern=".*\\.CSo" android:pathSuffix=".CSo" />
+                <data android:pathPattern=".*\\.CsO" android:pathSuffix=".CsO" />
+                <data android:pathPattern=".*\\.Cso" android:pathSuffix=".Cso" />
+                <data android:pathPattern=".*\\.cSO" android:pathSuffix=".cSO" />
+                <data android:pathPattern=".*\\.cSo" android:pathSuffix=".cSo" />
+                <data android:pathPattern=".*\\.csO" android:pathSuffix=".csO" />
+                <data android:pathPattern=".*\\.cso" android:pathSuffix=".cso" />
+                <data android:pathPattern=".*\\.ZSO" android:pathSuffix=".ZSO" />
+                <data android:pathPattern=".*\\.ZSo" android:pathSuffix=".ZSo" />
+                <data android:pathPattern=".*\\.ZsO" android:pathSuffix=".ZsO" />
+                <data android:pathPattern=".*\\.Zso" android:pathSuffix=".Zso" />
+                <data android:pathPattern=".*\\.zSO" android:pathSuffix=".zSO" />
+                <data android:pathPattern=".*\\.zSo" android:pathSuffix=".zSo" />
+                <data android:pathPattern=".*\\.zsO" android:pathSuffix=".zsO" />
+                <data android:pathPattern=".*\\.zso" android:pathSuffix=".zso" />
+                <data android:pathPattern=".*\\.CUE" android:pathSuffix=".CUE" />
+                <data android:pathPattern=".*\\.CUe" android:pathSuffix=".CUe" />
+                <data android:pathPattern=".*\\.CuE" android:pathSuffix=".CuE" />
+                <data android:pathPattern=".*\\.Cue" android:pathSuffix=".Cue" />
+                <data android:pathPattern=".*\\.cUE" android:pathSuffix=".cUE" />
+                <data android:pathPattern=".*\\.cUe" android:pathSuffix=".cUe" />
+                <data android:pathPattern=".*\\.cuE" android:pathSuffix=".cuE" />
+                <data android:pathPattern=".*\\.cue" android:pathSuffix=".cue" />
+                <data android:pathPattern=".*\\.FIG" android:pathSuffix=".FIG" />
+                <data android:pathPattern=".*\\.FIg" android:pathSuffix=".FIg" />
+                <data android:pathPattern=".*\\.FiG" android:pathSuffix=".FiG" />
+                <data android:pathPattern=".*\\.Fig" android:pathSuffix=".Fig" />
+                <data android:pathPattern=".*\\.fIG" android:pathSuffix=".fIG" />
+                <data android:pathPattern=".*\\.fIg" android:pathSuffix=".fIg" />
+                <data android:pathPattern=".*\\.fiG" android:pathSuffix=".fiG" />
+                <data android:pathPattern=".*\\.fig" android:pathSuffix=".fig" />
+                <data android:pathPattern=".*\\.GBA" android:pathSuffix=".GBA" />
+                <data android:pathPattern=".*\\.GBa" android:pathSuffix=".GBa" />
+                <data android:pathPattern=".*\\.GbA" android:pathSuffix=".GbA" />
+                <data android:pathPattern=".*\\.Gba" android:pathSuffix=".Gba" />
+                <data android:pathPattern=".*\\.gBA" android:pathSuffix=".gBA" />
+                <data android:pathPattern=".*\\.gBa" android:pathSuffix=".gBa" />
+                <data android:pathPattern=".*\\.gbA" android:pathSuffix=".gbA" />
+                <data android:pathPattern=".*\\.gba" android:pathSuffix=".gba" />
+                <data android:pathPattern=".*\\.GEN" android:pathSuffix=".GEN" />
+                <data android:pathPattern=".*\\.GEn" android:pathSuffix=".GEn" />
+                <data android:pathPattern=".*\\.GeN" android:pathSuffix=".GeN" />
+                <data android:pathPattern=".*\\.Gen" android:pathSuffix=".Gen" />
+                <data android:pathPattern=".*\\.gEN" android:pathSuffix=".gEN" />
+                <data android:pathPattern=".*\\.gEn" android:pathSuffix=".gEn" />
+                <data android:pathPattern=".*\\.geN" android:pathSuffix=".geN" />
+                <data android:pathPattern=".*\\.gen" android:pathSuffix=".gen" />
+                <data android:pathPattern=".*\\.ISO" android:pathSuffix=".ISO" />
+                <data android:pathPattern=".*\\.ISo" android:pathSuffix=".ISo" />
+                <data android:pathPattern=".*\\.IsO" android:pathSuffix=".IsO" />
+                <data android:pathPattern=".*\\.Iso" android:pathSuffix=".Iso" />
+                <data android:pathPattern=".*\\.iSO" android:pathSuffix=".iSO" />
+                <data android:pathPattern=".*\\.iSo" android:pathSuffix=".iSo" />
+                <data android:pathPattern=".*\\.isO" android:pathSuffix=".isO" />
+                <data android:pathPattern=".*\\.iso" android:pathSuffix=".iso" />
+                <data android:pathPattern=".*\\.M3U" android:pathSuffix=".M3U" />
+                <data android:pathPattern=".*\\.M3u" android:pathSuffix=".M3u" />
+                <data android:pathPattern=".*\\.m3U" android:pathSuffix=".m3U" />
+                <data android:pathPattern=".*\\.m3u" android:pathSuffix=".m3u" />
+                <data android:pathPattern=".*\\.MD" android:pathSuffix=".MD" />
+                <data android:pathPattern=".*\\.Md" android:pathSuffix=".Md" />
+                <data android:pathPattern=".*\\.mD" android:pathSuffix=".mD" />
+                <data android:pathPattern=".*\\.md" android:pathSuffix=".md" />
+                <data android:pathPattern=".*\\.N64" android:pathSuffix=".N64" />
+                <data android:pathPattern=".*\\.n64" android:pathSuffix=".n64" />
+                <data android:pathPattern=".*\\.NES" android:pathSuffix=".NES" />
+                <data android:pathPattern=".*\\.NEs" android:pathSuffix=".NEs" />
+                <data android:pathPattern=".*\\.NeS" android:pathSuffix=".NeS" />
+                <data android:pathPattern=".*\\.Nes" android:pathSuffix=".Nes" />
+                <data android:pathPattern=".*\\.nES" android:pathSuffix=".nES" />
+                <data android:pathPattern=".*\\.nEs" android:pathSuffix=".nEs" />
+                <data android:pathPattern=".*\\.neS" android:pathSuffix=".neS" />
+                <data android:pathPattern=".*\\.nes" android:pathSuffix=".nes" />
+                <data android:pathPattern=".*\\.PBP" android:pathSuffix=".PBP" />
+                <data android:pathPattern=".*\\.PBp" android:pathSuffix=".PBp" />
+                <data android:pathPattern=".*\\.PbP" android:pathSuffix=".PbP" />
+                <data android:pathPattern=".*\\.Pbp" android:pathSuffix=".Pbp" />
+                <data android:pathPattern=".*\\.pBP" android:pathSuffix=".pBP" />
+                <data android:pathPattern=".*\\.pBp" android:pathSuffix=".pBp" />
+                <data android:pathPattern=".*\\.pbP" android:pathSuffix=".pbP" />
+                <data android:pathPattern=".*\\.pbp" android:pathSuffix=".pbp" />
+                <data android:pathPattern=".*\\.SFC" android:pathSuffix=".SFC" />
+                <data android:pathPattern=".*\\.SFc" android:pathSuffix=".SFc" />
+                <data android:pathPattern=".*\\.SfC" android:pathSuffix=".SfC" />
+                <data android:pathPattern=".*\\.Sfc" android:pathSuffix=".Sfc" />
+                <data android:pathPattern=".*\\.sFC" android:pathSuffix=".sFC" />
+                <data android:pathPattern=".*\\.sFc" android:pathSuffix=".sFc" />
+                <data android:pathPattern=".*\\.sfC" android:pathSuffix=".sfC" />
+                <data android:pathPattern=".*\\.sfc" android:pathSuffix=".sfc" />
+                <data android:pathPattern=".*\\.SMC" android:pathSuffix=".SMC" />
+                <data android:pathPattern=".*\\.SMc" android:pathSuffix=".SMc" />
+                <data android:pathPattern=".*\\.SmC" android:pathSuffix=".SmC" />
+                <data android:pathPattern=".*\\.Smc" android:pathSuffix=".Smc" />
+                <data android:pathPattern=".*\\.sMC" android:pathSuffix=".sMC" />
+                <data android:pathPattern=".*\\.sMc" android:pathSuffix=".sMc" />
+                <data android:pathPattern=".*\\.smC" android:pathSuffix=".smC" />
+                <data android:pathPattern=".*\\.smc" android:pathSuffix=".smc" />
+                <data android:pathPattern=".*\\.SMD" android:pathSuffix=".SMD" />
+                <data android:pathPattern=".*\\.SMd" android:pathSuffix=".SMd" />
+                <data android:pathPattern=".*\\.SmD" android:pathSuffix=".SmD" />
+                <data android:pathPattern=".*\\.Smd" android:pathSuffix=".Smd" />
+                <data android:pathPattern=".*\\.sMD" android:pathSuffix=".sMD" />
+                <data android:pathPattern=".*\\.sMd" android:pathSuffix=".sMd" />
+                <data android:pathPattern=".*\\.smD" android:pathSuffix=".smD" />
+                <data android:pathPattern=".*\\.smd" android:pathSuffix=".smd" />
+                <data android:pathPattern=".*\\.SMS" android:pathSuffix=".SMS" />
+                <data android:pathPattern=".*\\.SMs" android:pathSuffix=".SMs" />
+                <data android:pathPattern=".*\\.SmS" android:pathSuffix=".SmS" />
+                <data android:pathPattern=".*\\.Sms" android:pathSuffix=".Sms" />
+                <data android:pathPattern=".*\\.sMS" android:pathSuffix=".sMS" />
+                <data android:pathPattern=".*\\.sMs" android:pathSuffix=".sMs" />
+                <data android:pathPattern=".*\\.smS" android:pathSuffix=".smS" />
+                <data android:pathPattern=".*\\.sms" android:pathSuffix=".sms" />
+                <data android:pathPattern=".*\\.SWC" android:pathSuffix=".SWC" />
+                <data android:pathPattern=".*\\.SWc" android:pathSuffix=".SWc" />
+                <data android:pathPattern=".*\\.SwC" android:pathSuffix=".SwC" />
+                <data android:pathPattern=".*\\.Swc" android:pathSuffix=".Swc" />
+                <data android:pathPattern=".*\\.sWC" android:pathSuffix=".sWC" />
+                <data android:pathPattern=".*\\.sWc" android:pathSuffix=".sWc" />
+                <data android:pathPattern=".*\\.swC" android:pathSuffix=".swC" />
+                <data android:pathPattern=".*\\.swc" android:pathSuffix=".swc" />
+                <data android:pathPattern=".*\\.UNF" android:pathSuffix=".UNF" />
+                <data android:pathPattern=".*\\.UNf" android:pathSuffix=".UNf" />
+                <data android:pathPattern=".*\\.UnF" android:pathSuffix=".UnF" />
+                <data android:pathPattern=".*\\.Unf" android:pathSuffix=".Unf" />
+                <data android:pathPattern=".*\\.uNF" android:pathSuffix=".uNF" />
+                <data android:pathPattern=".*\\.uNf" android:pathSuffix=".uNf" />
+                <data android:pathPattern=".*\\.unF" android:pathSuffix=".unF" />
+                <data android:pathPattern=".*\\.unf" android:pathSuffix=".unf" />
+                <data android:pathPattern=".*\\.UNIF" android:pathSuffix=".UNIF" />
+                <data android:pathPattern=".*\\.UNIf" android:pathSuffix=".UNIf" />
+                <data android:pathPattern=".*\\.UNiF" android:pathSuffix=".UNiF" />
+                <data android:pathPattern=".*\\.UNif" android:pathSuffix=".UNif" />
+                <data android:pathPattern=".*\\.UnIF" android:pathSuffix=".UnIF" />
+                <data android:pathPattern=".*\\.UnIf" android:pathSuffix=".UnIf" />
+                <data android:pathPattern=".*\\.UniF" android:pathSuffix=".UniF" />
+                <data android:pathPattern=".*\\.Unif" android:pathSuffix=".Unif" />
+                <data android:pathPattern=".*\\.uNIF" android:pathSuffix=".uNIF" />
+                <data android:pathPattern=".*\\.uNIf" android:pathSuffix=".uNIf" />
+                <data android:pathPattern=".*\\.uNiF" android:pathSuffix=".uNiF" />
+                <data android:pathPattern=".*\\.uNif" android:pathSuffix=".uNif" />
+                <data android:pathPattern=".*\\.unIF" android:pathSuffix=".unIF" />
+                <data android:pathPattern=".*\\.unIf" android:pathSuffix=".unIf" />
+                <data android:pathPattern=".*\\.uniF" android:pathSuffix=".uniF" />
+                <data android:pathPattern=".*\\.unif" android:pathSuffix=".unif" />
+                <data android:pathPattern=".*\\.V64" android:pathSuffix=".V64" />
+                <data android:pathPattern=".*\\.v64" android:pathSuffix=".v64" />
+                <data android:pathPattern=".*\\.Z64" android:pathSuffix=".Z64" />
+                <data android:pathPattern=".*\\.z64" android:pathSuffix=".z64" />
+                <data android:pathPattern=".*\\.ZIP" android:pathSuffix=".ZIP" />
+                <data android:pathPattern=".*\\.ZIp" android:pathSuffix=".ZIp" />
+                <data android:pathPattern=".*\\.ZiP" android:pathSuffix=".ZiP" />
+                <data android:pathPattern=".*\\.Zip" android:pathSuffix=".Zip" />
+                <data android:pathPattern=".*\\.zIP" android:pathSuffix=".zIP" />
+                <data android:pathPattern=".*\\.zIp" android:pathSuffix=".zIp" />
+                <data android:pathPattern=".*\\.ziP" android:pathSuffix=".ziP" />
+                <data android:pathPattern=".*\\.zip" android:pathSuffix=".zip" />
+                <data android:pathPattern=".*\\.rar" android:pathSuffix=".rar" />
+                <data android:pathPattern=".*\\.RAR" android:pathSuffix=".RAR" />
+                <data android:pathPattern=".*\\.rar5" android:pathSuffix=".rar5" />
+                <data android:pathPattern=".*\\.RAR5" android:pathSuffix=".RAR5" />
+                <data android:pathPattern=".*\\.tar" android:pathSuffix=".tar" />
+                <data android:pathPattern=".*\\.TAR" android:pathSuffix=".TAR" />
+                <data android:pathPattern=".*\\.gz" android:pathSuffix=".gz" />
+                <data android:pathPattern=".*\\.GZ" android:pathSuffix=".GZ" />
+                <data android:pathPattern=".*\\.tgz" android:pathSuffix=".tgz" />
+                <data android:pathPattern=".*\\.TGZ" android:pathSuffix=".TGZ" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:pathPattern=".*\\.7Z" android:pathSuffix=".7Z" />
+                <data android:pathPattern=".*\\.7z" android:pathSuffix=".7z" />
+                <data android:pathPattern=".*\\.A26" android:pathSuffix=".A26" />
+                <data android:pathPattern=".*\\.a26" android:pathSuffix=".a26" />
+                <data android:pathPattern=".*\\.BIN" android:pathSuffix=".BIN" />
+                <data android:pathPattern=".*\\.BIn" android:pathSuffix=".BIn" />
+                <data android:pathPattern=".*\\.BiN" android:pathSuffix=".BiN" />
+                <data android:pathPattern=".*\\.Bin" android:pathSuffix=".Bin" />
+                <data android:pathPattern=".*\\.bIN" android:pathSuffix=".bIN" />
+                <data android:pathPattern=".*\\.bIn" android:pathSuffix=".bIn" />
+                <data android:pathPattern=".*\\.biN" android:pathSuffix=".biN" />
+                <data android:pathPattern=".*\\.bin" android:pathSuffix=".bin" />
+                <data android:pathPattern=".*\\.CHD" android:pathSuffix=".CHD" />
+                <data android:pathPattern=".*\\.CHd" android:pathSuffix=".CHd" />
+                <data android:pathPattern=".*\\.ChD" android:pathSuffix=".ChD" />
+                <data android:pathPattern=".*\\.Chd" android:pathSuffix=".Chd" />
+                <data android:pathPattern=".*\\.cHD" android:pathSuffix=".cHD" />
+                <data android:pathPattern=".*\\.cHd" android:pathSuffix=".cHd" />
+                <data android:pathPattern=".*\\.chD" android:pathSuffix=".chD" />
+                <data android:pathPattern=".*\\.chd" android:pathSuffix=".chd" />
+                <data android:pathPattern=".*\\.CSO" android:pathSuffix=".CSO" />
+                <data android:pathPattern=".*\\.CSo" android:pathSuffix=".CSo" />
+                <data android:pathPattern=".*\\.CsO" android:pathSuffix=".CsO" />
+                <data android:pathPattern=".*\\.Cso" android:pathSuffix=".Cso" />
+                <data android:pathPattern=".*\\.cSO" android:pathSuffix=".cSO" />
+                <data android:pathPattern=".*\\.cSo" android:pathSuffix=".cSo" />
+                <data android:pathPattern=".*\\.csO" android:pathSuffix=".csO" />
+                <data android:pathPattern=".*\\.cso" android:pathSuffix=".cso" />
+                <data android:pathPattern=".*\\.CUE" android:pathSuffix=".CUE" />
+                <data android:pathPattern=".*\\.CUe" android:pathSuffix=".CUe" />
+                <data android:pathPattern=".*\\.CuE" android:pathSuffix=".CuE" />
+                <data android:pathPattern=".*\\.Cue" android:pathSuffix=".Cue" />
+                <data android:pathPattern=".*\\.cUE" android:pathSuffix=".cUE" />
+                <data android:pathPattern=".*\\.cUe" android:pathSuffix=".cUe" />
+                <data android:pathPattern=".*\\.cuE" android:pathSuffix=".cuE" />
+                <data android:pathPattern=".*\\.cue" android:pathSuffix=".cue" />
+                <data android:pathPattern=".*\\.FIG" android:pathSuffix=".FIG" />
+                <data android:pathPattern=".*\\.FIg" android:pathSuffix=".FIg" />
+                <data android:pathPattern=".*\\.FiG" android:pathSuffix=".FiG" />
+                <data android:pathPattern=".*\\.Fig" android:pathSuffix=".Fig" />
+                <data android:pathPattern=".*\\.fIG" android:pathSuffix=".fIG" />
+                <data android:pathPattern=".*\\.fIg" android:pathSuffix=".fIg" />
+                <data android:pathPattern=".*\\.fiG" android:pathSuffix=".fiG" />
+                <data android:pathPattern=".*\\.fig" android:pathSuffix=".fig" />
+                <data android:pathPattern=".*\\.GBA" android:pathSuffix=".GBA" />
+                <data android:pathPattern=".*\\.GBa" android:pathSuffix=".GBa" />
+                <data android:pathPattern=".*\\.GbA" android:pathSuffix=".GbA" />
+                <data android:pathPattern=".*\\.Gba" android:pathSuffix=".Gba" />
+                <data android:pathPattern=".*\\.gBA" android:pathSuffix=".gBA" />
+                <data android:pathPattern=".*\\.gBa" android:pathSuffix=".gBa" />
+                <data android:pathPattern=".*\\.gbA" android:pathSuffix=".gbA" />
+                <data android:pathPattern=".*\\.gba" android:pathSuffix=".gba" />
+                <data android:pathPattern=".*\\.GEN" android:pathSuffix=".GEN" />
+                <data android:pathPattern=".*\\.GEn" android:pathSuffix=".GEn" />
+                <data android:pathPattern=".*\\.GeN" android:pathSuffix=".GeN" />
+                <data android:pathPattern=".*\\.Gen" android:pathSuffix=".Gen" />
+                <data android:pathPattern=".*\\.gEN" android:pathSuffix=".gEN" />
+                <data android:pathPattern=".*\\.gEn" android:pathSuffix=".gEn" />
+                <data android:pathPattern=".*\\.geN" android:pathSuffix=".geN" />
+                <data android:pathPattern=".*\\.gen" android:pathSuffix=".gen" />
+                <data android:pathPattern=".*\\.ISO" android:pathSuffix=".ISO" />
+                <data android:pathPattern=".*\\.ISo" android:pathSuffix=".ISo" />
+                <data android:pathPattern=".*\\.IsO" android:pathSuffix=".IsO" />
+                <data android:pathPattern=".*\\.Iso" android:pathSuffix=".Iso" />
+                <data android:pathPattern=".*\\.iSO" android:pathSuffix=".iSO" />
+                <data android:pathPattern=".*\\.iSo" android:pathSuffix=".iSo" />
+                <data android:pathPattern=".*\\.isO" android:pathSuffix=".isO" />
+                <data android:pathPattern=".*\\.iso" android:pathSuffix=".iso" />
+                <data android:pathPattern=".*\\.M3U" android:pathSuffix=".M3U" />
+                <data android:pathPattern=".*\\.M3u" android:pathSuffix=".M3u" />
+                <data android:pathPattern=".*\\.m3U" android:pathSuffix=".m3U" />
+                <data android:pathPattern=".*\\.m3u" android:pathSuffix=".m3u" />
+                <data android:pathPattern=".*\\.MD" android:pathSuffix=".MD" />
+                <data android:pathPattern=".*\\.Md" android:pathSuffix=".Md" />
+                <data android:pathPattern=".*\\.mD" android:pathSuffix=".mD" />
+                <data android:pathPattern=".*\\.md" android:pathSuffix=".md" />
+                <data android:pathPattern=".*\\.N64" android:pathSuffix=".N64" />
+                <data android:pathPattern=".*\\.n64" android:pathSuffix=".n64" />
+                <data android:pathPattern=".*\\.NES" android:pathSuffix=".NES" />
+                <data android:pathPattern=".*\\.NEs" android:pathSuffix=".NEs" />
+                <data android:pathPattern=".*\\.NeS" android:pathSuffix=".NeS" />
+                <data android:pathPattern=".*\\.Nes" android:pathSuffix=".Nes" />
+                <data android:pathPattern=".*\\.nES" android:pathSuffix=".nES" />
+                <data android:pathPattern=".*\\.nEs" android:pathSuffix=".nEs" />
+                <data android:pathPattern=".*\\.neS" android:pathSuffix=".neS" />
+                <data android:pathPattern=".*\\.nes" android:pathSuffix=".nes" />
+                <data android:pathPattern=".*\\.PBP" android:pathSuffix=".PBP" />
+                <data android:pathPattern=".*\\.PBp" android:pathSuffix=".PBp" />
+                <data android:pathPattern=".*\\.PbP" android:pathSuffix=".PbP" />
+                <data android:pathPattern=".*\\.Pbp" android:pathSuffix=".Pbp" />
+                <data android:pathPattern=".*\\.pBP" android:pathSuffix=".pBP" />
+                <data android:pathPattern=".*\\.pBp" android:pathSuffix=".pBp" />
+                <data android:pathPattern=".*\\.pbP" android:pathSuffix=".pbP" />
+                <data android:pathPattern=".*\\.pbp" android:pathSuffix=".pbp" />
+                <data android:pathPattern=".*\\.SFC" android:pathSuffix=".SFC" />
+                <data android:pathPattern=".*\\.SFc" android:pathSuffix=".SFc" />
+                <data android:pathPattern=".*\\.SfC" android:pathSuffix=".SfC" />
+                <data android:pathPattern=".*\\.Sfc" android:pathSuffix=".Sfc" />
+                <data android:pathPattern=".*\\.sFC" android:pathSuffix=".sFC" />
+                <data android:pathPattern=".*\\.sFc" android:pathSuffix=".sFc" />
+                <data android:pathPattern=".*\\.sfC" android:pathSuffix=".sfC" />
+                <data android:pathPattern=".*\\.sfc" android:pathSuffix=".sfc" />
+                <data android:pathPattern=".*\\.SMC" android:pathSuffix=".SMC" />
+                <data android:pathPattern=".*\\.SMc" android:pathSuffix=".SMc" />
+                <data android:pathPattern=".*\\.SmC" android:pathSuffix=".SmC" />
+                <data android:pathPattern=".*\\.Smc" android:pathSuffix=".Smc" />
+                <data android:pathPattern=".*\\.sMC" android:pathSuffix=".sMC" />
+                <data android:pathPattern=".*\\.sMc" android:pathSuffix=".sMc" />
+                <data android:pathPattern=".*\\.smC" android:pathSuffix=".smC" />
+                <data android:pathPattern=".*\\.smc" android:pathSuffix=".smc" />
+                <data android:pathPattern=".*\\.SMD" android:pathSuffix=".SMD" />
+                <data android:pathPattern=".*\\.SMd" android:pathSuffix=".SMd" />
+                <data android:pathPattern=".*\\.SmD" android:pathSuffix=".SmD" />
+                <data android:pathPattern=".*\\.Smd" android:pathSuffix=".Smd" />
+                <data android:pathPattern=".*\\.sMD" android:pathSuffix=".sMD" />
+                <data android:pathPattern=".*\\.sMd" android:pathSuffix=".sMd" />
+                <data android:pathPattern=".*\\.smD" android:pathSuffix=".smD" />
+                <data android:pathPattern=".*\\.smd" android:pathSuffix=".smd" />
+                <data android:pathPattern=".*\\.SMS" android:pathSuffix=".SMS" />
+                <data android:pathPattern=".*\\.SMs" android:pathSuffix=".SMs" />
+                <data android:pathPattern=".*\\.SmS" android:pathSuffix=".SmS" />
+                <data android:pathPattern=".*\\.Sms" android:pathSuffix=".Sms" />
+                <data android:pathPattern=".*\\.sMS" android:pathSuffix=".sMS" />
+                <data android:pathPattern=".*\\.sMs" android:pathSuffix=".sMs" />
+                <data android:pathPattern=".*\\.smS" android:pathSuffix=".smS" />
+                <data android:pathPattern=".*\\.sms" android:pathSuffix=".sms" />
+                <data android:pathPattern=".*\\.SWC" android:pathSuffix=".SWC" />
+                <data android:pathPattern=".*\\.SWc" android:pathSuffix=".SWc" />
+                <data android:pathPattern=".*\\.SwC" android:pathSuffix=".SwC" />
+                <data android:pathPattern=".*\\.Swc" android:pathSuffix=".Swc" />
+                <data android:pathPattern=".*\\.sWC" android:pathSuffix=".sWC" />
+                <data android:pathPattern=".*\\.sWc" android:pathSuffix=".sWc" />
+                <data android:pathPattern=".*\\.swC" android:pathSuffix=".swC" />
+                <data android:pathPattern=".*\\.swc" android:pathSuffix=".swc" />
+                <data android:pathPattern=".*\\.UNF" android:pathSuffix=".UNF" />
+                <data android:pathPattern=".*\\.UNf" android:pathSuffix=".UNf" />
+                <data android:pathPattern=".*\\.UnF" android:pathSuffix=".UnF" />
+                <data android:pathPattern=".*\\.Unf" android:pathSuffix=".Unf" />
+                <data android:pathPattern=".*\\.uNF" android:pathSuffix=".uNF" />
+                <data android:pathPattern=".*\\.uNf" android:pathSuffix=".uNf" />
+                <data android:pathPattern=".*\\.unF" android:pathSuffix=".unF" />
+                <data android:pathPattern=".*\\.unf" android:pathSuffix=".unf" />
+                <data android:pathPattern=".*\\.UNIF" android:pathSuffix=".UNIF" />
+                <data android:pathPattern=".*\\.UNIf" android:pathSuffix=".UNIf" />
+                <data android:pathPattern=".*\\.UNiF" android:pathSuffix=".UNiF" />
+                <data android:pathPattern=".*\\.UNif" android:pathSuffix=".UNif" />
+                <data android:pathPattern=".*\\.UnIF" android:pathSuffix=".UnIF" />
+                <data android:pathPattern=".*\\.UnIf" android:pathSuffix=".UnIf" />
+                <data android:pathPattern=".*\\.UniF" android:pathSuffix=".UniF" />
+                <data android:pathPattern=".*\\.Unif" android:pathSuffix=".Unif" />
+                <data android:pathPattern=".*\\.uNIF" android:pathSuffix=".uNIF" />
+                <data android:pathPattern=".*\\.uNIf" android:pathSuffix=".uNIf" />
+                <data android:pathPattern=".*\\.uNiF" android:pathSuffix=".uNiF" />
+                <data android:pathPattern=".*\\.uNif" android:pathSuffix=".uNif" />
+                <data android:pathPattern=".*\\.unIF" android:pathSuffix=".unIF" />
+                <data android:pathPattern=".*\\.unIf" android:pathSuffix=".unIf" />
+                <data android:pathPattern=".*\\.uniF" android:pathSuffix=".uniF" />
+                <data android:pathPattern=".*\\.unif" android:pathSuffix=".unif" />
+                <data android:pathPattern=".*\\.V64" android:pathSuffix=".V64" />
+                <data android:pathPattern=".*\\.v64" android:pathSuffix=".v64" />
+                <data android:pathPattern=".*\\.Z64" android:pathSuffix=".Z64" />
+                <data android:pathPattern=".*\\.z64" android:pathSuffix=".z64" />
+                <data android:pathPattern=".*\\.ZIP" android:pathSuffix=".ZIP" />
+                <data android:pathPattern=".*\\.ZIp" android:pathSuffix=".ZIp" />
+                <data android:pathPattern=".*\\.ZiP" android:pathSuffix=".ZiP" />
+                <data android:pathPattern=".*\\.Zip" android:pathSuffix=".Zip" />
+                <data android:pathPattern=".*\\.zIP" android:pathSuffix=".zIP" />
+                <data android:pathPattern=".*\\.zIp" android:pathSuffix=".zIp" />
+                <data android:pathPattern=".*\\.ziP" android:pathSuffix=".ziP" />
+                <data android:pathPattern=".*\\.zip" android:pathSuffix=".zip" />
+                <data android:pathPattern=".*\\.rar" android:pathSuffix=".rar" />
+                <data android:pathPattern=".*\\.RAR" android:pathSuffix=".RAR" />
+                <data android:pathPattern=".*\\.rar5" android:pathSuffix=".rar5" />
+                <data android:pathPattern=".*\\.RAR5" android:pathSuffix=".RAR5" />
+                <data android:pathPattern=".*\\.tar" android:pathSuffix=".tar" />
+                <data android:pathPattern=".*\\.TAR" android:pathSuffix=".TAR" />
+                <data android:pathPattern=".*\\.gz" android:pathSuffix=".gz" />
+                <data android:pathPattern=".*\\.GZ" android:pathSuffix=".GZ" />
+                <data android:pathPattern=".*\\.tgz" android:pathSuffix=".tgz" />
+                <data android:pathPattern=".*\\.TGZ" android:pathSuffix=".TGZ" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
+        <!-- Celular como controle da TV (deitado enquanto conectado). -->
+        <!-- O QR da TV (onzetec://tv?a=...) abre esta tela já conectando. -->
+        <activity android:name=".mobile.RemotePadActivity" android:theme="@style/Theme.RetroPlay" android:exported="true" android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="onzetec" android:host="tv" />
+            </intent-filter>
+        </activity>
+        <!-- Widget "Continuar jogando" na tela inicial do celular. -->
+        <receiver android:name=".mobile.ContinueWidget" android:exported="true" android:label="@string/widget_continue_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_continue_info" />
+        </receiver>
+    </application>
+</manifest>

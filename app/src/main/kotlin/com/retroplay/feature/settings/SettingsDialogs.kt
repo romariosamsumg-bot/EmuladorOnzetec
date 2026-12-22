@@ -213,6 +213,8 @@ fun rowGroupName(group: String): String = when (group) {
     HomeRowGroups.SYSTEMS -> stringResource(R.string.row_systems)
     HomeRowGroups.MOST_PLAYED -> stringResource(R.string.row_most_played)
     HomeRowGroups.POPULAR -> stringResource(R.string.row_popular)
+    HomeRowGroups.SHELF -> stringResource(R.string.row_shelf)
+    HomeRowGroups.EDITORIAL -> stringResource(R.string.row_editorial)
     else -> stringResource(R.string.row_genres)
 }
 

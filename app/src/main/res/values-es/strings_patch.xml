@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Patches e traduções colocados ao lado do jogo. -->
+<resources>
+    <string name="patch_applied">Parche aplicado: %1$s</string>
+    <string name="patch_wrong_game">El parche %1$s es para otra versión del juego (región o revisión). Abriendo el juego sin él.</string>
+    <string name="patch_unsupported">El parche %1$s usa un formato que la app aún no abre. Abriendo el juego sin él.</string>
+    <string name="patch_corrupted">El parche %1$s está dañado o incompleto. Abriendo el juego sin él.</string>
+    <!-- Texturas HD (N64 e PSP). -->
+    <string name="textures_on">Texturas HD: %1$s</string>
+    <string name="textures_extracting">Preparando las texturas HD… %1$d%% (solo la primera vez)</string>
+    <string name="textures_no_id">No se pudieron usar las texturas %1$s: la app no encontró el nombre del juego. Abriendo con las texturas originales.</string>
+    <string name="textures_no_space">Sin espacio para las texturas HD. Abriendo con las texturas originales.</string>
+    <string name="textures_failed">No se pudo abrir el paquete de texturas. Abriendo con las texturas originales.</string>
+</resources>

@@ -1,6 +1,7 @@
 package com.retroplay.feature.store
 
 import android.text.format.Formatter
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -162,8 +163,8 @@ private fun StoreRow(item: StoreItem, memory: com.retroplay.ui.components.FocusM
                 listOfNotNull(system?.displayName, e.year, e.genre, stringResource(R.string.store_by, e.developer ?: e.author)).joinToString(" · "),
                 style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, maxLines = 1,
             )
-            e.description?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-            Text(
+            e.description?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            if (!e.referenceOnly) Text(
                 stringResource(R.string.store_size, Formatter.formatShortFileSize(context, e.sizeBytes)) + "  ·  " + stringResource(R.string.store_license, e.license),
                 style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
                 modifier = Modifier.testTag("store_size_${e.id}"),
@@ -181,19 +182,44 @@ private fun StoreAction(item: StoreItem, modifier: Modifier, vm: StoreViewModel,
     val e = item.entry
     val tag = "store_action_${e.id}"
     val installed = item.installedGameId
-    if (installed != null) {
-        Chip("▶ " + stringResource(R.string.store_play), tag, active = true, modifier = modifier) { onOpenGame(installed) }
+    if (e.referenceOnly && installed == null) {
+        Text(stringResource(R.string.store_disc_info), modifier = modifier.focusable(), style = MaterialTheme.typography.labelMedium)
         return
     }
-    when (val d = item.download) {
-        is DownloadState.Running -> Chip(stringResource(R.string.store_downloading, d.percent) + "  ·  " + stringResource(R.string.store_cancel), tag, active = true, modifier = modifier) { vm.cancel(e) }
-        DownloadState.Verifying, DownloadState.Done -> Chip(stringResource(R.string.store_verifying), tag, modifier = modifier) { }
-        is DownloadState.Failed -> {
-            Text(failText(d.reason), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("store_fail_${e.id}"))
-            Chip("⬇ " + stringResource(R.string.store_retry), tag, modifier = modifier) { vm.download(e) }
-        }
-        null -> Chip("⬇ " + stringResource(R.string.store_download), tag, modifier = modifier) { vm.download(e) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val permission = android.Manifest.permission.POST_NOTIFICATIONS
+    val launcher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { vm.download(e) }
+    val start = {
+        val prefs = context.getSharedPreferences("store_permissions", android.content.Context.MODE_PRIVATE)
+        if (android.os.Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(permission) != android.content.pm.PackageManager.PERMISSION_GRANTED && !prefs.getBoolean("asked", false)) {
+            prefs.edit().putBoolean("asked", true).apply()
+            launcher.launch(permission)
+        } else vm.download(e)
     }
+    val d = item.download
+    if (installed == null && d is DownloadState.Failed) {
+        Text(failText(d.reason), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("store_fail_${e.id}"))
+    }
+    // Um só botão em todos os estados: ao apertar Baixar ele vira o progresso (e depois Jogar)
+    // sem sair da tela, então o foco continua nele (antes o botão era trocado por outro, o foco
+    // se perdia e caía no menu lateral).
+    val label = when {
+        installed != null -> "▶ " + stringResource(R.string.store_play)
+        d is DownloadState.Running -> stringResource(R.string.store_downloading, d.percent) + "  ·  " + stringResource(R.string.store_cancel)
+        d == DownloadState.Verifying || d == DownloadState.Done -> stringResource(R.string.store_verifying)
+        d is DownloadState.Failed -> "⬇ " + stringResource(R.string.store_retry)
+        else -> "⬇ " + stringResource(R.string.store_download)
+    }
+    val active = installed != null || d is DownloadState.Running
+    val action: () -> Unit = when {
+        installed != null -> { { onOpenGame(installed) } }
+        d is DownloadState.Running -> { { vm.cancel(e) } }
+        d == DownloadState.Verifying || d == DownloadState.Done -> { {} }
+        else -> start
+    }
+    Chip(label, tag, active = active, modifier = modifier, onClick = action)
 }
 
 @Composable
@@ -215,7 +241,7 @@ internal fun StoreCover(e: StoreEntry, system: GameSystem?, modifier: Modifier) 
         contentAlignment = Alignment.Center,
     ) {
         Text(system?.shortName ?: "", style = MaterialTheme.typography.labelLarge, color = Color.White)
-        if (e.coverUrl != null) AsyncImage(model = e.coverUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        com.retroplay.ui.components.StorePoster(e,Modifier.fillMaxSize())
     }
 }
 

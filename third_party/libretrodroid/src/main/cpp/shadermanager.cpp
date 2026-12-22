@@ -88,6 +88,46 @@ const std::string ShaderManager::crtShaderFragment =
     "  gl_FragColor = vec4(mix(texel, mix(pixelLow, pixelHigh, mask), screenMaskStrength), 1.0);\n"
     "}\n";
 
+// Onzetec: "TV da sala" - tela curvada, linhas de varredura, brilho de tubo e cantos escuros.
+const std::string ShaderManager::tvShaderFragment =
+    "#ifdef GL_FRAGMENT_PRECISION_HIGH\n"
+    "#define HIGHP highp\n"
+    "#else\n"
+    "#define HIGHP mediump\n"
+    "precision mediump float;\n"
+    "#endif\n"
+    "\n"
+    "uniform HIGHP vec2 textureSize;\n"
+    "uniform lowp sampler2D texture;\n"
+    "varying HIGHP vec2 coords;\n"
+    "varying mediump float screenMaskStrength;\n"
+    "\n"
+    "#define CURVE vec2(0.045, 0.065)\n"
+    "#define INTENSITY 0.32\n"
+    "#define BRIGHTBOOST 0.32\n"
+    "#define GLOW 0.40\n"
+    "\n"
+    "void main() {\n"
+    "  HIGHP vec2 uv = coords * 2.0 - vec2(1.0);\n"
+    "  uv *= vec2(1.0) + CURVE * (uv.yx * uv.yx);\n"
+    "  HIGHP vec2 e = abs(uv);\n"
+    "  if (e.x > 1.0 || e.y > 1.0) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }\n"
+    "  HIGHP vec2 c = uv * 0.5 + vec2(0.5);\n"
+    "  HIGHP vec2 px = vec2(1.0) / textureSize;\n"
+    "  lowp vec3 texel = texture2D(texture, c).rgb;\n"
+    "  lowp vec3 glow = 0.25 * (texture2D(texture, c + vec2(px.x, 0.0)).rgb + texture2D(texture, c - vec2(px.x, 0.0)).rgb\n"
+    "    + texture2D(texture, c + vec2(0.0, px.y)).rgb + texture2D(texture, c - vec2(0.0, px.y)).rgb);\n"
+    "  texel = mix(texel, max(texel, glow), GLOW);\n"
+    "  lowp vec3 pixelHigh = ((1.0 + BRIGHTBOOST) - (0.2 * texel)) * texel;\n"
+    "  lowp vec3 pixelLow  = ((1.0 - INTENSITY) + (0.1 * texel)) * texel;\n"
+    "  HIGHP float line = fract(c.y * textureSize.y) * 2.0 - 1.0;\n"
+    "  lowp float mask = 1.0 - abs(line);\n"
+    "  lowp vec3 color = mix(texel, mix(pixelLow, pixelHigh, mask), max(screenMaskStrength, 0.6));\n"
+    "  lowp float vignette = 1.0 - 0.28 * dot(uv * 0.8, uv * 0.8);\n"
+    "  lowp float edge = smoothstep(0.0, 0.025, 1.0 - e.x) * smoothstep(0.0, 0.035, 1.0 - e.y);\n"
+    "  gl_FragColor = vec4(color * vignette * edge + vec3(0.012, 0.016, 0.014) * edge, 1.0);\n"
+    "}\n";
+
 const std::string ShaderManager::lcdShaderFragment =
     "#ifdef GL_FRAGMENT_PRECISION_HIGH\n"
     "#define HIGHP highp\n"
@@ -1535,6 +1575,10 @@ ShaderManager::Chain ShaderManager::getShader(const ShaderManager::Config& confi
 
     case Type::SHADER_CRT: {
         return { { { defaultShaderVertex, crtShaderFragment, true, 1.0 } } , true };
+    }
+
+    case Type::SHADER_TV: {
+        return { { { defaultShaderVertex, tvShaderFragment, true, 1.0 } }, true };
     }
 
     case Type::SHADER_LCD: {

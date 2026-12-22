@@ -74,7 +74,16 @@ data class Game(
     val playTimeMs: Long,
     /** Arcade: núcleo indicado pelo romset (o DAT que ele satisfaz), ex.: "mame2000". */
     val coreHint: String? = null,
+    /** "Eu zerei!": quando o jogador terminou o jogo (null = não zerado). */
+    val completedAt: Long? = null,
+    /** Primeira vez que o jogador abriu o jogo (null = não se sabe: jogado antes da Beta 1.2.35). */
+    val firstPlayedAt: Long? = null,
+    /** Hack/tradução: título do jogo original de onde vem a ficha. */
+    val basedOn: String? = null,
 ) {
+    /** Ainda falta algo da ficha (ano, desenvolvedora ou gênero). */
+    val missingFacts: Boolean get() = year == null || developer == null || genre == null
+
     val availableCovers: List<CoverType> get() = CoverType.entries.filter { thumbs and it.bit != 0 }
 
     /** Capa a exibir: a escolhida pelo usuário, senão boxart → título → snap. */
@@ -152,6 +161,9 @@ interface LibraryRepository {
     fun observeGame(id: Long): Flow<Game?>
 
     suspend fun setFavorite(id: Long, favorite: Boolean)
+
+    /** "Eu zerei!": marca (com a data) ou desmarca (null) o jogo como zerado. */
+    suspend fun setCompleted(id: Long, atMillis: Long?)
     suspend fun setCover(id: Long, cover: CoverType?)
 
     /** Registra que o jogo foi aberto agora (contagem + "continuar jogando"). */
@@ -183,4 +195,10 @@ interface LibraryRepository {
 
     /** Escolha do usuário para arquivo ambíguo; vale também para as próximas varreduras. */
     suspend fun assignSystem(gameId: Long, system: SystemId)
+
+    /** "Não é esse jogo?": usa a ficha de [match] (null = volta ao automático). */
+    suspend fun setMatch(gameId: Long, match: DatGame?) = Unit
+
+    /** Completa ano, desenvolvedora e gênero que faltam (achados na internet). */
+    suspend fun fillFacts(gameId: Long, facts: GameFacts) = Unit
 }

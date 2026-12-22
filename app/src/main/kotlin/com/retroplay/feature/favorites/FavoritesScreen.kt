@@ -51,7 +51,13 @@ class FavoritesViewModel @Inject constructor(library: LibraryRepository) : ViewM
 }
 
 @Composable
-fun FavoritesScreen(onOpenGame: (Game) -> Unit, onBrowse: () -> Unit, viewModel: FavoritesViewModel = hiltViewModel()) {
+fun FavoritesScreen(
+    onOpenGame: (Game) -> Unit,
+    onBrowse: () -> Unit,
+    /** false dentro da Biblioteca (aba Favoritos): sem o título grande, a aba já diz onde está. */
+    header: Boolean = true,
+    viewModel: FavoritesViewModel = hiltViewModel(),
+) {
     val favorites by viewModel.favorites.collectAsStateWithLifecycle()
     val list = favorites ?: return
     if (list.isEmpty()) {
@@ -68,8 +74,8 @@ fun FavoritesScreen(onOpenGame: (Game) -> Unit, onBrowse: () -> Unit, viewModel:
     val memory = rememberFocusMemory()
     val first = remember { FocusRequester() }
     RestoreOrInitialFocus(memory, first)
-    Column(Modifier.fillMaxSize().padding(top = 40.dp).testTag("screen_favorites")) {
-        Text(stringResource(R.string.favorites_title), style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(horizontal = 48.dp))
+    Column(Modifier.fillMaxSize().padding(top = if (header) 40.dp else 8.dp).testTag("screen_favorites")) {
+        if (header) Text(stringResource(R.string.favorites_title), style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(horizontal = 48.dp))
         LazyVerticalGrid(
             columns = GridCells.Adaptive(150.dp * LocalRetroUiPrefs.current.cardScale),
             contentPadding = PaddingValues(horizontal = 48.dp, vertical = 24.dp),

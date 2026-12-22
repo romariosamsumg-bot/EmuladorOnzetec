@@ -36,10 +36,21 @@ class SaveStateStore(private val baseRoot: File, private val profile: () -> Long
     fun read(system: SystemId, fileName: String, slot: Int): ByteArray? =
         File(dir(system, fileName), "slot_$slot.state").takeIf { it.isFile }?.readBytes()
 
+    /** A versão anterior do slot (guardada ao sobrescrever), para quando o save atual não abre. */
+    fun readPrevious(system: SystemId, fileName: String, slot: Int): ByteArray? =
+        previous(dir(system, fileName), slot).takeIf { it.isFile }?.readBytes()
+
     fun write(system: SystemId, fileName: String, slot: Int, state: ByteArray, thumbnailPng: ByteArray? = null) {
         require(slot in SaveSlot.ALL) { "slot inválido: $slot" }
         val dir = dir(system, fileName).apply { mkdirs() }
-        atomicWrite(File(dir, "slot_$slot.state"), state)
+        val target = File(dir, "slot_$slot.state")
+        // Guarda o save anterior: se o novo sair corrompido (jogo fechou no meio), ainda dá para voltar.
+        if (target.isFile && target.length() > 0) {
+            val prev = previous(dir, slot)
+            prev.delete()
+            target.renameTo(prev)
+        }
+        atomicWrite(target, state)
         val thumb = File(dir, "slot_$slot.png")
         if (thumbnailPng != null) atomicWrite(thumb, thumbnailPng) else thumb.delete()
     }
@@ -54,16 +65,12 @@ class SaveStateStore(private val baseRoot: File, private val profile: () -> Long
         val dir = dir(system, fileName)
         File(dir, "slot_$slot.state").delete()
         File(dir, "slot_$slot.png").delete()
+        previous(dir, slot).delete()
     }
 
-    private fun atomicWrite(target: File, bytes: ByteArray) {
-        val tmp = File(target.parentFile, ".${target.name}.tmp")
-        tmp.writeBytes(bytes)
-        if (!tmp.renameTo(target)) {
-            target.delete()
-            tmp.renameTo(target)
-        }
-    }
+    private fun previous(dir: File, slot: Int) = File(dir, ".slot_$slot.state.bak")
+
+    private fun atomicWrite(target: File, bytes: ByteArray) = SaveBackups.atomicWrite(target, bytes)
 
     companion object {
         /** Nome do arquivo → pasta segura ("Super Mario World (USA).sfc" → "Super Mario World (USA)"). */

@@ -1,0 +1,203 @@
+# Revista Onzetec. Textos escritos para o app; fatos e números com as fontes no fim de cada matéria.
+# Formato: cabeçalho da edição; cada matéria começa com "=== id". Veja MagazineParser.
+edicao: 2
+mes: Janeiro de 2027
+manchete: ps2-recordista
+
+=== ps2-recordista
+secao: reportagem
+titulo: PlayStation 2: o console que ninguém alcançou
+linha: Lançado em 2000, o PS2 ficou treze anos nas lojas e virou o videogame mais vendido da história.
+ano: 2000
+consoles: ps2
+jogos: ps2|Grand Theft Auto: San Andreas; ps2|Gran Turismo 3: A-Spec; ps2|Metal Gear Solid 2: Sons of Liberty; ps2|Shadow of the Colossus
+fontes: https://sonyinteractive.com/en/our-company/business-data-sales/; Sony Interactive Entertainment (vendas e fim da produção); Wikipédia: PlayStation 2; Wikipédia: Lista de consoles de videogame mais vendidos
+
+Quando o PlayStation 2 chegou às lojas do Japão, em 4 de março de 2000, a Sony já tinha o console mais popular da década anterior. O desafio era repetir o sucesso. O resultado foi além: o PS2 passou de 160 milhões de unidades vendidas no mundo, segundo a Sony, e nenhum outro console de mesa chegou perto disso.
+
+## Mais do que um videogame
+
+O PS2 lia DVDs. Em 2000, um aparelho de DVD ainda era caro, e muita gente comprou o console também para ver filmes. No Japão, esse detalhe ajudou bastante nas primeiras vendas. O aparelho chegou aos Estados Unidos em outubro e à Europa em novembro daquele ano.
+
+Outro trunfo foi jogar os discos do primeiro PlayStation. Quem trocava de console não perdia a coleção, e as lojas continuaram vendendo jogos antigos ao lado dos novos.
+
+> Mais de 160 milhões de aparelhos vendidos, segundo a Sony.
+
+## Uma biblioteca enorme
+
+Com tanta gente jogando, quase todas as empresas lançaram jogos para o PS2. Grand Theft Auto, Gran Turismo, Metal Gear Solid, God of War, Final Fantasy, Pro Evolution Soccer e Guitar Hero tiveram alguns dos seus jogos mais lembrados nesse console. Havia também os jogos pequenos e diferentes, como ICO e Shadow of the Colossus, que até hoje aparecem nas listas de melhores de todos os tempos.
+
+## Uma vida muito longa
+
+O PlayStation 3 saiu em 2006, mas o PS2 não sumiu. Mais barato e com milhares de jogos, ele continuou à venda por anos, principalmente em países onde o console novo custava caro demais, como o Brasil. A Sony só encerrou a fabricação entre o fim de 2012 e o começo de 2013, quase treze anos depois do lançamento.
+
+## No Onzetec
+
+No celular, o PS2 roda pelo núcleo ARMSX2, baseado no PCSX2. É o console mais pesado do app: o Onzetec ajusta a qualidade sozinho para cada aparelho e aprende com cada jogo. Para jogar, é preciso a BIOS do seu próprio console.
+
+=== ps2-em-numeros
+secao: numeros
+titulo: O PS2 em números
+linha: Processador, memória, vendas e tempo de vida do console mais vendido de todos os tempos.
+ano: 2000
+consoles: ps2
+fontes: Sony Interactive Entertainment; Wikipédia: PlayStation 2; Wikipédia: Emotion Engine; Wikipédia: PlayStation 2 technical specifications
+
+Por fora, uma caixa preta discreta. Por dentro, uma máquina feita de vários processadores trabalhando juntos.
+
+## Por dentro
+
+- Processador principal (Emotion Engine): cerca de 295 MHz
+- Memória principal: 32 MB
+- Chip de vídeo (Graphics Synthesizer): 4 MB de memória própria, muito rápida
+- Dois processadores de vetor (VU0 e VU1) para a geometria 3D
+- Um processador do PlayStation original cuidando da entrada e saída
+
+## Na história
+
+- Lançamento: 4 de março de 2000, no Japão
+- Vendas: mais de 160 milhões de unidades (Sony)
+- Fim da fabricação: entre o fim de 2012 e o começo de 2013
+- Mídia: CD e DVD, com até 8,5 GB nos discos de camada dupla
+
+> Tudo isso com 32 MB de memória principal: menos do que uma foto de celular de hoje.
+
+## Por que isso importa no celular
+
+Cada um desses processadores precisa ser imitado ao mesmo tempo, e em sincronia. É por isso que um celular que roda o PlayStation original sem esforço pode suar com o PS2.
+
+=== dualshock-2-pressao
+secao: curiosidade
+titulo: O controle que sentia a força do seu dedo
+linha: No DualShock 2, quase todos os botões mediam a pressão, e alguns jogos usavam isso de verdade.
+ano: 2000
+consoles: ps2
+jogos: ps2|Metal Gear Solid 2: Sons of Liberty; ps2|Gran Turismo 3: A-Spec
+fontes: Wikipédia: DualShock; Wikipédia: Metal Gear Solid 2: Sons of Liberty
+
+O DualShock 2 parecia igual ao controle do PlayStation original, só que preto. A diferença estava escondida: os botões de ação, o direcional e os quatro gatilhos (L1, L2, R1 e R2) eram sensíveis à pressão. O console sabia se você apertava de leve ou com força.
+
+## Na prática
+
+Em Metal Gear Solid 2, apertar o botão de leve fazia Snake apenas mirar; soltando devagar, ele abaixava a arma sem atirar. Em Gran Turismo 3, o quanto você apertava o botão de acelerar mudava a força do motor, como um pedal.
+
+> De leve, Snake só mirava. Com força, atirava.
+
+## E hoje?
+
+Poucos controles modernos medem a pressão dos botões. A maioria dos jogos de PS2 funciona bem com botões comuns, que contam como "apertado até o fim". No Onzetec, os gatilhos analógicos de controles como os de Xbox viram L2 e R2.
+
+=== ps1-dentro-do-ps2
+secao: curiosidade
+titulo: O PlayStation escondido dentro do PS2
+linha: Para rodar os jogos antigos, a Sony colocou no PS2 o próprio processador do primeiro PlayStation.
+ano: 2000
+consoles: ps2, psx
+fontes: Wikipédia: PlayStation 2; Wikipédia: PlayStation 2 technical specifications; Wikipédia: PlayStation 3 (compatibilidade)
+
+O PS2 roda quase todos os jogos do primeiro PlayStation. O segredo não era um programa que imitava o console antigo: dentro do PS2 existe um processador igual ao do PlayStation original.
+
+## Um chip com dois trabalhos
+
+Nos jogos de PS2, esse processador cuida da entrada e saída: controles, cartões de memória, leitor de disco e som. Quando entra um disco de PS1, ele assume o papel principal e roda o jogo antigo quase como no console original.
+
+> Dentro do PS2 existe um PlayStation inteiro esperando um disco antigo.
+
+## A história se repetiu
+
+Os primeiros modelos do PlayStation 3 fizeram o mesmo truque: traziam dentro os chips do PS2 para rodar os jogos dele. Nos modelos seguintes, a Sony tirou essas peças para baratear o aparelho, e a compatibilidade com o PS2 acabou.
+
+=== gta-san-andreas
+secao: noticia
+titulo: San Andreas, o jogo mais vendido do PS2
+linha: Em 2004, a Rockstar colocou um estado inteiro dentro de um DVD e bateu todos os recordes do console.
+ano: 2004
+consoles: ps2
+jogos: ps2|Grand Theft Auto: San Andreas
+fontes: Rockstar Games; Wikipédia: Grand Theft Auto: San Andreas; Wikipédia: Lista de jogos mais vendidos do PlayStation 2
+
+Grand Theft Auto: San Andreas saiu para o PS2 em outubro de 2004 e se tornou o jogo mais vendido do console, com mais de 17 milhões de cópias só no PS2.
+
+## Três cidades num disco
+
+O jogo se passa no estado fictício de San Andreas, inspirado na Califórnia e em Nevada, com três cidades, desertos, montanhas e o campo entre elas. Para a época, era um mapa gigantesco para caber num DVD e em 32 MB de memória.
+
+> Mais de 17 milhões de cópias só no PlayStation 2.
+
+## Muito para fazer
+
+O jogador acompanha Carl Johnson, o CJ, que volta para casa depois da morte da mãe. Além da história, dava para treinar na academia, mudar o visual, pilotar aviões e até nadar, coisa que os GTA anteriores não deixavam.
+
+=== ico-colossus
+secao: reportagem
+titulo: ICO e Shadow of the Colossus: menos é mais
+linha: Dois jogos quase sem palavras, feitos por uma equipe pequena, que mudaram a ideia do que um videogame pode ser.
+ano: 2005
+consoles: ps2
+jogos: ps2|ICO; ps2|Shadow of the Colossus
+fontes: Sony Interactive Entertainment; Wikipédia: Ico; Wikipédia: Shadow of the Colossus; Wikipédia: Fumito Ueda
+
+Em 2001, um jogo estranho chegou ao PS2. Em ICO, um menino com chifres precisa fugir de um castelo levando pela mão uma menina que fala outra língua. Não havia placar, quase não havia texto, e o jogador passava boa parte do tempo apenas segurando a mão dela.
+
+## A equipe de Fumito Ueda
+
+ICO foi criado pela equipe de Fumito Ueda, dentro dos estúdios da Sony no Japão. Vendeu pouco no lançamento, mas virou um jogo de culto, admirado por quem faz videogames.
+
+## Dezesseis gigantes
+
+Em 2005, a mesma equipe lançou Shadow of the Colossus. O mundo é vazio de propósito: não há cidades nem inimigos comuns, só dezesseis colossos. Cada um é ao mesmo tempo uma fase e um quebra-cabeça, e o jogador precisa escalar a criatura para achar seus pontos fracos.
+
+> Não há inimigos comuns. Só dezesseis gigantes.
+
+## Uma herança longa
+
+Os dois jogos ganharam versões em alta definição no PlayStation 3, e Shadow of the Colossus foi refeito para o PlayStation 4 em 2018. Mesmo assim, muita gente diz que a experiência original, no PS2, continua especial.
+
+=== pcsx2-emulacao
+secao: reportagem
+titulo: Por que o PS2 é tão difícil de emular
+linha: Vários processadores, memórias rápidas e truques de programador: o desafio de imitar o PS2, e como ele chegou ao celular.
+ano: 2002
+consoles: ps2
+fontes: PCSX2 (site oficial e documentação); Wikipédia: PCSX2; Wikipédia: Emotion Engine
+
+O PCSX2, o emulador de PS2 mais conhecido, teve sua primeira versão em 2002, criada pelos mesmos autores do PCSX, um emulador do primeiro PlayStation. Levou muitos anos até a maioria dos jogos funcionar bem, e o trabalho continua até hoje.
+
+## Uma orquestra, não um solista
+
+O PS2 não tem um processador só. O principal trabalha junto com dois processadores de vetor, o chip de vídeo e o processador de entrada e saída. Os jogos contavam com o tempo exato de cada um. O emulador precisa imitar todos ao mesmo tempo e manter tudo em sincronia, senão o jogo trava ou mostra a imagem errada.
+
+## Truques que só funcionavam no aparelho
+
+Os programadores da época exploravam cada detalhe do hardware: a memória de vídeo muito rápida, efeitos feitos desenhando a tela várias vezes e cálculos que dependiam de como o processador arredondava números. Imitar tudo isso com exatidão custa muito desempenho.
+
+> O emulador precisa imitar vários processadores ao mesmo tempo, em sincronia.
+
+## Do computador para o celular
+
+Projetos derivados do PCSX2 levaram o emulador aos processadores ARM dos celulares. O Onzetec usa um deles, o ARMSX2. Por isso o app pede um celular de 64 bits, ajusta a qualidade conforme o aparelho e guarda os efeitos visuais já preparados, para o jogo não engasgar na segunda vez.
+
+## E a BIOS?
+
+O emulador não traz a BIOS do PS2, que é da Sony. Para jogar, você copia a BIOS do seu próprio console. O Onzetec escolhe sozinho a BIOS da mesma região do jogo quando você tem mais de uma.
+
+=== gran-turismo-ps2
+secao: noticia
+titulo: Gran Turismo 3: o simulador que vendia consoles
+linha: Em 2001, um jogo de corrida com carros de verdade virou motivo para comprar um PS2.
+ano: 2001
+consoles: ps2, psx
+jogos: ps2|Gran Turismo 3: A-Spec; ps2|Gran Turismo 4; psx|Gran Turismo
+fontes: Polyphony Digital; Sony Interactive Entertainment; Wikipédia: Gran Turismo 3: A-Spec; Wikipédia: Gran Turismo 4
+
+O primeiro Gran Turismo já tinha sido um fenômeno no PlayStation. Em 2001, a Polyphony Digital, estúdio de Kazunori Yamauchi, lançou Gran Turismo 3: A-Spec no PS2, e os gráficos impressionaram até quem não gostava de corrida.
+
+## Números de campeão
+
+Gran Turismo 3 vendeu perto de 15 milhões de cópias e está entre os jogos mais vendidos do PS2. Gran Turismo 4, de 2004, chegou a quase 12 milhões e trouxe mais de 700 carros.
+
+> Gráficos que impressionavam até quem não gostava de corrida.
+
+## Feito para o controle novo
+
+Gran Turismo 3 aproveitava os botões sensíveis à pressão do DualShock 2: apertar o acelerador pela metade deixava o carro pela metade da força. A Logitech também lançou volantes pensados para a série, como o GT Force.

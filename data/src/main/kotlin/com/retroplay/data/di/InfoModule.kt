@@ -18,9 +18,16 @@ import javax.inject.Singleton
 object InfoModule {
     @Provides
     @Singleton
-    fun gameInfo(@ApplicationContext context: Context, client: OkHttpClient): GameInfoSource =
-        OfflineGameInfo(context, WikipediaGameInfo(client, File(context.cacheDir, "info"), languages = {
+    fun gameInfo(@ApplicationContext context: Context, client: OkHttpClient): GameInfoSource {
+        val languages = {
             val lang = context.resources.configuration.locales[0].language
             listOf(if (lang in setOf("pt", "en", "es")) lang else "pt", "en")
-        }))
+        }
+        return OfflineGameInfo(
+            context,
+            WikipediaGameInfo(client, File(context.cacheDir, "info"), languages = languages),
+            // Ano, desenvolvedora e gênero que faltam no banco do app (fica em files/: não some com a limpeza de cache).
+            com.retroplay.data.info.WikidataGameFacts(client, File(context.filesDir, "fichas"), languages = languages),
+        )
+    }
 }

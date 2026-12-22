@@ -18,6 +18,7 @@ class AppContentArgs(
     val ask: Boolean,
     val actions: StartupActions,
     /** Pedidos para voltar à Início (ex.: "Sair" no menu do jogo). */
+    val openDownload: Flow<Long> = kotlinx.coroutines.flow.emptyFlow(),
     val goHome: Flow<Unit>,
     val active: Profile?,
 )

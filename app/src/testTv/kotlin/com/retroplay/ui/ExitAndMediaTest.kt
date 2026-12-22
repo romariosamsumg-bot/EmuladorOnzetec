@@ -73,7 +73,7 @@ class ExitAndMediaTest {
     /** Leva o foco ao menu lateral (insiste: o 1º Voltar pode chegar antes da Início montar). */
     private fun toDrawer() {
         compose.waitUntil(5_000) { compose.onAllNodes(isFocused()).fetchSemanticsNodes().isNotEmpty() }
-        repeat(5) { if (!focused("nav_home") && !focused("nav_media")) back() }
+        repeat(5) { if (!focused("nav_home")) back() }
     }
 
     @Test
@@ -115,9 +115,15 @@ class ExitAndMediaTest {
     @Test
     fun midia_lista_prints_e_highlights_e_filtra() {
         waitFor("screen_home")
+        // Mídia mora em "Meu perfil": menu → perfil (acima de Buscar) → Prints e highlights.
         toDrawer()
-        repeat(8) { if (!focused("nav_media")) press(Key.DirectionDown) }
-        node("nav_media").assertIsFocused()
+        repeat(3) { if (!focused("nav_profile")) press(Key.DirectionUp) }
+        node("nav_profile").assertIsFocused()
+        press(Key.DirectionCenter)
+        waitFor("my_profile_media")
+        compose.waitUntil(5_000) { focused("my_profile_switch") }
+        press(Key.DirectionRight)
+        compose.waitUntil(5_000) { focused("my_profile_media") }
         press(Key.DirectionCenter)
         waitFor("media_grid")
         node("media_0").assertExists()

@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <cstddef>
 #include <mutex>
+#include <atomic>
 #include <vector>
 
 namespace libretrodroid {
@@ -45,7 +46,7 @@ private:
     size_t readPos = 0;
     size_t writePos = 0;
     size_t count = 0;
-    bool enabled = false;
+    std::atomic<bool> enabled {false};
     int32_t rate = 0;
     int64_t lastNs = 0;
 };

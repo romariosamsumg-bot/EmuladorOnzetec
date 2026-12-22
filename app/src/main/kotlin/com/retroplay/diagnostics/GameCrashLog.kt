@@ -21,6 +21,10 @@ import java.io.File
 object GameCrashLog {
     private const val LAUNCH = "logs/game-launch.txt"
     private const val GAME_LOG = "logs/game-log.txt"
+    /** O jogo aberto agora (para voltar a ele se fechar sozinho); apagado ao sair normalmente. */
+    private const val RESUME = "logs/game-resume.properties"
+    /** O jogo fechou sozinho: a Início oferece voltar de onde parou. */
+    private const val PENDING = "logs/game-crashed.properties"
     private const val PREFS = "game_crash_log"
     private const val LAST_SEEN = "last_seen"
     private const val TAIL_LINES = 120
@@ -28,10 +32,44 @@ object GameCrashLog {
 
     @Volatile private var logcat: java.lang.Process? = null
 
+    /** O jogo que estava aberto: o suficiente para abrir de novo (console, núcleo, arquivo). */
+    data class Recovery(
+        val system: String,
+        val core: String,
+        val rom: String,
+        val fileName: String,
+        val title: String,
+        val gameId: Long,
+    ) {
+        fun encode(): String {
+            val p = java.util.Properties()
+            p["system"] = system; p["core"] = core; p["rom"] = rom
+            p["file"] = fileName; p["title"] = title; p["game"] = gameId.toString()
+            return java.io.StringWriter().also { p.store(it, null) }.toString()
+        }
+
+        companion object {
+            fun decode(text: String): Recovery? = runCatching {
+                val p = java.util.Properties().apply { load(java.io.StringReader(text)) }
+                Recovery(
+                    p.getProperty("system")!!, p.getProperty("core")!!, p.getProperty("rom")!!,
+                    p.getProperty("file")!!, p.getProperty("title") ?: p.getProperty("file")!!,
+                    p.getProperty("game")?.toLongOrNull() ?: -1L,
+                )
+            }.getOrNull()
+        }
+    }
+
     /** Chamado pelo jogo antes de carregar o núcleo: guarda o contexto e começa a gravar o log. */
-    fun startGame(context: Context, description: String) {
+    fun startGame(context: Context, description: String, recovery: Recovery? = null) {
         val dir = File(context.filesDir, "logs").apply { mkdirs() }
         runCatching { File(context.filesDir, LAUNCH).writeText(description) }
+        // Um jogo novo foi aberto: o aviso de um fechamento anterior não vale mais.
+        runCatching {
+            File(context.filesDir, PENDING).delete()
+            val resume = File(context.filesDir, RESUME)
+            if (recovery != null) resume.writeText(recovery.encode()) else resume.delete()
+        }
         val out = File(context.filesDir, GAME_LOG)
         runCatching {
             out.delete()
@@ -47,6 +85,15 @@ object GameCrashLog {
     fun finishGame(context: Context) {
         stop()
         runCatching { File(context.filesDir, LAUNCH).delete() }
+        runCatching { File(context.filesDir, RESUME).delete() }
+    }
+
+    /** O jogo que fechou sozinho, se a Início ainda não ofereceu voltar a ele. */
+    fun pendingRecovery(context: Context): Recovery? =
+        File(context.filesDir, PENDING).takeIf { it.isFile }?.let { runCatching { Recovery.decode(it.readText()) }.getOrNull() }
+
+    fun clearRecovery(context: Context) {
+        runCatching { File(context.filesDir, PENDING).delete() }
     }
 
     private fun stop() {
@@ -65,6 +112,14 @@ object GameCrashLog {
         val news = exits.filter { it.timestamp > lastSeen && it.processName.endsWith(":game") && it.reason in REASONS }
         if (exits.isNotEmpty()) prefs.edit().putLong(LAST_SEEN, maxOf(lastSeen, exits.maxOf { it.timestamp })).apply()
         if (news.isEmpty()) return
+        // O último jogo aberto fechou sozinho: guarda para oferecer voltar de onde parou.
+        runCatching {
+            val resume = File(context.filesDir, RESUME)
+            if (resume.isFile) {
+                if (news.maxOf { it.timestamp } >= resume.lastModified()) resume.renameTo(File(context.filesDir, PENDING))
+                resume.delete()
+            }
+        }
         val launch = File(context.filesDir, LAUNCH).takeIf { it.isFile }?.readText()?.trim()
         val gameLog = File(context.filesDir, GAME_LOG).takeIf { it.isFile }?.readLines()?.takeLast(TAIL_LINES)
         news.sortedBy { it.timestamp }.forEachIndexed { i, e ->

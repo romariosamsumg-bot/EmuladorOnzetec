@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="copy_save">Copiar partida a otro perfil</string>
+    <string name="copy_save_title">Copiar partida</string>
+    <string name="copy_save_desc">Tu progreso en %1$s va al perfil elegido.</string>
+    <string name="copy_save_replace">%1$s ya tiene una partida de este juego. ¿Reemplazarla por la tuya?</string>
+    <string name="copy_save_done">Partida copiada a %1$s</string>
+    <string name="copy_save_none">No hay partida para copiar</string>
+
+    <string name="my_profile">Mi perfil</string>
+    <string name="my_profile_switch">Cambiar de perfil</string>
+    <string name="my_profile_time">Tiempo jugado</string>
+    <string name="my_profile_games">Juegos jugados</string>
+    <string name="my_profile_completed">Terminados</string>
+    <string name="my_profile_favorites">Favoritos</string>
+    <string name="my_profile_most_played">Más jugados</string>
+    <string name="my_profile_completed_list">Juegos terminados</string>
+    <string name="my_profile_media">Capturas y destacados</string>
+    <string name="my_profile_open_media">Ver en Multimedia</string>
+    <string name="my_profile_empty">Juega algo: tus logros aparecen aquí.</string>
+    <string name="my_profile_since">Jugando desde %1$s</string>
+    <string name="my_profile_guest_note">Invitado: al salir, se borran el historial, las partidas y los ajustes de este perfil.</string>
+    <string name="my_profile_prefs_note">Controles, sonidos, música, animaciones, tamaño y tema se guardan solo en este perfil.</string>
+</resources>

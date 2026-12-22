@@ -19,6 +19,7 @@
 #define LIBRETRODROID_AUDIO_H
 
 #include <array>
+#include <atomic>
 #include <unistd.h>
 #include <oboe/Oboe.h>
 #include <oboe/FifoBuffer.h>
@@ -29,6 +30,7 @@ namespace libretrodroid {
 
 class Audio: public oboe::AudioStreamDataCallback, oboe::AudioStreamErrorCallback {
 private:
+    std::atomic<int> occupancy{-1};
     struct AudioLatencySettings {
         unsigned bufferSizeInVideoFrames;
         bool useLowLatencyStream;
@@ -43,6 +45,7 @@ public:
 
     void start();
     void stop();
+    int bufferPercent() const { return occupancy.load(std::memory_order_relaxed); }
 
     oboe::DataCallbackResult onAudioReady(
         oboe::AudioStream *oboeStream,

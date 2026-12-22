@@ -26,7 +26,7 @@ fun AppContent(args: AppContentArgs) {
             actions = args.actions,
             ui = MobileStartupUi,
         ) { switchProfile ->
-            MobileShell(goHomeRequests = args.goHome, profile = args.active, onSwitchProfile = switchProfile)
+            MobileShell(goHomeRequests = args.goHome, openDownload = args.openDownload, profile = args.active, onSwitchProfile = switchProfile)
         }
     }
 }

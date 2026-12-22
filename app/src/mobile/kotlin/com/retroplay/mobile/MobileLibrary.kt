@@ -85,21 +85,11 @@ import javax.inject.Inject
 
 /** Copia arquivos escolhidos no celular para a pasta do app (o console vem da extensão ou do conteúdo). */
 @HiltViewModel
-class MobileImportViewModel @Inject constructor(private val roms: LocalRomSource) : ViewModel() {
-    private val _busy = MutableStateFlow(false)
-    val busy = _busy.asStateFlow()
-    private val _results = Channel<LocalRomSource.ImportSummary>(Channel.BUFFERED)
-    val results = _results.receiveAsFlow()
-
-    fun import(uris: List<Uri>) {
-        if (uris.isEmpty()) return
-        viewModelScope.launch {
-            _busy.value = true
-            val r = withContext(Dispatchers.IO) { roms.importMany(uris) }
-            _busy.value = false
-            _results.send(r)
-        }
-    }
+class MobileImportViewModel @Inject constructor(private val queue: ImportQueue) : ViewModel() {
+    val progress = queue.progress
+    val busy = queue.busy
+    val results = queue.results
+    fun import(uris: List<Uri>) = queue.submit(uris,viewModelScope)
 }
 
 /**
@@ -165,7 +155,10 @@ fun MobileLibrary(
                         Spacer(Modifier.width(10.dp))
                         Text(stringResource(R.string.mobile_import_button))
                     }
-                    if (importing) LinearProgressIndicator(Modifier.fillMaxWidth().testTag("import_progress"))
+                    if (importing) {
+                        LinearProgressIndicator(Modifier.fillMaxWidth().testTag("import_progress"))
+                        Text(importer.progress.collectAsStateWithLifecycle().value)
+                    }
                     Caption(stringResource(R.string.mobile_import_short), Modifier.fillMaxWidth().padding(horizontal = 4.dp))
                     StatusLine(scan, count)
                 }

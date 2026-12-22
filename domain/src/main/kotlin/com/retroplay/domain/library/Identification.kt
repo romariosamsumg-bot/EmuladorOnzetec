@@ -45,6 +45,12 @@ interface DatLookup {
 
     /** Último recurso: casa pelo título "limpo" do nome do arquivo. */
     fun byTitle(system: SystemId, normalizedTitle: String): DatGame?
+
+    /** Um jogo por título (a versão de região preferida), para buscas aproximadas. */
+    fun titles(system: SystemId): List<DatGame> = emptyList()
+
+    /** Jogo pelo nome completo do DAT (escolha do usuário em "Não é esse jogo?"). */
+    fun byName(system: SystemId, name: String): DatGame? = null
 }
 
 /** Resultado da identificação de um arquivo. */
@@ -59,6 +65,11 @@ data class Identification(
     val crc: Long? = null,
     /** Arcade: núcleo cujo DAT o romset satisfaz melhor (o app abre o jogo nele). */
     val coreHint: String? = null,
+    /**
+     * O arquivo não é o do banco, mas veio de [dat] (achado pelo nome do cartucho): hack,
+     * tradução ou outra versão. A ficha usa o jogo original; o título fica o do arquivo.
+     */
+    val basedOn: Boolean = false,
 )
 
 /** Resultado especial: o arquivo é uma BIOS (ex.: neogeo.zip), não um jogo. */

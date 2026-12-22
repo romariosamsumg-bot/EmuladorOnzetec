@@ -54,7 +54,7 @@ fun overrideBadge(current: Scope, source: Scope?, scoped: Boolean): OverrideBadg
 }
 
 /** Largura máxima do valor à direita (o celular em pé usa menos, para o nome caber). */
-val LocalSettingValueWidth = androidx.compose.runtime.staticCompositionLocalOf { 320.dp }
+val LocalSettingValueWidth = androidx.compose.runtime.staticCompositionLocalOf { if (com.retroplay.BuildConfig.TV_APP) 158.dp else 320.dp }
 
 /** Linha de configuração: nome, descrição de uma linha e valor atual à direita. */
 @Composable
@@ -356,6 +356,28 @@ fun HelpQrDialog(title: String, url: String, onDismiss: () -> Unit) {
     }
 }
 
+/** Celular como controle: QR com o link desta TV e o endereço escrito (para digitar no celular). */
+@Composable
+fun PhonePadQrDialog(title: String, link: String, address: String, onDismiss: () -> Unit) {
+    val ok = rememberInitialFocus()
+    SettingsDialog("phone_pad_qr_dialog", title, onDismiss, stringResource(R.string.rp_qr_body)) {
+        item {
+            androidx.compose.foundation.layout.Row(
+                Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                com.retroplay.ui.components.QrCode(link, 180.dp, Modifier.testTag("phone_pad_qr_code"))
+                androidx.compose.foundation.layout.Column {
+                    Text(stringResource(R.string.rp_qr_address), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(address, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("phone_pad_address"))
+                }
+            }
+        }
+        item { DialogOption(stringResource(R.string.done), "phone_pad_qr_ok", modifier = Modifier.focusRequester(ok), onClick = onDismiss) }
+    }
+}
+
 /**
  * Teclado numérico para PIN (navegável com o direcional). [onSubmit] recebe os dígitos;
  * retornar false mostra "PIN incorreto" e limpa.
@@ -367,9 +389,15 @@ fun PinDialog(
     onDismiss: () -> Unit,
     length: Int = 4,
     extraAction: Pair<String, () -> Unit>? = null,
+    /** Texto do erro no lugar de "PIN incorreto" (ex.: espera depois de muitas tentativas). */
+    wrongText: (() -> String?)? = null,
+    /** Linha de ajuda abaixo do título. */
+    hint: String? = null,
 ) {
     var digits by remember { mutableStateOf("") }
     var wrong by remember { mutableStateOf(false) }
+    var wrongMessage by remember { mutableStateOf<String?>(null) }
+    fun failed() { wrong = true; digits = ""; wrongMessage = wrongText?.invoke() }
     // PIN errado: tremor do diálogo + som de erro (e vibração/tremor do controle).
     val shaker = com.retroplay.ui.feel.rememberShaker()
     var attempts by remember { mutableStateOf(0) }
@@ -387,13 +415,14 @@ fun PinDialog(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
+            hint?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("pin_hint")) }
             Text(
                 (0 until length).joinToString("  ") { if (it < digits.length) "●" else "○" },
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.testTag("pin_dots"),
             )
-            if (wrong) Text(stringResource(R.string.pin_wrong), color = MaterialTheme.colorScheme.error)
+            if (wrong) Text(wrongMessage ?: stringResource(R.string.pin_wrong), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("pin_error"))
             val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("⌫", "0", "OK"))
             rows.forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -403,10 +432,10 @@ fun PinDialog(
                                 wrong = false
                                 when (key) {
                                     "⌫" -> digits = digits.dropLast(1)
-                                    "OK" -> if (digits.length == length) { if (!onSubmit(digits)) { wrong = true; digits = ""; attempts++ } }
+                                    "OK" -> if (digits.length == length) { if (!onSubmit(digits)) { failed(); attempts++ } }
                                     else -> if (digits.length < length) {
                                         digits += key
-                                        if (digits.length == length && !onSubmit(digits)) { wrong = true; digits = ""; attempts++ }
+                                        if (digits.length == length && !onSubmit(digits)) { failed(); attempts++ }
                                     }
                                 }
                             },

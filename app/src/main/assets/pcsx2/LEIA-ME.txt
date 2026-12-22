@@ -1,0 +1,6 @@
+patches.zip: ajustes por jogo do PCSX2 (tela larga real, sem entrelaçamento etc.), o mesmo
+arquivo que o PCSX2 distribui em todas as versões dele.
+Origem: https://github.com/PCSX2/pcsx2_patches/releases/latest/download/patches.zip
+SHA-256: bb21a32a32d6d817252e28217647db536a85894ada3db77913929c7283a4b459 (2.184.203 bytes, 14/12/2026)
+O app copia para <files>/system/pcsx2/resources/patches.zip ao abrir um jogo de PS2.
+Para atualizar: troque o arquivo, atualize esta nota e gere uma versão nova do app.

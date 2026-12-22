@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget "Continuar" da tela inicial do celular. -->
+<resources>
+    <string name="widget_continue_name">Seguir jugando</string>
+    <string name="widget_continue_desc">El último juego, con la imagen de donde paraste</string>
+    <string name="widget_continue_title">Continuar %1$s</string>
+    <string name="widget_continue_play">Continuar</string>
+    <string name="widget_continue_empty">Onzetec Games</string>
+    <string name="widget_continue_empty_desc">Juega algo y aparecerá aquí</string>
+    <string name="widget_ago_now">Paraste ahora</string>
+    <plurals name="widget_ago_minutes">
+        <item quantity="one">Paraste hace %d minuto</item>
+        <item quantity="many">Paraste hace %d minutos</item>
+        <item quantity="other">Paraste hace %d minutos</item>
+    </plurals>
+    <plurals name="widget_ago_hours">
+        <item quantity="one">Paraste hace %d hora</item>
+        <item quantity="many">Paraste hace %d horas</item>
+        <item quantity="other">Paraste hace %d horas</item>
+    </plurals>
+    <plurals name="widget_ago_days">
+        <item quantity="one">Paraste hace %d día</item>
+        <item quantity="many">Paraste hace %d días</item>
+        <item quantity="other">Paraste hace %d días</item>
+    </plurals>
+</resources>

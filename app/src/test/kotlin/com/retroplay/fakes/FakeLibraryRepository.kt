@@ -56,8 +56,9 @@ class FakeLibraryRepository : LibraryRepository {
     }
 
     override suspend fun setFavorite(id: Long, favorite: Boolean) = update(id) { it.copy(isFavorite = favorite) }
+    override suspend fun setCompleted(id: Long, atMillis: Long?) = update(id) { it.copy(completedAt = atMillis) }
     override suspend fun setCover(id: Long, cover: CoverType?) = update(id) { it.copy(coverOverride = cover) }
-    override suspend fun recordPlayStarted(id: Long, atMillis: Long) = update(id) { it.copy(playCount = it.playCount + 1, lastPlayedAt = atMillis) }
+    override suspend fun recordPlayStarted(id: Long, atMillis: Long) = update(id) { it.copy(playCount = it.playCount + 1, lastPlayedAt = atMillis, firstPlayedAt = it.firstPlayedAt ?: atMillis) }
     override suspend fun addPlayTime(id: Long, millis: Long) = update(id) { it.copy(playTimeMs = it.playTimeMs + millis) }
     val bios = MutableStateFlow<List<com.retroplay.domain.library.BiosStatus>>(emptyList())
     var rebuilt = 0

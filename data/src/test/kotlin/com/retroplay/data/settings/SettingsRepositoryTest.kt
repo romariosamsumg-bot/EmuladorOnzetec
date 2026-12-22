@@ -54,6 +54,27 @@ class SettingsRepositoryTest {
         assertEquals(3, repo.current().raw.size)
     }
 
+    @Test
+    fun `preferencias pessoais ficam no perfil ativo`() = runTest {
+        val repo = DataStoreSettingsRepository(File(tmp.root, "p.preferences_pb"), backgroundScope)
+        repo.set(AppSettings.THEME, ScopeRef.Global, "oled")
+        repo.set(AppSettings.SHADER, ScopeRef.Global, "crt")
+        assertEquals(mapOf("p|1|ui.theme" to "oled", "g|video.shader" to "crt"), repo.current().raw)
+        repo.set(AppSettings.ACTIVE_PROFILE, ScopeRef.Global, "2")
+        assertEquals("dark", repo.current().value(AppSettings.THEME))
+        assertEquals("crt", repo.current().value(AppSettings.SHADER))
+        repo.set(AppSettings.MUSIC, ScopeRef.Global, false)
+        assertEquals("false", repo.current().raw["p|2|ui.music"])
+        // Restaurar o padrão das pessoais limpa só o perfil ativo.
+        repo.clear(ScopeRef.Global, "ui.")
+        assertEquals(null, repo.current().raw["p|2|ui.music"])
+        assertEquals("oled", repo.current().raw["p|1|ui.theme"])
+        repo.set(AppSettings.ACTIVE_PROFILE, ScopeRef.Global, "1")
+        assertEquals("oled", repo.current().value(AppSettings.THEME))
+        repo.clear(ScopeRef.profile(1))
+        assertEquals("dark", repo.current().value(AppSettings.THEME))
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun `configuracao global nao aceita nivel de console`() = runTest {
         DataStoreSettingsRepository(File(tmp.root, "x.preferences_pb"), backgroundScope).set(AppSettings.THEME, ScopeRef.system(snes), "oled")

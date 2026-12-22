@@ -24,3 +24,5 @@
 -dontwarn org.ietf.jgss.**
 -dontwarn javax.security.auth.kerberos.**
 -dontwarn java.beans.**
+# zip com compressão zstd (raro): o leitor de cabeçalho falha em silêncio e a ficha usa o nome do arquivo.
+-dontwarn com.github.luben.zstd.**

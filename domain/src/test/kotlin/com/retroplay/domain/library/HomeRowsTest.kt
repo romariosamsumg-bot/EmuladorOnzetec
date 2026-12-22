@@ -91,4 +91,20 @@ class HomeRowsTest {
         assertEquals(7, list.visible(false).size)
         assertTrue(list.visible(true).none { it.status == IdentStatus.UNIDENTIFIED })
     }
+
+    @Test
+    fun `estante com os zerados, o mais recente primeiro`() {
+        val done = games.map {
+            when (it.id) {
+                1L -> it.copy(completedAt = 100)
+                3L -> it.copy(completedAt = 300)
+                6L -> it.copy(completedAt = 500) // sem console: fica de fora
+                else -> it
+            }
+        }
+        val rows = HomeRowsBuilder.build(done, SystemRegistry)
+        assertEquals(listOf("continue", "favorites", "shelf"), rows.map { it.type.key }.take(3))
+        assertEquals(listOf("Sonic", "Zelda"), rows.first { it.type == RowType.Shelf }.games.map { it.title })
+        assertEquals("shelf", RowType.Shelf.group)
+    }
 }

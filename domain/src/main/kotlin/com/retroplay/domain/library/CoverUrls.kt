@@ -8,11 +8,13 @@ import com.retroplay.domain.system.GameSystem
  * dois-pontos, crase, menor/maior, interrogação, barra vertical e aspas) trocados por "_".
  */
 object CoverUrls {
+    private val FORBIDDEN = Regex("[&*/:`<>?\\\\|\"]")
+
     const val BASE = "https://raw.githubusercontent.com/libretro-thumbnails"
 
     fun repo(system: GameSystem) = system.libretroDatabaseName.replace(' ', '_')
 
-    fun sanitize(name: String) = name.replace(Regex("[&*/:`<>?\\\\|\"]"), "_")
+    fun sanitize(name: String) = name.replace(FORBIDDEN, "_")
 
     fun url(system: GameSystem, name: String, type: CoverType): String =
         "$BASE/${repo(system)}/master/${type.folder}/${encode(sanitize(name))}.png"

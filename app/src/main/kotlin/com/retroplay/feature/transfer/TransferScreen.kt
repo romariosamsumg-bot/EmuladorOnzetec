@@ -1,5 +1,10 @@
 package com.retroplay.feature.transfer
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.heightIn
+import androidx.tv.material3.ClickableSurfaceDefaults
+import com.retroplay.ui.tv.Surface
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -163,58 +168,47 @@ fun TransferContent(
 ) {
     val firstFocus = rememberInitialFocus(ready = defaults != null)
     val ready = defaults?.gamesFolderReady == true
-    // Celular à esquerda, fixo (não rola: o QR fica sempre inteiro na tela); o resto rola à direita.
+    val large = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
     Row(
-        Modifier.fillMaxSize().padding(start = 40.dp, top = 24.dp, bottom = 24.dp).testTag("screen_transfer"),
-        horizontalArrangement = Arrangement.spacedBy(24.dp),
+        Modifier.fillMaxSize().padding(start = 28.dp, end = 48.dp, top = 28.dp, bottom = 28.dp)
+            .testTag("screen_transfer"),
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         Column(
-            Modifier.width(320.dp).fillMaxHeight().clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant).padding(20.dp).testTag("phone_section"),
+            Modifier.fillMaxWidth(if (large) 0.43f else 0.39f).fillMaxHeight().clip(RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant).padding(16.dp).testTag("phone_section"),
             verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(stringResource(R.string.phone_transfer_title), style = MaterialTheme.typography.titleLarge)
-            PhoneTransferColumn(phoneState, incoming)
+            Text(stringResource(R.string.phone_transfer_title), style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary)
+            PhoneTransferColumn(phoneState, emptyList())
         }
     LazyColumn(
         modifier = Modifier.weight(1f).fillMaxHeight().testTag("transfer_list"),
-        contentPadding = PaddingValues(end = 40.dp, top = 0.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(bottom = 22.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Text(stringResource(R.string.transfer_title), style = MaterialTheme.typography.headlineMedium) }
-
-        // ---------------------------------------------------------- pasta Jogos
-        item {
-            Section(stringResource(R.string.games_folder_title)) {
-                if (ready) {
-                    Text(stringResource(R.string.games_folder_ready, defaults!!.gamesPath), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        stringResource(
-                            R.string.games_folder_layout,
-                            SystemRegistry.all.joinToString(", ") { it.displayName },
-                            GamesFolderManager.BIOS_FOLDER,
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Button(onClick = onScan, modifier = Modifier.focusRequester(firstFocus).testTag("scan_now")) {
-                        Text(stringResource(R.string.scan_now))
-                    }
-                } else {
-                    Text(stringResource(R.string.games_folder_needs_access, defaults?.gamesPath ?: "Jogos"), style = MaterialTheme.typography.bodyLarge)
-                    Button(onClick = onGrantAccess, modifier = Modifier.focusRequester(firstFocus).testTag("grant_access")) {
-                        Text(stringResource(R.string.grant_all_files_access))
-                    }
-                }
+        item("title") {
+            Text(stringResource(R.string.transfer_title), style = MaterialTheme.typography.headlineSmall)
+            if (large) Text(stringResource(R.string.tv_scan_hint), style = MaterialTheme.typography.bodyMedium)
+        }
+        if (incoming.isNotEmpty()) item("receiving") {
+            Section(stringResource(R.string.tv_incoming)) {
+                incoming.take(3).forEach { IncomingRow(it) }
             }
         }
-
-        // ---------------------------------------------------------- loja "Baixar jogos"
-        item {
-            Section(stringResource(R.string.store_title)) {
-                Text(stringResource(R.string.store_block_body), style = MaterialTheme.typography.bodyLarge)
-                Button(onClick = onOpenStore, modifier = Modifier.testTag("open_store")) { Text(stringResource(R.string.store_open)) }
-            }
+        item("games") {
+            TransferAction(stringResource(R.string.games_folder_title),
+                stringResource(if (ready) R.string.games_folder_ready else R.string.games_folder_needs_access,
+                    defaults?.gamesPath ?: "Jogos"),
+                stringResource(if (ready) R.string.scan_now else R.string.grant_all_files_access),
+                Modifier.focusRequester(firstFocus).testTag(if (ready) "scan_now" else "grant_access"),
+                if (ready) onScan else onGrantAccess)
+        }
+        item("store") {
+            TransferAction(stringResource(R.string.store_title), stringResource(R.string.store_block_body),
+                stringResource(R.string.store_open), Modifier.testTag("open_store"), onOpenStore)
         }
 
         // ---------------------------------------------------------- biblioteca / varredura
@@ -236,7 +230,7 @@ fun TransferContent(
                 if (scan is ScanState.Scanning && scan.total > 0) {
                     Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(MaterialTheme.colorScheme.background)) {
                         Box(
-                            Modifier.fillMaxWidth(scan.processed.toFloat() / scan.total).fillMaxHeight()
+                            Modifier.fillMaxWidth((scan.processed.toFloat() / scan.total).coerceIn(0f, 1f)).fillMaxHeight()
                                 .background(MaterialTheme.colorScheme.primary),
                         )
                     }
@@ -295,10 +289,28 @@ fun TransferContent(
 }
 
 @Composable
+private fun TransferAction(title: String, info: String, action: String, modifier: Modifier, click: () -> Unit) {
+    Surface(onClick = click, modifier = modifier.fillMaxWidth(),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(16.dp)),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            focusedContainerColor = MaterialTheme.colorScheme.primary,
+            focusedContentColor = MaterialTheme.colorScheme.onPrimary)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(info, style = MaterialTheme.typography.bodyMedium)
+            Text(action + "  ›", style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+@Composable
 private fun Section(title: String, content: @Composable () -> Unit) {
     Column(
         Modifier.widthIn(max = 900.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant).padding(20.dp),
+            .background(MaterialTheme.colorScheme.surfaceVariant).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(title, style = MaterialTheme.typography.titleLarge)
@@ -312,12 +324,8 @@ private fun FolderRow(folder: GameFolder, onRemove: (GameFolder) -> Unit, onCopy
         RoomLibraryRepository.APP_FOLDER_LABEL -> stringResource(R.string.folder_app)
         else -> folder.displayName
     }
-    Row(
-        Modifier.widthIn(max = 900.dp).fillMaxWidth().padding(start = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Column(Modifier.weight(1f)) {
+    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column {
             Text(name, style = MaterialTheme.typography.titleMedium)
             Text(
                 pluralStringResource(
@@ -352,7 +360,7 @@ private fun ChooseSystemDialog(game: Game, onChoose: (SystemId) -> Unit, onDismi
         val focus = rememberInitialFocus()
         Column(
             Modifier.widthIn(max = 520.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface)
-                .padding(28.dp).testTag("choose_system"),
+                .padding(24.dp).testTag("choose_system").verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(stringResource(R.string.choose_system_title), style = MaterialTheme.typography.headlineSmall)

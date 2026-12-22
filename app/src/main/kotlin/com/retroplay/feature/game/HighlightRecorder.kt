@@ -20,13 +20,34 @@ import java.io.FileDescriptor
  * third_party/libretrodroid). "Salvar" junta os últimos 5/10/15 s num MP4 com vídeo e som (AAC),
  * sem parar o jogo.
  *
- * - A tela do jogo é copiada ~[FPS] vezes por segundo (PixelCopy, já reduzida para 360p) e
- *   desenhada na superfície de entrada do codificador de vídeo do aparelho.
+ * - Só o retângulo do jogo é copiado (sem as barras pretas dos lados nem os botões da tela),
+ *   no formato do console: a proporção vem do próprio LibretroDroid. ~[FPS] vezes por segundo
+ *   (PixelCopy, em 480p, ou 720p nos aparelhos bons; nos jogos de pixel, em múltiplos exatos) e desenhado, sem borrar, na superfície de
+ *   entrada do codificador de vídeo do aparelho.
  * - Um quadro-chave por segundo: o clipe sempre começa num quadro-chave.
  * - Pausas (menu do jogo) não viram "vídeo parado": os tempos são refeitos ao salvar.
- * Memória: ~2 Mbit/s × [KEEP_SECONDS] ≈ 5 MB.
+ * Memória: ~3–6 Mbit/s × [KEEP_SECONDS] ≈ 6–12 MB.
  */
-class HighlightRecorder(private val view: SurfaceView) {
+class HighlightRecorder(
+    private val view: SurfaceView,
+    /** Altura do vídeo (ver [heightFor]). */
+    private val height: Int = HEIGHT,
+    /**
+     * Jogo de pixel (2D): a tela é copiada inteira e reduzida sem misturar cores, para os pixels
+     * ficarem quadradinhos (a altura já vem em múltiplo exato, ver Graphics.highlightHeight).
+     */
+    private val pixel: Boolean = false,
+    /**
+     * Procura bordas pretas dentro da imagem (reserva, para quando a proporção não basta: núcleo
+     * que desenha faixas pretas, modo "Preencher"). Desligado na TV da sala (a tela curva tem
+     * cantos pretos de propósito).
+     */
+    private val findBorders: () -> Boolean = { true },
+    /** Proporção do jogo na tela (<= 0: ocupa a tela toda). */
+    private val aspect: () -> Float = {
+        runCatching { com.swordfish.libretrodroid.LibretroDroid.getAspectRatio() }.getOrDefault(-1f)
+    },
+) {
 
     private class Sample(val data: ByteArray, val ptsUs: Long, val key: Boolean)
 
@@ -37,7 +58,7 @@ class HighlightRecorder(private val view: SurfaceView) {
     private val audio = ArrayDeque<AudioChunk>()
     private var audioRate = 0
     private val audioBuf = ShortArray(16384)
-    private var audioOn = false
+    @Volatile private var audioOn = false
 
     private val main = Handler(Looper.getMainLooper())
     private val worker = HandlerThread("highlights").apply { start() }
@@ -45,10 +66,22 @@ class HighlightRecorder(private val view: SurfaceView) {
     private val lock = Any()
     private val samples = ArrayDeque<Sample>()
     private var format: MediaFormat? = null
-    private var codec: MediaCodec? = null
+    @Volatile private var codec: MediaCodec? = null
     private var input: Surface? = null
     private var frame: Bitmap? = null
-    private var running = false
+    /** Jogo de pixel: cópia no tamanho da tela, antes de reduzir sem borrão. */
+    private var full: Bitmap? = null
+    /** Proporção do retângulo gravado (se o jogo mudar de formato, o gravador recomeça). */
+    private var recordedAspect = 0f
+    private val noBlur = android.graphics.Paint().apply { isFilterBitmap = false }
+    /** Bordas pretas confirmadas (frações de cada lado) e as que estão sendo conferidas. */
+    private var borders = Borders.NONE
+    private var candidate = Borders.NONE
+    private var candidateSeen = 0
+    private var probeAt = 0L
+    private var probePixels = IntArray(0)
+    private var lastGame = Rect()
+    @Volatile private var running = false
     private var copying = false
     private var failed = false
 
@@ -118,6 +151,14 @@ class HighlightRecorder(private val view: SurfaceView) {
         main.removeCallbacks(tick)
     }
 
+    /** Mantém o trecho já capturado, sem novas cópias de áudio e vídeo sob carga. */
+    fun suspendCapture() {
+        pause()
+        workerHandler.removeCallbacks(drainAudio)
+        if (audioOn) runCatching { com.swordfish.libretrodroid.LibretroDroid.setAudioTapEnabled(false) }
+        audioOn = false
+    }
+
     fun release() {
         pause()
         if (audioOn) runCatching { com.swordfish.libretrodroid.LibretroDroid.setAudioTapEnabled(false) }
@@ -131,33 +172,79 @@ class HighlightRecorder(private val view: SurfaceView) {
         synchronized(lock) { samples.clear() }
     }
 
+    /** Retângulo gravado: o do jogo, sem as bordas pretas confirmadas. */
+    private fun source(): Rect {
+        val r = gameRect(view.width, view.height, aspect())
+        // Outro formato ou tamanho de tela: as bordas são procuradas de novo.
+        if (r != lastGame) { lastGame = r; borders = Borders.NONE; candidateSeen = 0 }
+        val b = if (findBorders()) borders else Borders.NONE
+        if (b == Borders.NONE || r.isEmpty) return r
+        return Rect(
+            r.left + Math.round(r.width() * b.left), r.top + Math.round(r.height() * b.top),
+            r.right - Math.round(r.width() * b.right), r.bottom - Math.round(r.height() * b.bottom),
+        )
+    }
+
+    /**
+     * A cada 2 s olha a imagem copiada; faixas pretas iguais em 3 olhadas seguidas passam a ficar
+     * de fora. Cenas escuras não enganam: precisa ser faixa dos dois lados, do mesmo tamanho.
+     */
+    private fun probe(bmp: Bitmap) {
+        if (!findBorders()) return
+        val now = android.os.SystemClock.uptimeMillis()
+        if (now < probeAt) return
+        probeAt = now + 2000L
+        val n = bmp.width * bmp.height
+        if (probePixels.size != n) probePixels = IntArray(n)
+        if (runCatching { bmp.getPixels(probePixels, 0, bmp.width, 0, 0, bmp.width, bmp.height) }.isFailure) return
+        // Medido dentro do que já fica de fora: soma às bordas confirmadas.
+        val inner = blackBorders(probePixels, bmp.width, bmp.height)
+        if (inner == null) { candidateSeen = 0; return }
+        val found = borders.plus(inner)
+        if (maxOf(found.left, found.top, found.right, found.bottom) > 0.3f) { candidateSeen = 0; return }
+        if (candidateSeen > 0 && found.near(candidate)) candidateSeen++ else { candidate = found; candidateSeen = 1 }
+        if (candidateSeen >= 3) { borders = candidate; candidateSeen = 0 }
+    }
+
     private fun setUp(): Boolean {
         if (view.width <= 0 || view.height <= 0) return false
-        // 360 linhas, largura múltipla de 16 na proporção da tela (ex.: 640×360).
-        val h = HEIGHT
-        val w = ((h * view.width.toFloat() / view.height) / 16).toInt().coerceAtLeast(8) * 16
-        return runCatching {
-            val f = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, w, h).apply {
-                setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
-                setInteger(MediaFormat.KEY_BIT_RATE, BITRATE)
-                setInteger(MediaFormat.KEY_FRAME_RATE, FPS)
-                setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
-            }
-            val c = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
-            c.setCallback(callback, workerHandler)
-            c.configure(f, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
-            input = c.createInputSurface()
-            c.start()
-            codec = c
-            frame = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-            true
-        }.getOrElse {
-            // Aparelho sem codificador compatível: os highlights ficam desligados nesta sessão.
-            failed = true
-            runCatching { codec?.release() }
-            codec = null
-            false
+        val src = source()
+        val rectAspect = src.width().toFloat() / src.height()
+        // Altura escolhida (sem passar da altura real do jogo na tela), largura no formato do jogo.
+        // Se o codificador recusar o tamanho (formato muito largo), tenta alturas menores.
+        val first = minOf(height, src.height()).coerceAtLeast(HEIGHT)
+        for (h0 in listOf(first, HEIGHT_SHARP, HEIGHT).distinct().filter { it <= first }) {
+            val (w, h) = outputSize(rectAspect, h0)
+            val ok = runCatching {
+                val f = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, w, h).apply {
+                    setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
+                    setInteger(MediaFormat.KEY_BIT_RATE, bitrateFor(w, h))
+                    setInteger(MediaFormat.KEY_FRAME_RATE, FPS)
+                    setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
+                }
+                val c = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
+                try {
+                    c.setCallback(callback, workerHandler)
+                    c.configure(f, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+                    input = c.createInputSurface()
+                    // Antes do start: as respostas do codificador conferem se vêm do atual.
+                    codec = c
+                    c.start()
+                } catch (e: Exception) {
+                    codec = null
+                    runCatching { input?.release() }
+                    input = null
+                    runCatching { c.release() }
+                    throw e
+                }
+                frame = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                recordedAspect = rectAspect
+            }.isSuccess
+            if (ok) return true
         }
+        // Aparelho sem codificador compatível: os highlights ficam desligados nesta sessão.
+        failed = true
+        return false
     }
 
     private val tick = object : Runnable {
@@ -169,17 +256,34 @@ class HighlightRecorder(private val view: SurfaceView) {
     }
 
     private fun capture() {
-        val bmp = frame ?: return
-        val surface = input ?: return
         if (copying || !view.holder.surface.isValid) return
+        val src = source()
+        if (src.isEmpty) return
+        // O jogo mudou de formato (proporção trocada no menu, outra resolução do núcleo): recomeça
+        // a gravação no formato novo (um vídeo não pode trocar de tamanho no meio).
+        if (codec != null && kotlin.math.abs(src.width().toFloat() / src.height() - recordedAspect) > recordedAspect * 0.02f) {
+            restart()
+            return
+        }
+        val out = frame ?: return
+        val surface = input ?: return
+        // Jogo de pixel: copia sem reduzir (a cópia reduzida mistura cores e borra) e reduz depois
+        // pegando o pixel mais próximo. Os filtros já estão na imagem; os botões da tela não.
+        val bmp = if (pixel) {
+            full?.takeIf { it.width == src.width() && it.height == src.height() }
+                ?: runCatching { Bitmap.createBitmap(src.width(), src.height(), Bitmap.Config.ARGB_8888) }.getOrNull()
+                    ?.also { full?.recycle(); full = it }
+                ?: out
+        } else out
         copying = true
         try {
-            PixelCopy.request(view, bmp, { result ->
+            PixelCopy.request(view, src, bmp, { result ->
                 copying = false
                 if (result == PixelCopy.SUCCESS && running) {
+                    probe(bmp)
                     runCatching {
                         val canvas = surface.lockHardwareCanvas()
-                        canvas.drawBitmap(bmp, null, Rect(0, 0, bmp.width, bmp.height), null)
+                        canvas.drawBitmap(bmp, null, Rect(0, 0, out.width, out.height), noBlur)
                         surface.unlockCanvasAndPost(canvas)
                     }
                 }
@@ -189,10 +293,24 @@ class HighlightRecorder(private val view: SurfaceView) {
         }
     }
 
+    private fun restart() {
+        val old = codec
+        codec = null
+        runCatching { old?.stop() }
+        runCatching { old?.release() }
+        runCatching { input?.release() }
+        input = null
+        format = null
+        synchronized(lock) { samples.clear() }
+        if (!setUp()) pause()
+    }
+
     private val callback = object : MediaCodec.Callback() {
         override fun onInputBufferAvailable(codec: MediaCodec, index: Int) = Unit
 
         override fun onOutputBufferAvailable(codec: MediaCodec, index: Int, info: MediaCodec.BufferInfo) {
+            // Saída atrasada de um codificador já trocado (o jogo mudou de formato): ignora.
+            if (codec !== this@HighlightRecorder.codec) return
             runCatching {
                 if (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0 && info.size > 0) {
                     val buf = codec.getOutputBuffer(index)!!
@@ -209,11 +327,13 @@ class HighlightRecorder(private val view: SurfaceView) {
         }
 
         override fun onError(codec: MediaCodec, e: MediaCodec.CodecException) {
+            if (codec !== this@HighlightRecorder.codec) return
             failed = true
             pause()
         }
 
         override fun onOutputFormatChanged(codec: MediaCodec, format: MediaFormat) {
+            if (codec !== this@HighlightRecorder.codec) return
             this@HighlightRecorder.format = format
         }
     }
@@ -377,9 +497,104 @@ class HighlightRecorder(private val view: SurfaceView) {
         }
 
         const val FPS = 24
+        /** Altura mínima (aparelhos fracos) e as alturas do destaque. */
         const val HEIGHT = 360
-        const val BITRATE = 2_000_000
+        const val HEIGHT_SHARP = 480
+        const val HEIGHT_HD = 720
         const val KEEP_SECONDS = 16
+
+        /** 720p em aparelhos com 4 GB de RAM ou mais (e codificador que aceite); senão 480p. */
+        fun heightFor(context: android.content.Context): Int {
+            val am = context.getSystemService(android.app.ActivityManager::class.java)
+            val mem = android.app.ActivityManager.MemoryInfo().also { am?.getMemoryInfo(it) }
+            val strong = am?.isLowRamDevice == false && mem.totalMem >= 3_500L * 1024 * 1024
+            if (!strong) return HEIGHT_SHARP
+            val hd = runCatching {
+                android.media.MediaCodecList(android.media.MediaCodecList.REGULAR_CODECS).codecInfos
+                    .filter { it.isEncoder && MediaFormat.MIMETYPE_VIDEO_AVC in it.supportedTypes }
+                    .any { it.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC).videoCapabilities?.isSizeSupported(1280, HEIGHT_HD) == true }
+            }.getOrDefault(false)
+            return if (hd) HEIGHT_HD else HEIGHT_SHARP
+        }
+
+        /** ~0,4 bit por pixel a 24 quadros (480p ≈ 3 Mbit/s, 720p = 6 Mbit/s), entre 2 e 6 Mbit/s. */
+        internal fun bitrateFor(w: Int, h: Int): Int = (w.toLong() * h * FPS * 2 / 5).toInt().coerceIn(2_000_000, 6_000_000)
+
+        /**
+         * Onde o jogo aparece na tela: a proporção dele encaixada e centralizada (o LibretroDroid
+         * desenha assim). Proporção <= 0 = tela toda. As barras pretas ficam de fora.
+         */
+        internal fun gameRect(viewW: Int, viewH: Int, aspect: Float): Rect {
+            if (viewW <= 0 || viewH <= 0 || aspect <= 0f || aspect.isNaN()) return Rect(0, 0, viewW.coerceAtLeast(0), viewH.coerceAtLeast(0))
+            val screen = viewW.toFloat() / viewH
+            return if (aspect > screen) {
+                val h = Math.round(viewW / aspect).coerceIn(1, viewH)
+                val top = (viewH - h) / 2
+                Rect(0, top, viewW, top + h)
+            } else {
+                val w = Math.round(viewH * aspect).coerceIn(1, viewW)
+                val left = (viewW - w) / 2
+                Rect(left, 0, left + w, viewH)
+            }
+        }
+
+        /** Bordas pretas, em fração de cada lado do retângulo do jogo. */
+        internal data class Borders(val left: Float, val top: Float, val right: Float, val bottom: Float) {
+            fun near(o: Borders) = kotlin.math.abs(left - o.left) < 0.01f && kotlin.math.abs(top - o.top) < 0.01f &&
+                kotlin.math.abs(right - o.right) < 0.01f && kotlin.math.abs(bottom - o.bottom) < 0.01f
+
+            /** [inner] medido dentro do retângulo já sem estas bordas. */
+            fun plus(inner: Borders): Borders {
+                val w = 1f - left - right
+                val h = 1f - top - bottom
+                return Borders(left + inner.left * w, top + inner.top * h, right + inner.right * w, bottom + inner.bottom * h)
+            }
+
+            companion object { val NONE = Borders(0f, 0f, 0f, 0f) }
+        }
+
+        /** Cor quase preta (o vídeo comprimido e os filtros deixam o preto um pouco acinzentado). */
+        private fun dark(c: Int): Boolean {
+            val r = (c shr 16) and 0xFF
+            val g = (c shr 8) and 0xFF
+            val b = c and 0xFF
+            return r < 20 && g < 20 && b < 20
+        }
+
+        /**
+         * Faixas pretas nas beiradas da imagem ([px] em ARGB, [w]×[h]). Só conta faixa dos dois
+         * lados com tamanho parecido (como as barras de um vídeo), de 2% a 25% de cada lado.
+         * Imagem toda escura (tela de carregamento) ou sem faixas: null.
+         */
+        internal fun blackBorders(px: IntArray, w: Int, h: Int): Borders? {
+            if (w < 16 || h < 16 || px.size < w * h) return null
+            val sx = maxOf(1, w / 160)
+            val sy = maxOf(1, h / 120)
+            fun rowDark(y: Int): Boolean { var x = 0; while (x < w) { if (!dark(px[y * w + x])) return false; x += sx }; return true }
+            fun colDark(x: Int): Boolean { var y = 0; while (y < h) { if (!dark(px[y * w + x])) return false; y += sy }; return true }
+            var top = 0; while (top < h / 2 && rowDark(top)) top++
+            if (top >= h / 2) return null
+            var bottom = 0; while (bottom < h / 2 && rowDark(h - 1 - bottom)) bottom++
+            var left = 0; while (left < w / 2 && colDark(left)) left++
+            var right = 0; while (right < w / 2 && colDark(w - 1 - right)) right++
+            fun pair(a: Int, b: Int, size: Int): Pair<Float, Float> {
+                val fa = a.toFloat() / size
+                val fb = b.toFloat() / size
+                val ok = fa >= 0.02f && fb >= 0.02f && fa <= 0.25f && fb <= 0.25f && kotlin.math.abs(fa - fb) <= 0.02f
+                return if (ok) fa to fb else 0f to 0f
+            }
+            val (t, bo) = pair(top, bottom, h)
+            val (l, r) = pair(left, right, w)
+            if (t == 0f && l == 0f) return null
+            return Borders(l, t, r, bo)
+        }
+
+        /** Tamanho do vídeo: [height] linhas (par) e largura no formato do jogo, múltipla de 16. */
+        internal fun outputSize(aspect: Float, height: Int): Pair<Int, Int> {
+            val h = height and 1.inv()
+            val w = (Math.round(h * aspect / 16f)).coerceAtLeast(1) * 16
+            return w to h
+        }
 
         /** Intervalo máximo entre quadros contado como "jogo": lacunas maiores são pausas. */
         private const val MAX_GAP_US = 250_000L

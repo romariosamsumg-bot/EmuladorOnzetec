@@ -11,6 +11,7 @@
 #include "audiotap.h"
 #include <ctime>
 #include <algorithm>
+#include <cstring>
 
 namespace libretrodroid {
 
@@ -37,24 +38,30 @@ void AudioTap::setEnabled(bool on) {
 
 void AudioTap::setSampleRate(int32_t r) {
     std::lock_guard<std::mutex> lock(mutex);
+    if (r != rate) ring.clear();
     rate = r;
     readPos = writePos = count = 0;
 }
 
 void AudioTap::push(const int16_t* data, size_t frames) {
+    if (!enabled.load(std::memory_order_relaxed) || !frames || !data) return;
     std::lock_guard<std::mutex> lock(mutex);
-    if (!enabled || rate <= 0) return;
-    if (ring.empty()) ring.assign((size_t) rate * 2 * 2, 0); // ~2 s, estéreo
-    const size_t samples = frames * 2;
+    if (!enabled.load(std::memory_order_relaxed) || rate <= 0) return;
+    if (ring.empty()) ring.resize(static_cast<size_t>(rate) * 4);
     const size_t cap = ring.size();
-    for (size_t i = 0; i < samples; i++) {
-        ring[writePos] = data[i];
-        writePos = (writePos + 1) % cap;
-        if (count < cap) {
-            count++;
-        } else {
-            readPos = (readPos + 1) % cap; // cheio: descarta o mais antigo
-        }
+    const size_t size = frames * 2;
+    const size_t n = std::min(cap, size);
+    data += size - n;
+    // No máximo duas cópias, inclusive ao dar a volta no anel estéreo.
+    const size_t first = std::min(n, cap - writePos);
+    std::memcpy(ring.data() + writePos, data, first * sizeof(*data));
+    if (n > first) std::memcpy(ring.data(), data + first, (n - first) * sizeof(*data));
+    writePos += n;
+    if (writePos >= cap) writePos -= cap;
+    count += n;
+    if (count >= cap) {
+        count = cap;
+        readPos = writePos;
     }
     lastNs = monotonicNs();
 }
@@ -62,11 +69,13 @@ void AudioTap::push(const int16_t* data, size_t frames) {
 size_t AudioTap::read(int16_t* out, size_t maxSamples) {
     std::lock_guard<std::mutex> lock(mutex);
     const size_t n = std::min(maxSamples, count) & ~((size_t) 1); // sempre pares (L,R)
+    if (!n) return 0;
     const size_t cap = ring.size();
-    for (size_t i = 0; i < n; i++) {
-        out[i] = ring[readPos];
-        readPos = (readPos + 1) % cap;
-    }
+    const size_t first = std::min(n, cap - readPos);
+    std::memcpy(out, ring.data() + readPos, first * sizeof(*out));
+    if (n > first) std::memcpy(out + first, ring.data(), (n - first) * sizeof(*out));
+    readPos += n;
+    if (readPos >= cap) readPos -= cap;
     count -= n;
     return n;
 }

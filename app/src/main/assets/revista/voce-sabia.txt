@@ -1,0 +1,44 @@
+# Revista Onzetec: "Você sabia?" na ficha do jogo. Formato: console|jogo|curiosidade|matéria (opcional).
+nes|Super Mario Bros.|Correndo por cima do teto no fim da fase 1-2, você encontra canos que levam direto aos mundos 2, 3 e 4.|segredos-classicos
+nes|Super Mario Bros.|As nuvens e os arbustos do jogo usam o mesmo desenho, só com cores diferentes.
+nes|Contra|Na versão americana, o Código Konami (cima, cima, baixo, baixo, esquerda, direita, esquerda, direita, B, A) na tela de título dá 30 vidas.|segredos-classicos
+nes|The Legend of Zelda|Foi um dos primeiros jogos de console a salvar o progresso numa bateria dentro do cartucho.
+nes|Duck Hunt|No Brasil, muitos clones do Nintendinho vinham com a pistola para jogar Duck Hunt.|nintendinho-brasil
+snes|Super Mario World|Foi a primeira aparição do Yoshi.
+snes|Super Mario World|O jogo tem 96 saídas de fase; terminar a Zona Especial muda as cores do mapa.|segredos-classicos
+snes|Donkey Kong Country|Os gráficos foram feitos com modelos 3D em computadores potentes e depois convertidos em imagens para o Super Nintendo.
+snes|Super Mario Kart|Foi o primeiro jogo da série Mario Kart, lançado em 1992.
+snes|F-Zero|Usa o Modo 7 do Super Nintendo para girar e ampliar a pista, criando sensação de 3D.|guerra-16-bits
+snes|Street Fighter II - The World Warrior|A versão do Super Nintendo vendeu cerca de 6,3 milhões de cópias, segundo a Capcom.|fliperama-sf2
+snes|Mortal Kombat|Nesta versão, o sangue foi trocado por um "suor" cinza.|guerra-16-bits
+megadrive|Sonic the Hedgehog|O nome provisório do personagem era Mr. Needlemouse.|sonic-mascote
+megadrive|Sonic the Hedgehog|O Dr. Robotnik nasceu de um desenho que perdeu o concurso para escolher o mascote da Sega.|sonic-mascote
+megadrive|Sonic the Hedgehog 2|Foi o jogo que apresentou o Tails, a raposa de duas caudas.
+megadrive|Mortal Kombat|No Mega Drive, o código A, B, A, C, A, B, B liberava o sangue que a versão do Super Nintendo não tinha.|guerra-16-bits
+mastersystem|Alex Kidd in Miracle World|Em muitos Master System vendidos no Brasil, o jogo já vinha gravado na memória do aparelho.|tectoy-master-system
+mastersystem|Monica no Castelo do Dragao|É uma adaptação brasileira de Wonder Boy in Monster Land, feita pela Tectoy em 1991.|tectoy-master-system
+mastersystem|Street Fighter II|Esta versão para Master System só foi lançada no Brasil, pela Tectoy, em 1997.|tectoy-master-system
+mastersystem|Sonic the Hedgehog|A versão de 8 bits tem fases e músicas próprias, diferentes das do Mega Drive.|sonic-mascote
+atari2600|Pitfall! - Pitfall Harry's Jungle Adventure|Foi criado por David Crane, da Activision, e está entre os jogos mais vendidos do Atari 2600.
+atari2600|E.T. the Extra-Terrestrial|O programador teve cerca de cinco semanas para fazer o jogo inteiro, a tempo do Natal de 1982.|et-1983
+atari2600|Pac-Man|A versão do Atari vendeu milhões de cópias, mas decepcionou quem conhecia o fliperama.|et-1983
+atari2600|Adventure|Tem uma sala secreta com o nome do criador, Warren Robinett, um dos primeiros "easter eggs" famosos.|segredos-classicos
+psx|Gran Turismo|É o jogo mais vendido do PlayStation original, com cerca de 10,8 milhões de cópias.|jogos-mais-vendidos
+psx|Metal Gear Solid|Na luta contra Psycho Mantis, ligar o controle na entrada 2 impede que ele "leia" seus movimentos.
+psx|Final Fantasy VII|A série saiu da Nintendo para o PlayStation porque os CDs tinham muito mais espaço que os cartuchos.|playstation-nintendo
+n64|Super Mario 64|Até a câmera é um personagem: um Lakitu filma o Mario durante todo o jogo.|salto-3d
+n64|GoldenEye 007|O modo para quatro jogadores em tela dividida foi feito já perto do fim do desenvolvimento.|salto-3d
+n64|The Legend of Zelda: Ocarina of Time|Criou a mira que trava no inimigo, copiada por muitos jogos de ação em 3D depois.|salto-3d
+n64|Star Fox 64|Vinha com o Rumble Pak, o acessório que fazia o controle vibrar.|salto-3d
+gba|Pokemon Ruby Version|Ruby e Sapphire são os jogos mais vendidos do Game Boy Advance, com cerca de 16 milhões de cópias somadas.|jogos-mais-vendidos
+gba|Pokemon Sapphire Version|Ruby e Sapphire são os jogos mais vendidos do Game Boy Advance, com cerca de 16 milhões de cópias somadas.|jogos-mais-vendidos
+psp|Grand Theft Auto: Liberty City Stories|Está entre os jogos mais vendidos do PSP.|psp-umd
+arcade|Street Fighter II: The World Warrior|Blanka, um dos oito lutadores, foi criado na selva brasileira.|fliperama-sf2
+arcade|The King of Fighters '94|É o primeiro jogo da série The King of Fighters, que tem muitos fãs no Brasil até hoje.|fliperama-sf2
+ps2|Grand Theft Auto: San Andreas|É o jogo mais vendido do PlayStation 2, com mais de 17 milhões de cópias só nesse console.|gta-san-andreas
+ps2|Grand Theft Auto: San Andreas|Foi o primeiro GTA em que o personagem sabe nadar; nos anteriores, cair na água era fatal.|gta-san-andreas
+ps2|Metal Gear Solid 2: Sons of Liberty|Apertando o botão de leve, Snake só mira; soltando devagar, ele abaixa a arma sem atirar.|dualshock-2-pressao
+ps2|Gran Turismo 3: A-Spec|O acelerador lia a força do seu dedo: botão pela metade, motor pela metade.|dualshock-2-pressao
+ps2|Gran Turismo 4|Traz mais de 700 carros, um recorde para a série na época.|gran-turismo-ps2
+ps2|Shadow of the Colossus|O jogo não tem inimigos comuns: só dezesseis colossos, cada um uma fase inteira.|ico-colossus
+ps2|ICO|A menina que o herói leva pela mão fala uma língua inventada para o jogo.|ico-colossus

@@ -71,6 +71,7 @@ GLuint createProgram(const char* pVertexSource, const char* pFragmentSource) {
 
     GLuint pixelShader = loadShader(GL_FRAGMENT_SHADER, pFragmentSource);
     if (!pixelShader) {
+        glDeleteShader(vertexShader);
         return 0;
     }
 
@@ -96,6 +97,8 @@ GLuint createProgram(const char* pVertexSource, const char* pFragmentSource) {
             program = 0;
         }
     }
+    glDeleteShader(vertexShader);
+    glDeleteShader(pixelShader);
     return program;
 }
 
@@ -108,7 +111,9 @@ void Video::updateProgram() {
 
     auto shaders = ShaderManager::getShader(requestedShaderConfig);
 
-    shadersChain = {};
+    linear = shaders.linearTexture;
+    for (auto& pass : shadersChain) glDeleteProgram(pass.gProgram);
+    shadersChain.clear();
 
     std::for_each(shaders.passes.begin(), shaders.passes.end(), [&](const auto& item){
         auto shader = ShaderChainEntry { };
@@ -137,7 +142,8 @@ void Video::updateProgram() {
     renderer->setShaders(shaders);
 }
 
-void Video::renderFrame() {
+void Video::renderFrame(GLuint sharedTexture) {
+    if (shared && !sharedTexture) return;
     if (skipDuplicateFrames && !isDirty) return;
     isDirty = false;
 
@@ -147,6 +153,7 @@ void Video::renderFrame() {
     glClearColor(0.0F, 0.0F, 0.0F, 1.0F);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+    const GLuint texture = shared ? sharedTexture : renderer->getTexture();
     if (immersiveModeEnabled) {
         immersiveMode.renderBackground(
             videoLayout.getScreenWidth(),
@@ -154,13 +161,25 @@ void Video::renderFrame() {
             videoLayout.getBackgroundVertices(),
             videoLayout.getRelativeForegroundBounds(),
             videoLayout.getFramebufferVertices().data(),
-            renderer->getTexture()
+            texture
         );
     }
 
-    updateProgram();
+    // O filtro de uma textura compartilhada é atualizado antes de onNewFrame,
+    // junto com seus destinos. Repetições mantêm o filtro do quadro anterior.
+    if (!shared) updateProgram();
+    if (shared && !linear) {
+        if (!nearestSampler) {
+            glGenSamplers(1, &nearestSampler);
+            glSamplerParameteri(nearestSampler, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+            glSamplerParameteri(nearestSampler, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+            glSamplerParameteri(nearestSampler, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glSamplerParameteri(nearestSampler, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        }
+        glBindSampler(0, nearestSampler);
+    }
     for (int i = 0; i < shadersChain.size(); ++i) {
-        auto shader = shadersChain[i];
+        auto& shader = shadersChain[i];
         auto passData = renderer->getPassData(i);
         auto isLastPass = i == shadersChain.size() - 1;
 
@@ -175,27 +194,38 @@ void Video::renderFrame() {
 
         glUseProgram(shader.gProgram);
 
-        auto vertices = isLastPass ? videoLayout.getForegroundVertices() : videoLayout.getFramebufferVertices();
+        const auto& vertices = isLastPass ? videoLayout.getForegroundVertices() : videoLayout.getFramebufferVertices();
         glVertexAttribPointer(shader.gvPositionHandle, 2, GL_FLOAT, GL_FALSE, 0, vertices.data());
         glEnableVertexAttribArray(shader.gvPositionHandle);
 
-        auto coordinates = videoLayout.getTextureCoordinates();
+        const auto& coordinates = videoLayout.getTextureCoordinates();
         glVertexAttribPointer(shader.gvCoordinateHandle, 2, GL_FLOAT, GL_FALSE, 0, coordinates.data());
         glEnableVertexAttribArray(shader.gvCoordinateHandle);
 
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, renderer->getTexture());
-        glUniform1i(shader.gTextureHandle, 0);
+        glBindTexture(GL_TEXTURE_2D, texture);
+        // Os samplers começam em zero ao vincular o programa.
 
         if (shader.gPreviousPassTextureHandle != -1 && passData.texture.has_value()) {
             glActiveTexture(GL_TEXTURE0 + 1);
             glBindTexture(GL_TEXTURE_2D, passData.texture.value());
-            glUniform1i(shader.gPreviousPassTextureHandle, 1);
+            if (shader.sourceWidth < 0) glUniform1i(shader.gPreviousPassTextureHandle, 1);
         }
 
-        glUniform2f(shader.gTextureSizeHandle, getTextureWidth(), getTextureHeight());
-
-        glUniform1f(shader.gScreenDensityHandle, getScreenDensity());
+        // Os programas pertencem ao frontend. As dimensões só mudam ao trocar
+        // o modo do jogo, o tamanho da superfície ou o programa do filtro.
+        const auto& size = renderer->lastFrameSize;
+        if (shader.sourceWidth != size.first || shader.sourceHeight != size.second ||
+            shader.viewWidth != videoLayout.getScreenWidth() || shader.viewHeight != videoLayout.getScreenHeight()) {
+            shader.sourceWidth = size.first;
+            shader.sourceHeight = size.second;
+            shader.viewWidth = videoLayout.getScreenWidth();
+            shader.viewHeight = videoLayout.getScreenHeight();
+            if (shader.gTextureSizeHandle >= 0)
+                glUniform2f(shader.gTextureSizeHandle, getTextureWidth(), getTextureHeight());
+            if (shader.gScreenDensityHandle >= 0 && size.first && size.second)
+                glUniform1f(shader.gScreenDensityHandle, getScreenDensity());
+        }
 
         glDrawArrays(GL_TRIANGLES, 0, 6);
 
@@ -211,6 +241,7 @@ void Video::renderFrame() {
 
         glUseProgram(0);
     }
+    if (shared && !linear) glBindSampler(0, 0);
 }
 
 float Video::getScreenDensity() {
@@ -227,6 +258,7 @@ float Video::getTextureHeight() {
 
 void Video::onNewFrame(const void *data, unsigned width, unsigned height, size_t pitch) {
     if (data != nullptr) {
+        if (shared) updateProgram();
         renderer->onNewFrame(data, width, height, pitch);
         isDirty = true;
     }
@@ -293,18 +325,19 @@ void Video::initializeRenderer(RenderingOptions renderingOptions) {
     auto shaders = ShaderManager::getShader(requestedShaderConfig);
 
     if (renderingOptions.hardwareAccelerated) {
-        renderer = new FramebufferRenderer(
+        shared = renderingOptions.shared;
+        renderer = std::make_unique<FramebufferRenderer>(
             renderingOptions.width,
             renderingOptions.height,
             renderingOptions.useDepth,
             renderingOptions.useStencil,
-            std::move(shaders)
+            std::move(shaders), shared
         );
     } else {
         if (renderingOptions.openglESVersion >= 3) {
-            renderer = new ImageRendererES3();
+            renderer = std::make_unique<ImageRendererES3>();
         } else {
-            renderer = new ImageRendererES2();
+            renderer = std::make_unique<ImageRendererES2>();
         }
     }
 

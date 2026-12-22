@@ -6,6 +6,8 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isRoot
@@ -120,7 +122,7 @@ class SettingsDialogsTest {
         assertEquals("genres", parseRowOrder("genres,xyz")[0])
         // Ordem salva antes de existir "Mais populares": a fileira nova entra depois de Favoritos.
         assertEquals(
-            listOf("systems", "continue", "favorites", "popular", "recent", "most_played", "genres"),
+            listOf("systems", "continue", "favorites", "shelf", "popular", "recent", "most_played", "editorial", "genres"),
             parseRowOrder("systems,continue,favorites,recent,most_played,genres"),
         )
         assertEquals(listOf("b", "a", "c"), moveItem(listOf("a", "b", "c"), 1, -1))
@@ -220,5 +222,26 @@ class SettingsDialogsTest {
         press(Key.DirectionCenter)
         assertEquals("aB", saved)
         assertEquals("x.y", applyRawKey(applyRawKey("x", ".", false, 10), "y", false, 10))
+    }
+
+    @Test
+    fun qr_do_celular_mostra_codigo_e_endereco() {
+        var closed = false
+        compose.setContent {
+            RetroPlayTheme {
+                PhonePadQrDialog("Conectar celular", "onzetec://tv?a=192.168.0.20&p=47110&n=TV", "192.168.0.20", onDismiss = { closed = true })
+            }
+        }
+        compose.waitForIdle()
+        node("phone_pad_qr_code").assertExists()
+        node("phone_pad_address").assertTextContains("192.168.0.20")
+        node("phone_pad_qr_ok").assertIsFocused()
+        if (System.getProperty("retroplay.screenshots") == "true") {
+            val dir = java.io.File("build/screenshots").apply { mkdirs() }
+            val bmp = compose.onNode(androidx.compose.ui.test.isDialog()).captureToImage().asAndroidBitmap()
+            java.io.File(dir, "81_tv_qr_celular.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        press(Key.DirectionCenter)
+        assertTrue(closed)
     }
 }

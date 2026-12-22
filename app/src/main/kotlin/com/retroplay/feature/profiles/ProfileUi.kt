@@ -43,6 +43,10 @@ import com.retroplay.ui.components.rememberInitialFocus
 import com.retroplay.ui.tv.Card
 import com.retroplay.ui.tv.OutlinedButton
 
+/** Visual do cartão "Convidado" (o perfil criado usa o mesmo). */
+const val GUEST_AVATAR = "estrela"
+const val GUEST_ACCENT = "CIANO"
+
 /** Cor de tema (AccentColor) pelo nome guardado no perfil. */
 fun accentOf(name: String?): AccentColor = runCatching { AccentColor.valueOf(name!!) }.getOrDefault(AccentColor.LARANJA)
 
@@ -74,6 +78,8 @@ fun ProfilePickerScreen(
     onPick: (Profile) -> Unit,
     onAdd: () -> Unit = {},
     onEdit: (Profile) -> Unit = {},
+    /** Entrar como convidado (null = sem a opção). */
+    onGuest: (() -> Unit)? = null,
 ) {
     var managing by rememberSaveable { mutableStateOf(false) }
     val first = rememberInitialFocus(profiles.isNotEmpty())
@@ -95,15 +101,21 @@ fun ProfilePickerScreen(
                     label = p.name,
                     tag = "profile_${p.id}",
                     modifier = if (i == start) Modifier.focusRequester(first) else Modifier,
-                    onClick = { if (managing) onEdit(p) else onPick(p) },
+                    onClick = { if (managing) { if (!p.isGuest) onEdit(p) } else onPick(p) },
                 ) {
                     Box {
                         ProfileAvatar(p, 112.dp)
-                        if (managing) {
+                        if (managing && !p.isGuest) {
                             Box(
                                 Modifier.align(Alignment.BottomEnd).size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface),
                                 contentAlignment = Alignment.Center,
                             ) { androidx.tv.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_gm_edit), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurface) }
+                        } else if (p.hasPin) {
+                            // Perfil com PIN: cadeado (pede o PIN ao escolher).
+                            Box(
+                                Modifier.align(Alignment.BottomEnd).size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface).testTag("profile_lock_${p.id}"),
+                                contentAlignment = Alignment.Center,
+                            ) { androidx.tv.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_ui_lock), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurface) }
                         }
                     }
                 }
@@ -115,6 +127,14 @@ fun ProfilePickerScreen(
                             Modifier.size(112.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant),
                             contentAlignment = Alignment.Center,
                         ) { Text("+", fontSize = 56.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    }
+                }
+            }
+            // Convidado: joga sem criar perfil; ao sair, histórico, saves e ajustes dele são apagados.
+            if (!managing && onGuest != null && profiles.none { it.isGuest }) {
+                item(key = "guest") {
+                    ProfileTile(stringResource(R.string.family_kind_guest), "profile_guest", onClick = onGuest) {
+                        AvatarBadge(GUEST_AVATAR, GUEST_ACCENT, "?", 112.dp)
                     }
                 }
             }

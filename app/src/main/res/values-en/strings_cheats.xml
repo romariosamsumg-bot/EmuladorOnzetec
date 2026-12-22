@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_cheats">Cheats</string>
+    <plurals name="cheats_on">
+        <item quantity="one">%d on</item>
+        <item quantity="other">%d on</item>
+    </plurals>
+    <string name="cheats_intro">Ready-made codes for this game, like infinite lives and level select. The list comes from the open libretro database and is downloaded only now, once.</string>
+    <string name="cheats_download">Download codes for this game</string>
+    <string name="cheats_loading">Looking for codes…</string>
+    <string name="cheats_none">We didn\'t find codes for this game.</string>
+    <string name="cheats_offline">No internet right now. Connect and try again.</string>
+    <string name="cheats_retry">Search again</string>
+    <string name="cheats_note">Turns on and off right away. If the game freezes or acts strange, turn the cheat off and load a save.</string>
+    <string name="cheats_all_off">Turn all off</string>
+    <string name="cheats_update">Update the list</string>
+</resources>

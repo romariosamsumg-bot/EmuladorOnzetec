@@ -81,7 +81,8 @@ class WorkManagerCoreRepository(
         val abi = abi ?: return@withContext null
         val installed = storage.read(core.id, abi) ?: return@withContext null
         val remote = installer?.remoteVersion(core.id, abi) ?: return@withContext null
-        remote != installed.version
+        // Versão recusada pela lista de núcleos aprovados: não oferece de novo.
+        remote != installed.version && remote != storage.rejectedVersion(core.id, abi)
     }
 
     override suspend fun hasPrevious(core: CoreDescriptor): Boolean = withContext(dispatchers.io) {

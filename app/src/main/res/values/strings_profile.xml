@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Copiar save entre perfis (Beta 1.2.66) -->
+    <string name="copy_save">Copiar save para outro perfil</string>
+    <string name="copy_save_title">Copiar save</string>
+    <string name="copy_save_desc">O progresso de %1$s vai para o perfil escolhido.</string>
+    <string name="copy_save_replace">%1$s já tem save deste jogo. Substituir pelo seu?</string>
+    <string name="copy_save_done">Save copiado para %1$s</string>
+    <string name="copy_save_none">Nenhum save para copiar</string>
+
+    <!-- Meu perfil -->
+    <string name="my_profile">Meu perfil</string>
+    <string name="my_profile_switch">Trocar de perfil</string>
+    <string name="my_profile_time">Tempo jogado</string>
+    <string name="my_profile_games">Jogos jogados</string>
+    <string name="my_profile_completed">Zerados</string>
+    <string name="my_profile_favorites">Favoritos</string>
+    <string name="my_profile_most_played">Mais jogados</string>
+    <string name="my_profile_completed_list">Jogos zerados</string>
+    <string name="my_profile_media">Prints e destaques</string>
+    <string name="my_profile_open_media">Ver na Mídia</string>
+    <string name="my_profile_empty">Jogue alguma coisa: suas conquistas aparecem aqui.</string>
+    <string name="my_profile_since">Jogando desde %1$s</string>
+    <string name="my_profile_guest_note">Convidado: ao sair, o histórico, os saves e os ajustes deste perfil são apagados.</string>
+    <string name="my_profile_prefs_note">Controles, sons, música, animações, tamanho e tema ficam guardados só neste perfil.</string>
+</resources>

@@ -65,8 +65,13 @@ class RetroPlayApplication : Application(), Configuration.Provider, SingletonIma
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         // Libera as capas da memória quando o sistema pede (ex.: ao entrar num jogo).
-        if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
-            SingletonImageLoader.get(this).memoryCache?.clear()
+        val cache = SingletonImageLoader.get(this).memoryCache ?: return
+        when {
+            // O sistema está sem memória: libera tudo.
+            level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW && level != ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN -> cache.clear()
+            // Saiu da tela (ex.: entrou num jogo, que roda em outro processo): libera a maior
+            // parte, mas guarda as capas mais recentes para a Início voltar pronta, sem piscar.
+            level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN -> cache.trimToSize(cache.maxSize / 4)
         }
     }
 
@@ -76,7 +81,12 @@ class RetroPlayApplication : Application(), Configuration.Provider, SingletonIma
         fun buildImageLoader(context: PlatformContext, cacheDir: java.io.File, okHttp: () -> OkHttpClient): ImageLoader =
             ImageLoader.Builder(context)
                 .components { add(OkHttpNetworkFetcherFactory(callFactory = { okHttp() })) }
-                .memoryCache { MemoryCache.Builder().maxSizePercent(context, 0.10).build() }
+                // Capas na memória: 20% (10% em aparelho de pouca RAM). Com pouco, rolar uma fileira
+                // descarta as capas de outra e voltar a ela decodifica tudo de novo (engasga).
+                .memoryCache {
+                    val lowRam = (context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager)?.isLowRamDevice == true
+                    MemoryCache.Builder().maxSizePercent(context, if (lowRam) 0.10 else 0.20).build()
+                }
                 .diskCache {
                     DiskCache.Builder()
                         .directory(cacheDir.resolve("covers"))

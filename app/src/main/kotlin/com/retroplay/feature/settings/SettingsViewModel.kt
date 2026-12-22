@@ -2,6 +2,8 @@ package com.retroplay.feature.settings
 
 import android.content.Context
 import android.net.Uri
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -67,7 +69,7 @@ data class GameContext(val gameKey: String, val system: SystemId, val title: Str
 class SettingsViewModel @Inject constructor(
     private val handle: SavedStateHandle,
     @ApplicationContext private val context: Context,
-    private val settings: SettingsRepository,
+    internal val settings: SettingsRepository,
     private val library: LibraryRepository,
     private val cores: CoreRepository,
     val catalog: SystemCatalog,
@@ -80,14 +82,56 @@ class SettingsViewModel @Inject constructor(
     private val smbCredentials: dagger.Lazy<com.retroplay.data.smb.SmbCredentialStore>,
     /** Atualizações do app (Configurações → Sobre). */
     val appUpdates: com.retroplay.feature.update.UpdateManager,
+    /** Porteiro do modo família (PIN do responsável e dos perfis). */
+    val family: com.retroplay.feature.family.FamilyGate,
+    /** Internet para entrar na conta do RetroAchievements. */
+    private val http: dagger.Lazy<okhttp3.OkHttpClient> = dagger.Lazy { okhttp3.OkHttpClient() },
 ) : ViewModel() {
+
+    // ---- Conquistas (RetroAchievements): só o usuário e o token ficam guardados, nunca a senha.
+    private val _achievements = kotlinx.coroutines.flow.MutableStateFlow<com.retroplay.feature.achievements.AchievementsAccount.Account?>(null)
+    val achievements: kotlinx.coroutines.flow.StateFlow<com.retroplay.feature.achievements.AchievementsAccount.Account?> = _achievements
+
+    fun loadAchievements() {
+        viewModelScope.launch {
+            _achievements.value = withContext(Dispatchers.IO) { com.retroplay.feature.achievements.AchievementsAccount.read(context) }
+        }
+    }
+
+    /** Entra na conta. [onDone] recebe null (deu certo) ou a mensagem do servidor (pode ser vazia). */
+    fun loginAchievements(user: String, password: String, onDone: (String?, Int) -> Unit) {
+        viewModelScope.launch {
+            val result = runCatching {
+                com.retroplay.feature.achievements.AchievementsLogin.login(context, http.get(), user, password)
+            }.getOrElse { com.retroplay.feature.achievements.AchievementsLogin.Result.Failed("") }
+            when (result) {
+                is com.retroplay.feature.achievements.AchievementsLogin.Result.Ok -> {
+                    loadAchievements()
+                    onDone(null, result.user.score)
+                }
+                is com.retroplay.feature.achievements.AchievementsLogin.Result.Failed -> onDone(result.message, 0)
+            }
+        }
+    }
+
+    fun setAchievementsHardcore(on: Boolean) {
+        val current = _achievements.value ?: return
+        val next = current.copy(hardcore = on)
+        _achievements.value = next
+        viewModelScope.launch(Dispatchers.IO) { runCatching { com.retroplay.feature.achievements.AchievementsAccount.save(context, next) } }
+    }
+
+    fun logoutAchievements() {
+        _achievements.value = null
+        viewModelScope.launch(Dispatchers.IO) { runCatching { com.retroplay.feature.achievements.AchievementsAccount.clear(context) } }
+    }
 
     /** "Procurar atualização": confere agora e, se houver versão nova, já baixa e instala. */
     fun checkAndUpdate() {
         viewModelScope.launch {
             val current = appUpdates.state.value
             val info = (current as? com.retroplay.feature.update.UpdateState.Available)?.info ?: appUpdates.check(force = true)
-            if (info != null) appUpdates.downloadAndInstall(info)
+            if (info != null) appUpdates.start(info)
         }
     }
 
@@ -189,6 +233,32 @@ class SettingsViewModel @Inject constructor(
 
     fun deleteActiveProfile() { viewModelScope.launch { profileRepo.delete(profileRepo.activeId()) } }
 
+    /** O PIN do responsável já foi digitado nesta visita às Configurações (a área Família abre sem pedir de novo). */
+    var familyUnlocked by androidx.compose.runtime.mutableStateOf(false)
+
+    fun setProfileKind(profile: com.retroplay.domain.profile.Profile, kind: com.retroplay.domain.profile.ProfileKind) {
+        viewModelScope.launch {
+            profileRepo.setKind(profile.id, kind)
+            _formatted.send(R.string.family_kind_saved to listOf(profile.name, context.getString(com.retroplay.feature.family.kindLabel(kind))))
+        }
+    }
+
+    /** Grava o PIN do perfil (protegido) ou, com null, tira. */
+    fun setProfilePin(profile: com.retroplay.domain.profile.Profile, pin: String?) {
+        viewModelScope.launch {
+            profileRepo.setPin(profile.id, pin?.let { com.retroplay.domain.profile.PinHash.create(it) })
+            _messages.send(if (pin != null) R.string.family_profile_pin_saved else R.string.family_profile_pin_removed)
+        }
+    }
+
+    fun removeFamilyPin() {
+        viewModelScope.launch {
+            family.removePin()
+            familyUnlocked = false
+            _messages.send(R.string.pin_removed)
+        }
+    }
+
     /** null até o DataStore carregar (evita mostrar a tela antes do bloqueio por PIN). */
     val snapshot: StateFlow<SettingsSnapshot?> = settings.snapshots
         .map<SettingsSnapshot, SettingsSnapshot?> { it }
@@ -260,7 +330,7 @@ class SettingsViewModel @Inject constructor(
 
     /** Console do nível atual (para resolver valores herdados). */
     fun scopeSystem(): SystemId? = when (_scope.value.scope) {
-        Scope.GLOBAL -> null
+        Scope.GLOBAL, Scope.PROFILE -> null
         Scope.SYSTEM -> SystemId(_scope.value.id!!)
         Scope.GAME -> _game.value?.system
     }
@@ -270,6 +340,10 @@ class SettingsViewModel @Inject constructor(
     fun <T : Any> set(def: SettingDef<T>, value: T?) {
         val target = if (def.scoped) _scope.value else ScopeRef.Global
         viewModelScope.launch { settings.set(def, target, value) }
+        // Desligou o "Continuar jogando" da TV: tira os cartões da tela inicial na hora.
+        if (def === AppSettings.TV_CONTINUE && value == false) {
+            viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) { com.retroplay.feature.tvhome.TvContinue.clear(context) }
+        }
     }
 
     fun <T : Any> setAt(def: SettingDef<T>, scope: ScopeRef, value: T?) {
@@ -368,6 +442,31 @@ class SettingsViewModel @Inject constructor(
             }
             refreshStorage()
             _messages.send(R.string.cache_cleared)
+        }
+    }
+
+    /** PS2: tamanho da memória de efeitos (null até medir). */
+    private val _ps2Effects = MutableStateFlow<Long?>(null)
+    val ps2Effects: StateFlow<Long?> = _ps2Effects.asStateFlow()
+
+    fun refreshPs2Effects() {
+        viewModelScope.launch {
+            _ps2Effects.value = withContext(Dispatchers.IO) { com.retroplay.feature.game.perf.Ps2Memories.effectsBytes(context.filesDir) }
+        }
+    }
+
+    fun clearPs2Effects() {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { com.retroplay.feature.game.perf.Ps2Memories.clearEffects(context.filesDir) }
+            refreshPs2Effects()
+            _messages.send(R.string.ps2_effects_cleared)
+        }
+    }
+
+    fun forgetPs2Learning() {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { com.retroplay.feature.game.perf.Ps2Memories.of(context).forgetAll() }
+            _messages.send(R.string.ps2_learn_forgotten)
         }
     }
 

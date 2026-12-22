@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.PreferencesFileSerializer
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.retroplay.domain.settings.PersonalSettings
 import com.retroplay.domain.settings.ScopeRef
 import com.retroplay.domain.settings.SettingDef
 import com.retroplay.domain.settings.SettingsRepository
@@ -21,7 +22,8 @@ import java.io.File
 /**
  * Configurações no DataStore (Preferences) em modo multiprocesso: a UI e o processo do jogo
  * (":game") leem e gravam o mesmo arquivo com segurança.
- * Chaves: "g|chave" (global), "s|<console>|chave", "j|<jogo>|chave".
+ * Chaves: "g|chave" (global), "s|<console>|chave", "j|<jogo>|chave" e "p|<perfil>|chave"
+ * (preferências pessoais: no global, vão para o perfil ativo — veja [PersonalSettings]).
  */
 class DataStoreSettingsRepository(
     file: File,
@@ -46,8 +48,11 @@ class DataStoreSettingsRepository(
     }
 
     override suspend fun setRaw(key: String, scope: ScopeRef, value: String?) {
-        val prefKey = stringPreferencesKey(scope.prefix + key)
-        store.edit { prefs -> if (value == null) prefs.remove(prefKey) else prefs[prefKey] = value }
+        store.edit { prefs ->
+            val active = prefs[ACTIVE]?.takeIf { it.isNotBlank() } ?: "1"
+            val prefKey = stringPreferencesKey(PersonalSettings.storedKey(scope, key, active))
+            if (value == null) prefs.remove(prefKey) else prefs[prefKey] = value
+        }
     }
 
     /** Uma única gravação (atômica) para o backup inteiro. */
@@ -61,7 +66,17 @@ class DataStoreSettingsRepository(
 
     override suspend fun clear(scope: ScopeRef, keyPrefix: String) {
         store.edit { prefs ->
-            prefs.asMap().keys.filter { it.name.startsWith(scope.prefix + keyPrefix) }.forEach { prefs.remove(it) }
+            val active = prefs[ACTIVE]?.takeIf { it.isNotBlank() } ?: "1"
+            // No global, as preferências pessoais limpas são as do perfil ativo.
+            val mine = "p|$active|"
+            prefs.asMap().keys.filter {
+                it.name.startsWith(scope.prefix + keyPrefix) ||
+                    (scope == ScopeRef.Global && it.name.startsWith(mine + keyPrefix) && PersonalSettings.isPersonal(it.name.removePrefix(mine)))
+            }.forEach { prefs.remove(it) }
         }
+    }
+
+    private companion object {
+        val ACTIVE = stringPreferencesKey("g|profile.active")
     }
 }

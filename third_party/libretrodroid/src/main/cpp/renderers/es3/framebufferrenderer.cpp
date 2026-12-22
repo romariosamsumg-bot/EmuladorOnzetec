@@ -26,8 +26,10 @@ FramebufferRenderer::FramebufferRenderer(
     unsigned height,
     bool depth,
     bool stencil,
-    ShaderManager::Chain shaders
+    ShaderManager::Chain shaders,
+    bool shared
 ) {
+    this->shared = shared;
     this->depth = depth;
     this->stencil = stencil;
     this->width = width;
@@ -47,7 +49,10 @@ void FramebufferRenderer::onNewFrame(const void *data, unsigned width, unsigned 
 }
 
 void FramebufferRenderer::initializeBuffers() {
+    // Os destinos dos filtros são nossos. A textura de entrada Vulkan pertence à ponte.
+    for (auto& layer : *framebuffers) ES3Utils::deleteFramebuffer(std::move(layer));
     framebuffers = ES3Utils::buildShaderPasses(width, height, shaders);
+    if (shared) return;
 
     ES3Utils::deleteFramebuffer(std::move(framebuffer));
     framebuffer = ES3Utils::createFramebuffer(
@@ -86,8 +91,24 @@ bool FramebufferRenderer::rendersInVideoCallback() {
 
 void FramebufferRenderer::setShaders(ShaderManager::Chain shaders) {
     if (shaders != this->shaders) {
-        this->shaders = shaders;
-        isDirty = true;
+        // Trocar só o filtro não deve destruir o quadro que o núcleo acabou de desenhar.
+        const bool filterChanged = this->shaders.linearTexture != shaders.linearTexture;
+        const bool layersChanged = this->shaders.passes.size() > 1 || shaders.passes.size() > 1;
+        this->shaders = std::move(shaders);
+        if (isDirty) return; // Uma mudança de resolução já vai refazer os destinos.
+        if (layersChanged) {
+            for (auto& layer : *framebuffers) ES3Utils::deleteFramebuffer(std::move(layer));
+            framebuffers = ES3Utils::buildShaderPasses(width, height, this->shaders);
+        }
+        if (!shared && filterChanged) {
+            GLint previous = 0;
+            glGetIntegerv(GL_TEXTURE_BINDING_2D, &previous);
+            glBindTexture(GL_TEXTURE_2D, framebuffer->texture);
+            const GLint filter = this->shaders.linearTexture ? GL_LINEAR : GL_NEAREST;
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
+            glBindTexture(GL_TEXTURE_2D, (GLuint) previous);
+        }
     }
 }
 

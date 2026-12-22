@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "Continuar jogando" na tela inicial da TV (fileira Play Next). -->
+    <string name="tv_continue_subtitle">%1$s · continue de onde parou</string>
+    <string name="set_tv_continue">Continuar jogando na tela inicial</string>
+    <string name="set_tv_continue_desc">Mostra os jogos que você deixou no meio na fileira Play Next da tela inicial da TV, com a imagem de onde parou. Com PIN da família, fica desligado.</string>
+</resources>

@@ -33,6 +33,9 @@ interface ScanTarget {
     /** Lê um trecho do arquivo (discos: só alguns setores do começo, para achar o código do disco). */
     fun read(offset: Long, length: Int): ByteArray = ByteArray(0)
 
+    /** Começo de uma entrada do .zip/.7z (descompacta só esse trecho), para ler o cabeçalho do cartucho. */
+    fun archiveEntryHead(entryName: String, length: Int): ByteArray? = null
+
     /** Outro arquivo da mesma pasta (a trilha do .cue, um disco do .m3u), ou null se não existe. */
     fun sibling(name: String): ScanTarget? = null
 
@@ -59,15 +62,20 @@ class RomIdentifier(private val catalog: SystemCatalog, private val dat: DatLook
 
     private val archiveExt = setOf("zip", "7z")
 
+    /** Jogo do banco pelo nome completo (escolha do usuário). */
+    fun datByName(system: SystemId, name: String): DatGame? = dat.byName(system, name)
+
     fun identify(target: ScanTarget, userSystem: SystemId? = null): IdentifyOutcome {
         val ext = SystemDetector.extensionOf(target.fileName) ?: return IdentifyOutcome.NotAGame
         playStationBios(target, ext)?.let { return it }
+        playStation2Bios(target, ext)?.let { return it }
         if (ext == "bin") discTrack(target)?.let { return it }
         val byExt = catalog.all.filter { ext in it.extensions }
         if (byExt.isEmpty()) return IdentifyOutcome.NotAGame
         val hint = folderHint(target.parentNames)
         val forced = userSystem?.let { id -> catalog.byId(id) }
         pspDisc(target, ext, byExt, hint, forced)?.let { return it }
+        playStation2Disc(target, ext, byExt, hint, forced)?.let { return it }
         val disc = (if (forced != null) listOf(forced) else byExt).firstOrNull { it.identification == IdentificationStrategy.DISC_SERIAL }
         if (disc != null && ext !in archiveExt) return identifyDisc(target, disc, ext)
 
@@ -91,7 +99,7 @@ class RomIdentifier(private val catalog: SystemCatalog, private val dat: DatLook
         val skip = copierHeader(ext, target.size)
         val crc = (if (candidates.any { it.id == SystemRegistry.Ids.NINTENDO_64 }) N64Roms.bigEndianCrc(target) else null) ?: target.crc32(skip)
         val match = pick(dat.byCrc(crc, candidates.map { it.id }), hint) { target.md5(skip) }
-        return result(match, candidates, hint, crc, target.fileName)
+        return result(match, candidates, hint, crc, target.fileName, target.size) { target.read(0, RomHeaders.HEAD_BYTES) }
     }
 
     // ------------------------------------------------------------ .zip / .7z
@@ -136,11 +144,14 @@ class RomIdentifier(private val catalog: SystemCatalog, private val dat: DatLook
 
         // 2) Disco de CD compactado (.cue + .bin, .chd, .pbp, .iso): identificado pelo nome do arquivo
         //    de dentro, sem descompactar. Vem antes do Mega Drive, que também usa .bin.
-        val disc = allowed.firstOrNull { it.identification == IdentificationStrategy.DISC_SERIAL }
-        if (disc != null && (hint == null || hint == disc) && forced?.identification != IdentificationStrategy.ARCADE_ROMSET) {
-            val main = DiscImages.mainDiscEntry(entries.map { it.name })
+        val discs = allowed.filter { it.identification == IdentificationStrategy.DISC_SERIAL }
+        if (discs.isNotEmpty() && (hint == null || hint in discs) && forced?.identification != IdentificationStrategy.ARCADE_ROMSET) {
+            val rawTracks = if ((forced ?: hint)?.id?.value == "psx") {
+                entries.filter { DiscImages.isRawTrack(it.name, it.size) }.map { it.name }
+            } else emptyList()
+            val main = DiscImages.mainDiscEntry(entries.map { it.name }, rawTracks)
             if (main != null) {
-                val game = lookupDisc(disc, null, DiscImages.baseName(main))
+                val (disc, game) = archiveDiscSystem(discs, hint, main)
                 val discNo = if (main.lowercase().endsWith(".m3u")) null else DiscImages.discNumber(main)
                 val multi = entries.count { e -> DiscImages.isDiscFile(e.name) && !e.name.lowercase().endsWith(".bin") } > 1
                 val title = when {
@@ -162,7 +173,7 @@ class RomIdentifier(private val catalog: SystemCatalog, private val dat: DatLook
             val crc = (romEntry.crc ?: target.archiveEntryCrc(romEntry.name))
                 ?.takeIf { copierHeader(entryExt(romEntry), romEntry.size) == 0L }
             val match = crc?.let { pick(dat.byCrc(it, candidates.map { s -> s.id }), hint, md5 = null) }
-            return result(match, candidates, hint, crc, romEntry.name)
+            return result(match, candidates, hint, crc, romEntry.name, romEntry.size) { target.archiveEntryHead(romEntry.name, RomHeaders.HEAD_BYTES) }
         }
 
         // 4) Numa pasta de arcade (ex.: "Arcade", "MAME"), um .zip desconhecido é tratado como romset
@@ -180,6 +191,26 @@ class RomIdentifier(private val catalog: SystemCatalog, private val dat: DatLook
         }
         // Compactado sem nada reconhecível (ex.: documentos): não é jogo.
         return IdentifyOutcome.NotAGame
+    }
+
+    /**
+     * PS1 ou PSP dentro de um .zip/.7z (sem ler o disco, que está compactado): pasta → .cso (só
+     * PSP) → nome do disco só no banco do PSP. Na dúvida, PS1 (como antes); se for PSP, o app
+     * corrige ao abrir o jogo, depois de extrair.
+     */
+    private fun archiveDiscSystem(discs: List<GameSystem>, hint: GameSystem?, main: String): Pair<GameSystem, DatGame?> {
+        val name = DiscImages.baseName(main)
+        if (hint != null && hint in discs) return hint to lookupDisc(hint, null, name)
+        val psp = discs.firstOrNull { it.id == SystemRegistry.Ids.PSP }
+        val others = discs.filter { it.id != SystemRegistry.Ids.PSP }
+        if (psp != null && (others.isEmpty() || main.lowercase().endsWith(".cso"))) return psp to lookupDisc(psp, null, name)
+        val first = others.first()
+        val asOther = lookupDisc(first, null, name)
+        val ext = main.substringAfterLast('.').lowercase()
+        if (psp != null && asOther == null && ext in setOf("iso", "pbp", "chd")) {
+            lookupDisc(psp, null, name)?.let { return psp to it }
+        }
+        return first to asOther
     }
 
     // ------------------------------------------------------------ discos (CD)
@@ -211,7 +242,10 @@ class RomIdentifier(private val catalog: SystemCatalog, private val dat: DatLook
             forced != null -> forced.id == psp.id
             hint != null && hint.id == psp.id -> true
             hint != null && hint.identification == IdentificationStrategy.DISC_SERIAL -> false
-            ext == "cso" -> true
+            hint != null && hint.id == SystemRegistry.Ids.PLAYSTATION_2 -> false
+            // .cso também é de PS2: com o PS2 no catálogo, olha dentro (PSP tem a pasta PSP_GAME).
+            ext == "cso" -> if (byExt.none { it.id == SystemRegistry.Ids.PLAYSTATION_2 }) true
+                else reader?.let { r -> runCatching { DiscImages.isPspIso(r, DiscImages.csoSize(plain) ?: 0L) }.getOrNull() } ?: false
             ext == "iso" -> runCatching { DiscImages.isPspIso(plain, target.size) }.getOrDefault(false)
             ext == "pbp" -> runCatching { DiscImages.pbpIsPsp(plain) }.getOrNull() == true
             else -> false
@@ -226,6 +260,52 @@ class RomIdentifier(private val catalog: SystemCatalog, private val dat: DatLook
             }
         }.getOrNull()
         return discResult(psp, lookupDisc(psp, serial, target.fileName))
+    }
+
+    /**
+     * BIOS do PlayStation 2 (4 MB, .bin): pelo nome ("scph…", "ps2…", "…bios…"), só quando o PS2
+     * está no catálogo (celular de 64 bits). Fica com o nome do arquivo; o app a copia para
+     * `<system>/pcsx2/bios`, onde o ARMSX2 procura.
+     */
+    private fun playStation2Bios(target: ScanTarget, ext: String): IdentifyOutcome? {
+        if (ext != "bin" || target.size != SystemRegistry.PS2_BIOS_SIZE) return null
+        val ps2 = catalog.all.firstOrNull { it.id == SystemRegistry.Ids.PLAYSTATION_2 } ?: return null
+        val name = target.fileName.substringBeforeLast('.').lowercase()
+        if (!(name.startsWith("scph") || "ps2" in name || "bios" in name)) return null
+        return IdentifyOutcome.Bios(BiosFound(ps2.id, name, complete = true))
+    }
+
+    /**
+     * PS1 ou PS2? .iso, .chd e .cso servem a mais de um console (o PSP já foi separado antes).
+     * Decide: escolha do usuário → pasta ("PlayStation 2") → .zso (só PS2) → .cso que não é de PSP
+     * → SYSTEM.CNF da .iso ("BOOT2" = PS2) → .chd maior que um CD. O código do disco (SLUS-20312)
+     * vem do SYSTEM.CNF; sem ficha no banco, o nome do arquivo vira o título.
+     * null = não é PS2 (segue o caminho de sempre).
+     */
+    private fun playStation2Disc(target: ScanTarget, ext: String, byExt: List<GameSystem>, hint: GameSystem?, forced: GameSystem?): IdentifyOutcome? {
+        val ps2 = byExt.firstOrNull { it.id == SystemRegistry.Ids.PLAYSTATION_2 } ?: return null
+        val plain = DiscImages.Reader { o, l -> target.read(o, l) }
+        val cnf: String? by lazy {
+            runCatching {
+                when (ext) {
+                    "iso" -> DiscImages.isoSystemCnf(plain, target.size)
+                    "cso" -> DiscImages.cso(plain)?.let { r -> DiscImages.isoSystemCnf(r, DiscImages.csoSize(plain) ?: 0L) }
+                    else -> null
+                }
+            }.getOrNull()
+        }
+        val isPs2 = when {
+            forced != null -> forced.id == ps2.id
+            hint != null && hint.id == ps2.id -> true
+            hint != null && hint.identification == IdentificationStrategy.DISC_SERIAL -> false
+            ext == "zso" || ext == "cso" -> true
+            ext == "iso" -> cnf?.let(DiscImages::isPs2SystemCnf) ?: (target.size > CD_MAX_BYTES)
+            ext == "chd" -> target.size > CD_MAX_BYTES
+            else -> false
+        }
+        if (!isPs2) return null
+        val serial = cnf?.let(DiscImages::ps2BootSerial)
+        return discResult(ps2, lookupDisc(ps2, serial, target.fileName))
     }
 
     /**
@@ -363,7 +443,15 @@ class RomIdentifier(private val catalog: SystemCatalog, private val dat: DatLook
         return (narrowed.firstOrNull { it.second.md5?.contentEquals(digest) == true } ?: narrowed.first()).first
     }
 
-    private fun result(match: DatGame?, candidates: List<GameSystem>, hint: GameSystem?, crc: Long?, name: String): IdentifyOutcome {
+    private fun result(
+        match: DatGame?,
+        candidates: List<GameSystem>,
+        hint: GameSystem?,
+        crc: Long?,
+        name: String,
+        size: Long = 0,
+        head: (() -> ByteArray?)? = null,
+    ): IdentifyOutcome {
         if (match != null) return IdentifyOutcome.GameResult(Identification(match.system, match, IdentStatus.IDENTIFIED, crc = crc))
         val system = when {
             candidates.size == 1 -> candidates.single()
@@ -377,9 +465,20 @@ class RomIdentifier(private val catalog: SystemCatalog, private val dat: DatLook
         }
         // Não está no DAT pelo CRC: tenta pelo nome (ex.: ROM com cabeçalho ou dump alternativo).
         val byTitle = dat.byTitle(system.id, normalizeTitle(name))
-        return IdentifyOutcome.GameResult(
-            Identification(system.id, byTitle, if (byTitle != null) IdentStatus.IDENTIFIED else IdentStatus.UNIDENTIFIED, crc = crc),
-        )
+        if (byTitle != null) return IdentifyOutcome.GameResult(Identification(system.id, byTitle, IdentStatus.IDENTIFIED, crc = crc))
+        // Hack ou tradução: o nome gravado no cartucho diz de qual jogo veio.
+        val header = if (head != null && system.id in RomHeaders.supported) {
+            runCatching { head() }.getOrNull()?.let { RomHeaders.read(system.id, it, size) }
+        } else null
+        val titles by lazy { dat.titles(system.id) }
+        header?.let { h -> TitleMatcher.byHeader(h, name, titles) { PopularGames.rankOf(system.id, it.title) } }?.let { original ->
+            return IdentifyOutcome.GameResult(Identification(system.id, original, IdentStatus.IDENTIFIED, crc = crc, basedOn = true))
+        }
+        // Por fim, as palavras do nome do arquivo ("mario world br" → Super Mario World).
+        TitleMatcher.byFileName(name, titles)?.let { found ->
+            return IdentifyOutcome.GameResult(Identification(system.id, found, IdentStatus.IDENTIFIED, crc = crc))
+        }
+        return IdentifyOutcome.GameResult(Identification(system.id, null, IdentStatus.UNIDENTIFIED, crc = crc))
     }
 
     private fun folderHint(parents: List<String>): GameSystem? {
@@ -397,9 +496,14 @@ class RomIdentifier(private val catalog: SystemCatalog, private val dat: DatLook
         if (ext in setOf("smc", "sfc", "fig", "swc") && size % 1024 == 512L) 512 else 0
 
     companion object {
+        private val TITLE_TAIL = Regex("\\s*[\\(\\[].*$")
+        private val ARTICLE_AT_END = Regex("^(.*), (The|A|An)\\b(.*)$", RegexOption.IGNORE_CASE)
+
         const val BIOS_SET = "neogeo"
 
         const val PS_BIOS_SIZE = 512L * 1024
+        /** Maior que um CD (~800 MB): disco de PS2 (DVD). */
+        const val CD_MAX_BYTES = 900L * 1024 * 1024
         /** Acima disso, um .bin é trilha de CD (o maior cartucho de Mega Drive tem 5 MB). */
         const val DISC_TRACK_MIN_BYTES = 32L * 1024 * 1024
         private val DISC_SUFFIX = Regex("\\s*\\(Disco? \\d+\\)")
@@ -419,8 +523,8 @@ class RomIdentifier(private val catalog: SystemCatalog, private val dat: DatLook
         /** "Super Mario World (USA) [!].sfc" → "supermarioworld"; "Zelda, The" → "thezelda". */
         fun normalizeTitle(fileName: String): String {
             var base = fileName.substringAfterLast('/').substringBeforeLast('.')
-            base = base.replace(Regex("\\s*[\\(\\[].*$"), "").trim()
-            Regex("^(.*), (The|A|An)\\b(.*)$", RegexOption.IGNORE_CASE).find(base)?.let { m ->
+            base = base.replace(TITLE_TAIL, "").trim()
+            ARTICLE_AT_END.find(base)?.let { m ->
                 base = "${m.groupValues[2]} ${m.groupValues[1]}${m.groupValues[3]}"
             }
             return base.lowercase().filter { it.isLetterOrDigit() }

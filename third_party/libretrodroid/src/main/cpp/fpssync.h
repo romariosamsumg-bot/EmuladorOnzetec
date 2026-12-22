@@ -19,6 +19,7 @@
 #define LIBRETRODROID_FPSSYNC_H
 
 #include <chrono>
+#include <cmath>
 #include <thread>
 
 namespace libretrodroid {
@@ -32,15 +33,20 @@ public:
     ~FPSSync() { }
 
     void reset();
-    unsigned advanceFrames();
-    void wait();
+    unsigned advanceFrames(bool singleStep = false);
+    long long wait(bool measure = false);
     double getTimeStretchFactor();
+
+    // Onzetec Games: o jogo acompanha a tela (vsync) quando os dois têm quase o mesmo ritmo.
+    static bool usesVSync(double contentRefreshRate, double screenRefreshRate) {
+        return std::abs(contentRefreshRate - screenRefreshRate) < FPS_TOLERANCE;
+    }
 private:
 
     double screenRefreshRate;
     double contentRefreshRate;
     bool useVSync;
-    const double FPS_TOLERANCE = 5;
+    static constexpr double FPS_TOLERANCE = 5;
 
     const TimePoint MIN_TIME = TimePoint::min();
     void start();

@@ -23,7 +23,7 @@ class UpdateViewModel @Inject constructor(
     val state: StateFlow<UpdateState> = updates.state
 
     fun update(info: UpdateInfo) {
-        viewModelScope.launch { updates.downloadAndInstall(info) }
+        updates.start(info)
     }
 
     fun check() {

@@ -66,7 +66,10 @@ class SystemRegistryTest {
     fun `byId encontra e retorna null para desconhecido`() {
         assertEquals(SystemRegistry.SNES, SystemRegistry.byId(SystemId("snes")))
         assertEquals(SystemRegistry.NINTENDO_64, SystemRegistry.byId(SystemId("n64")))
-        assertEquals(null, SystemRegistry.byId(SystemId("ps2")))
+        assertEquals(null, SystemRegistry.byId(SystemId("ps3")))
+        // PS2 fica fora da lista da TV, mas o nome e a capa continuam achando o console.
+        assertEquals(null, SystemRegistry.all.firstOrNull { it.id.value == "ps2" })
+        assertEquals("PlayStation 2", SystemRegistry.byId(SystemId("ps2"))?.displayName)
     }
 
     @Test(expected = IllegalArgumentException::class)

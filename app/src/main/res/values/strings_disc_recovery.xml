@@ -1,0 +1,13 @@
+<resources>
+    <string name="disc_help">Jogo travou?</string>
+    <string name="disc_check">Conferindo o arquivo da loja…</string>
+    <string name="disc_equal">O arquivo corresponde à cópia da loja. Isso não garante que o jogo seja compatível.</string>
+    <string name="disc_different">O arquivo difere da cópia da loja. Pode ser outra edição ou um download incompleto.</string>
+    <string name="disc_unknown">Não há uma referência para conferir este arquivo. Isso pode acontecer com discos extraídos de um ZIP.</string>
+    <string name="disc_read_error">Não foi possível ler o arquivo. Confira se ele ainda está disponível.</string>
+    <string name="disc_explain">O modo compatível inicia do começo com ajustes temporários. Pode ficar mais lento. O save automático fica pausado nesta partida. Salve manualmente para guardar o progresso.</string>
+    <string name="disc_start">Abrir em modo compatível</string>
+    <string name="disc_short">O disco informa um tamanho maior que o arquivo. A ISO pode estar incompleta.</string>
+    <string name="disc_boot">O início do disco foi reconhecido. Sem uma cópia de referência, não dá para confirmar o restante da ISO.</string>
+    <string name="disc_bios_hint">A biblioteca não identificou uma BIOS de PS1. Alguns jogos precisam dela para passar da abertura.</string>
+</resources>

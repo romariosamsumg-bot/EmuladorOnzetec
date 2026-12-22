@@ -70,6 +70,19 @@ object TestDiscs {
 }
 
 class DiscImagesTest {
+    @Test fun volume_menor_que_o_tamanho_declarado() {
+        val image = TestDiscs.iso(key = "BOOT2")
+        val base = 16 * 2048
+        image[base+80] = 24
+        image[base+87] = 24
+        image[base+129] = 8
+        for (disc in listOf(image,TestDiscs.raw(image))) {
+            val read = DiscImages.Reader { offset,n -> disc.copyOfRange(offset.toInt(),offset.toInt()+n) }
+            assertEquals(false,DiscImages.volumeShort(read,disc.size.toLong()))
+            assertTrue(DiscImages.volumeShort(read,disc.size.toLong()-1))
+        }
+    }
+
 
     @Test
     fun le_codigo_do_disco_em_iso_e_em_imagem_crua() {

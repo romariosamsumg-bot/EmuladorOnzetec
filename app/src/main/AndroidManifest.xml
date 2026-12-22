@@ -16,6 +16,10 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
     <!-- Ler a pasta "Jogos" e outras pastas escolhidas. Android 11+: "acesso a todos os arquivos"
          (o app é distribuído por APK, fora da Play Store). Android 8-10: permissões clássicas. -->
     <uses-permission
@@ -67,16 +71,38 @@
             </intent-filter>
         </activity>
 
-        <!-- Jogo em processo separado: libera RAM da UI e isola falhas do núcleo nativo. -->
+        <!-- Jogo em processo separado: libera RAM da UI e isola falhas do núcleo nativo.
+             enableOnBackInvokedCallback=false: no Android 16+ o Voltar deixaria de chegar como
+             tecla e fecharia o jogo direto, sem abrir o menu (o jogo trata o Voltar como tecla). -->
         <activity
             android:name=".feature.game.GameActivity"
             android:exported="false"
             android:process=":game"
             android:theme="@style/Theme.RetroPlay.Game"
+            android:enableOnBackInvokedCallback="false"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density|fontScale" />
+
+        <service android:name=".feature.store.StoreDownloadService" android:exported="false" android:foregroundServiceType="dataSync" />
 
         <!-- Resultado da instalação de uma atualização. -->
         <receiver android:name=".feature.update.InstallResultReceiver" android:exported="false" />
+        <!-- Versão nova instalada pelo próprio app: reabre ou avisa "Atualizado". -->
+        <receiver android:name=".feature.update.UpdatedReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Compartilhar o vídeo vertical (formato para redes) com outros apps. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
         <!-- WorkManager com HiltWorkerFactory: remove o inicializador automático. -->
         <provider

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Beta 1.2.67: fichas automáticas ("Não é esse jogo?", hacks e traduções). -->
+<resources>
+    <string name="match_game">Not this game?</string>
+    <string name="match_title">Which game is this?</string>
+    <string name="match_desc">Pick the right game: its cover, year and summary will be used. File: %1$s</string>
+    <string name="match_search">Search another name…</string>
+    <string name="match_search_title">Game name</string>
+    <string name="match_auto">Automatic (from the file)</string>
+    <string name="match_none">No game similar to “%1$s”. Try another name.</string>
+    <string name="match_done">Game info updated: %1$s</string>
+    <string name="match_auto_done">Game info is automatic again.</string>
+    <string name="details_based_on">Based on %1$s</string>
+    <string name="details_variant">Hack or translation</string>
+    <string name="details_fetching">Looking up information…</string>
+    <string name="details_find_match">Choose the game</string>
+</resources>

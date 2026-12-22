@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="family_pin_title">PIN del responsable</string>
+    <string name="family_pin_new_hint">Solo quien sepa este PIN cambia las reglas de la familia.</string>
+    <string name="family_profile_pin_title">PIN del perfil</string>
+    <string name="family_profile_pin_hint">PIN de %1$s o el del responsable</string>
+    <string name="family_forgot">Olvidé el PIN</string>
+    <string name="family_recovery_title">Código de recuperación</string>
+    <string name="family_recovery_hint">Escribe el código que apareció al crear el PIN.</string>
+    <string name="family_recovery_wrong">Código incorrecto.</string>
+    <string name="family_recovery_show_title">Anota este código</string>
+    <string name="family_recovery_show_desc">Si olvidas el PIN del responsable, este código crea uno nuevo. Solo aparece ahora.</string>
+    <string name="family_recovery_noted">Ya lo anoté</string>
+    <string name="family_recovery_new">Nuevo código de recuperación</string>
+    <string name="family_locked">Demasiados intentos. Prueba de nuevo en %1$s.</string>
+    <string name="family_wait_sec">%1$d s</string>
+    <string name="family_wait_min">%1$d min</string>
+    <string name="family_pin_change">Cambiar PIN</string>
+    <string name="family_pin_options">PIN del responsable</string>
+    <string name="family_profiles_header">Perfiles de la familia</string>
+    <string name="family_profiles_hint">Elige quién es adulto y quién es niño, y pon PIN a los perfiles de adulto.</string>
+    <string name="family_kind_adult">Adulto</string>
+    <string name="family_kind_child">Niño</string>
+    <string name="family_kind_guest">Invitado</string>
+    <string name="family_with_pin">%1$s · con PIN</string>
+    <string name="family_profile_dialog_desc">Los niños siguen las reglas de la familia. Un adulto puede tener PIN para que nadie entre en su perfil.</string>
+    <string name="family_profile_pin_set">Poner PIN a este perfil</string>
+    <string name="family_profile_pin_change">Cambiar el PIN del perfil</string>
+    <string name="family_profile_pin_remove">Quitar el PIN del perfil</string>
+    <string name="family_profile_pin_new">Nuevo PIN de %1$s</string>
+    <string name="family_profile_pin_saved">PIN del perfil guardado.</string>
+    <string name="family_profile_pin_removed">PIN del perfil quitado.</string>
+    <string name="family_kind_saved">%1$s ahora es %2$s.</string>
+    <string name="family_needs_responsible_pin">Crea antes el PIN del responsable.</string>
+</resources>

@@ -83,7 +83,7 @@ fun MobileSettings(
     val snap = snapshot ?: run { Box(Modifier.fillMaxSize().testTag("screen_settings")); return }
     val pin = snap.value(AppSettings.PARENTAL_PIN)
     if (!unlocked && pin.isNotEmpty() && snap.value(AppSettings.PARENTAL_SETTINGS)) {
-        LockedSettings(pin) { unlocked = true }
+        LockedSettings { unlocked = true; viewModel.familyUnlocked = true }
         return
     }
     val top = stack.lastOrNull()
@@ -177,7 +177,8 @@ fun MobileSettings(
             }
             else -> LazyColumn(listModifier.testTag("screen_settings"), contentPadding = PaddingValues(bottom = 24.dp)) {
                 if (profile != null && onSwitchProfile != null) {
-                    item(key = "profile") { ProfileCard(profile, onSwitchProfile) }
+                    // Abre "Meu perfil" (de lá dá para trocar de perfil).
+                    item(key = "profile") { ProfileCard(profile) { nav.myProfile() } }
                 }
                 item(key = "h_games") { PhoneSectionHeader(stringResource(R.string.settings_group_games)) }
                 item(key = "add") {

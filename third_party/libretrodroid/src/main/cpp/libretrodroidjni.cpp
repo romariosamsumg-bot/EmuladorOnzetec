@@ -28,6 +28,7 @@
 
 #include "libretrodroid.h"
 #include "audiotap.h"
+#include "vulkanbridge.h"
 #include "log.h"
 #include "core.h"
 #include "audio.h"
@@ -198,9 +199,11 @@ JNIEXPORT jbyteArray JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_seri
 ) {
     try {
         auto [data, size] = LibretroDroid::getInstance().serializeState();
+        if (data == nullptr) return env->NewByteArray(0); // vazio = falhou
 
         jbyteArray result = env->NewByteArray(size);
-        env->SetByteArrayRegion(result, 0, size, data);
+        if (result != nullptr) env->SetByteArrayRegion(result, 0, size, data);
+        delete[] data;
 
         return result;
 
@@ -304,11 +307,77 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_onSurfaceC
     LibretroDroid::getInstance().onSurfaceChanged(width, height);
 }
 
+// Onzetec Games: Vulkan para núcleos que pedem (ex.: ARMSX2).
+JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_setVulkanEnabled(
+    JNIEnv* env,
+    jclass obj,
+    jboolean enabled
+) {
+    VulkanBridge::get().setEnabled(enabled);
+}
+
+JNIEXPORT jboolean JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_isVulkanSupported(
+    JNIEnv* env,
+    jclass obj
+) {
+    return VulkanBridge::probe();
+}
+
+JNIEXPORT jint JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_vulkanStatus(
+    JNIEnv* env,
+    jclass obj
+) {
+    return VulkanBridge::get().status();
+}
+
+// Onzetec Games: velocidade real do jogo (quadros rodados e quadros por segundo do jogo).
+JNIEXPORT jlong JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_framesRun(
+    JNIEnv* env,
+    jclass obj
+) {
+    return (jlong) LibretroDroid::getInstance().getFramesRun();
+}
+
+JNIEXPORT jdouble JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_contentFps(
+    JNIEnv* env,
+    jclass obj
+) {
+    return LibretroDroid::getInstance().getContentFps();
+}
+
+JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_setRunAhead(
+    JNIEnv* env,
+    jclass obj,
+    jint frames
+) {
+    LibretroDroid::getInstance().setRunAhead(frames > 0 ? (unsigned) frames : 0u);
+}
+
+JNIEXPORT jint JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_runAheadStatus(
+    JNIEnv* env,
+    jclass obj
+) {
+    return LibretroDroid::getInstance().getRunAheadStatus();
+}
+
+JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_setScreenRefreshRate(
+    JNIEnv* env,
+    jclass obj,
+    jfloat rate
+) {
+    LibretroDroid::getInstance().setScreenRefreshRate(rate);
+}
+
 JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_onSurfaceCreated(
     JNIEnv* env,
     jclass obj
 ) {
-    LibretroDroid::getInstance().onSurfaceCreated();
+    try {
+        LibretroDroid::getInstance().onSurfaceCreated();
+    } catch (libretrodroid::LibretroDroidError& exception) {
+        LOGE("Error in onSurfaceCreated: %s", exception.what());
+        JavaUtils::throwRetroException(env, exception.getErrorCode());
+    }
 }
 
 JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_onMotionEvent(
@@ -580,11 +649,13 @@ JNIEXPORT jboolean JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_netpla
     return result ? JNI_TRUE : JNI_FALSE;
 }
 
-JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_step(
+JNIEXPORT jlong JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_step(
     JNIEnv* env,
     jclass obj,
-    jobject glRetroView
+    jobject glRetroView,
+    jboolean pacePs2
 ) {
+    jlong sleepNanos = 0;
     if (netplayHookRef != nullptr && netplayOnFrame != nullptr) {
         LibretroDroid::getInstance().step([&](int32_t* local, int32_t* all) {
             env->SetIntArrayRegion(netplayLocalRef, 0, LibretroDroid::NETPLAY_INTS, local);
@@ -599,7 +670,7 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_step(
             return true;
         });
     } else {
-        LibretroDroid::getInstance().step();
+        sleepNanos = LibretroDroid::getInstance().step(nullptr, pacePs2);
     }
 
     if (LibretroDroid::getInstance().requiresVideoRefresh()) {
@@ -616,6 +687,7 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_step(
             env->CallVoidMethod(glRetroView, sendRumbleStrengthMethodID, port, weak, strong);
         });
     }
+    return sleepNanos;
 }
 
 JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_setRumbleEnabled(
@@ -718,6 +790,14 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_refreshAsp
     jclass obj
 ) {
     LibretroDroid::getInstance().refreshAspectRatio();
+}
+
+/** Proporção com que o jogo está sendo desenhado (<= 0: preenche a tela). Usada pelo destaque. */
+JNIEXPORT jfloat JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_getAspectRatio(
+    JNIEnv* env,
+    jclass obj
+) {
+    return LibretroDroid::getInstance().getAspectRatio();
 }
 
 }

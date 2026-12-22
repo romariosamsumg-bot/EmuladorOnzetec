@@ -23,6 +23,8 @@ class LibraryScanWorker @AssistedInject constructor(
             val summary = scanner.scan { processed, total, current ->
                 setProgress(workDataOf(KEY_PROCESSED to processed, KEY_TOTAL to total, KEY_CURRENT to current))
             }
+            // Fichas novas ou mudadas: completa o que faltar quando houver internet.
+            if (summary.added + summary.updated > 0) runCatching { com.retroplay.data.info.FichasWorker.runSoon(androidx.work.WorkManager.getInstance(applicationContext)) }
             Result.success(workDataOf(KEY_ADDED to summary.added, KEY_REMOVED to summary.removed))
         } catch (e: Exception) {
             Result.failure()

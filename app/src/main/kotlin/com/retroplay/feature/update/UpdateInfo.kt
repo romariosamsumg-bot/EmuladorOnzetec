@@ -16,6 +16,7 @@ data class UpdateInfo(
     /** Endereço absoluto do APK deste app (TV ou celular). */
     val apkUrl: String,
     val publication: Int = 0,
+    val storeNotice: String? = null,
 ) {
     companion object {
         /**
@@ -31,6 +32,7 @@ data class UpdateInfo(
                 versionCode = o["versionCode"]!!.jsonPrimitive.int,
                 versionName = o["versionName"]!!.jsonPrimitive.content,
                 notes = o["notes"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty(),
+                storeNotice = o["avisoLoja"]?.jsonPrimitive?.content,
                 publication = o["publicacao"]?.jsonPrimitive?.int ?: 0,
                 apkUrl = URI(baseUrl).resolve(apk).toString(),
             )

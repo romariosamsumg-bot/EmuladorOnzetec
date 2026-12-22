@@ -1,0 +1,24 @@
+<resources>
+  <string name="ficha_continue">Continuar</string>
+  <string name="ficha_friends">Amigos</string>
+  <string name="ficha_favorite">Favoritar</string>
+  <string name="ficha_saved">Favorito</string>
+  <string name="ficha_won">Zerei</string>
+  <string name="ficha_options">Opções</string>
+  <string name="ficha_today">hoje</string>
+  <string name="ficha_yesterday">ontem</string>
+  <string name="ficha_progress">Seu progresso</string>
+  <string name="ficha_preview">Prévia da partida salva</string>
+  <string name="ficha_about">Sobre o jogo</string>
+  <string name="ficha_technical">Informações técnicas</string>
+  <string name="ficha_last">Última partida · %1$s</string>
+  <string name="ficha_time">Tempo de jogo · %1$s</string>
+  <string name="ficha_help">Ajuda e recuperação</string>
+  <string name="ficha_trailer">Buscar trailer</string>
+  <string name="ficha_scene">Ampliar cena</string>
+  <string name="ficha_close">Fechar</string>
+  <string name="ficha_auto">Salvamento automático · %1$s</string>
+  <string name="ficha_manual">Salvamento %2$d · %1$s</string>
+  <string name="ficha_less">Menos de 1 min</string>
+  <string name="ficha_core">Núcleo · %1$s</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Controle DualShock do PlayStation. -->
+<resources>
+    <string name="set_ps1_pad">Controle do PlayStation</string>
+    <string name="set_ps1_pad_desc">DualShock tem os dois analógicos e vibração; o jogo liga o modo analógico sozinho. Use o Comum se um jogo antigo estranhar o controle.</string>
+    <string name="ps1_pad_dualshock">DualShock (com analógicos)</string>
+    <string name="ps1_pad_standard">Comum (sem analógicos)</string>
+    <string name="menu_dualshock">Analógicos (DualShock)</string>
+    <string name="dualshock_on">DualShock ligado: analógicos e vibração</string>
+    <string name="dualshock_off">DualShock desligado: controle comum</string>
+</resources>

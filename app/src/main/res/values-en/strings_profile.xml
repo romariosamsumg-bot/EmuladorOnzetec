@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="copy_save">Copy save to another profile</string>
+    <string name="copy_save_title">Copy save</string>
+    <string name="copy_save_desc">Your progress in %1$s goes to the chosen profile.</string>
+    <string name="copy_save_replace">%1$s already has a save for this game. Replace it with yours?</string>
+    <string name="copy_save_done">Save copied to %1$s</string>
+    <string name="copy_save_none">No save to copy</string>
+
+    <string name="my_profile">My profile</string>
+    <string name="my_profile_switch">Switch profile</string>
+    <string name="my_profile_time">Time played</string>
+    <string name="my_profile_games">Games played</string>
+    <string name="my_profile_completed">Beaten</string>
+    <string name="my_profile_favorites">Favorites</string>
+    <string name="my_profile_most_played">Most played</string>
+    <string name="my_profile_completed_list">Beaten games</string>
+    <string name="my_profile_media">Screenshots and highlights</string>
+    <string name="my_profile_open_media">Open Media</string>
+    <string name="my_profile_empty">Play something: your achievements show up here.</string>
+    <string name="my_profile_since">Playing since %1$s</string>
+    <string name="my_profile_guest_note">Guest: when you leave, this profile\'s history, saves and settings are erased.</string>
+    <string name="my_profile_prefs_note">Controls, sounds, music, animations, size and theme are kept for this profile only.</string>
+</resources>

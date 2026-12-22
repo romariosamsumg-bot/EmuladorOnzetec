@@ -12,15 +12,12 @@
     <string name="np_badge_short">%1$d jogadores</string>
     <string name="np_port_busy">Não deu para abrir a partida em grupo: feche outros apps de jogos e tente de novo.</string>
     <string name="np_play_with_friends">Jogar com amigos</string>
-    <string name="np_settings_desc">Cada um no seu celular, no mesmo Wi-Fi</string>
     <string name="np_how">Cada pessoa joga no próprio celular. Todos precisam estar no mesmo Wi-Fi e ter este mesmo jogo no aparelho.</string>
     <string name="np_create">Criar sala</string>
-    <string name="np_pick_game_hint">Para criar uma sala, abra um jogo e toque em Jogar com amigos. Aqui embaixo aparecem as salas criadas por outros celulares no seu Wi-Fi.</string>
     <string name="np_rooms">Salas no seu Wi-Fi</string>
     <string name="np_by_address">Entrar pelo endereço</string>
     <string name="np_searching">Procurando salas…</string>
     <string name="np_room_line">%1$s · %2$d de %3$d jogadores</string>
-    <string name="np_other_game">Outro jogo ou arquivo diferente do seu</string>
     <string name="np_full">Cheia</string>
     <string name="np_join">Entrar</string>
     <string name="np_room_code">Código da sala</string>

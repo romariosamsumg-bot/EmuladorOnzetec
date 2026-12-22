@@ -1,0 +1,211 @@
+# "O que mudou": aparece uma vez, na Início, no primeiro acesso depois de atualizar.
+# "## código | nome" abre uma versão (código = versionCode). "- texto" é um item.
+# "- [celular] texto" ou "- [tv] texto" aparece só naquele app. Linhas com um só # são comentários.
+# Use | resumo no fim do cabeçalho para reunir novidades de versões anteriores. [arm64] é exclusivo do celular ARM64.
+# Escreva para o jogador: curto, sem termos técnicos. Até 3 versões e 8 itens aparecem de uma vez.
+
+## 406 | Beta 1.2.93
+- [tv] Adicionar jogos|O antigo "Transferir jogos" agora se chama "Adicionar jogos", no menu e na tela. Tudo continua no mesmo lugar e funciona igual.
+
+## 405 | Beta 1.2.92
+- [tv] Menu lateral mais limpo|Agora em três blocos: Buscar, Início, Biblioteca e Revista; Jogar com amigos e Transferir jogos; Configurações e Sair. Favoritos virou uma aba da Biblioteca, e Mídia (prints e gravações) fica em Meu perfil: é só clicar no seu nome no menu.
+
+## 404 | Beta 1.2.91
+- [tv] Continuar jogando na tela inicial|Ao sair de um jogo, ele aparece na fileira Play Next da tela inicial da TV com a imagem de onde você parou. Um clique e você volta no ponto exato. Dá para desligar nos Ajustes (Aparência e sons ou Interface).
+
+## 403 | Beta 1.2.90
+- Conquistas do RetroAchievements|Entre com a sua conta nos Ajustes (Emulação na TV, Jogo e saves no celular) e ganhe conquistas jogando NES, SNES, Mega Drive, Master System, GBA, Atari, N64, PS1, PSP e Arcade. Um aviso aparece na hora em que você ganha, e o menu do jogo mostra a lista. A senha nunca fica guardada no aparelho.
+
+## 402 | Beta 1.2.89
+- Resposta instantânea|Nova opção em Ajustes › Jogar: o botão aparece na tela 1 ou 2 quadros mais cedo, até mais rápido que no console original. Para NES, SNES, Mega Drive, Master System, GBA e Atari. Se o aparelho não der conta, ela desliga sozinha.
+
+## 401 | Beta 1.2.88
+- [celular] Movimento mais liso nas telas de 90 e 120 Hz|Durante o jogo, a tela do celular passa a andar no mesmo ritmo do console. O movimento fica sem trancos e a bateria dura mais. Ao sair do jogo, a tela volta ao normal.
+
+## 400 | Beta 1.2.87
+- Mais leve e mais rápido|O app ficou menor e a Biblioteca, a busca e as fileiras da Início organizam os jogos mais depressa, principalmente com muitos jogos.
+- Correções para Android 8 a 12|Patches de tradução, texturas do Nintendo 64 e o celular como controle durante o jogo voltaram a funcionar nos aparelhos com Android mais antigo.
+- [celular] Voltar no jogo|No Android 16, o gesto de voltar durante o jogo abre o menu, como antes, em vez de fechar o jogo.
+
+## 399 | Beta 1.2.86
+- [tv] Detalhes estilo cinema|A página do jogo ficou com cara de cinema: arte grande ao fundo, nome em destaque, ano, gênero e empresa numa linha, e a capa ao lado.
+- [tv] Mais como este|Embaixo de cada jogo, uma fileira com os jogos parecidos da sua biblioteca: da mesma série, do mesmo gênero ou da mesma empresa.
+- [tv] Capa que voa|Ao abrir um jogo, a capa sai do cartão e vai até o lugar dela na página. Com as animações completas, o cartão em foco ganha um brilho leve. Dá para desligar em Configurações > Animações.
+
+## 398 | Beta 1.2.85
+- [tv] Ícone no Fire TV|O ícone do Onzetec agora aparece certinho na tela de apps do Amazon Fire TV Stick e do Fire TV Cube.
+
+## 397 | Beta 1.2.84
+- Música nova no menu|O menu ganhou uma trilha mais animada, com clima de fliperama, no mesmo tom da vinheta de abertura. O volume continua o mesmo de antes e dá para mudar em Configurações.
+
+## 396 | Beta 1.2.83
+- Vinheta de abertura|Ao abrir o app, o Onzetec "liga o console": um som curto com o logo saltando na batida. A música do menu entra depois que você escolhe o perfil. Dá para desligar em Configurações > Vinheta de abertura.
+
+## 395 | Beta 1.2.82
+- [tv] Top 10|A fileira dos seus mais jogados virou um Top 10, com o número da posição ao lado da capa.
+- Fileiras para você|Novas fileiras na Início: Porque você jogou…, Para jogar junto, Partidas rápidas, Direto dos anos 90, Você ainda não zerou e Ainda não jogados. Dá para esconder ou mudar a ordem em Configurações.
+- [tv] Fundo com a cor do jogo|O fundo da Início ganha o tom da capa do jogo em destaque, e a arte do topo se aproxima devagar quando você para.
+- [tv] Continuar jogando|O cartão mostra há quanto tempo você jogou e o tempo total.
+
+## 394 | Beta 1.2.81
+- [tv] Menu lateral só quando você pede|O menu lateral não abre mais sozinho ao voltar de um jogo, sair das Configurações ou tocar em Baixar na Loja. Ele abre com a seta para a esquerda, o botão Menu ou o Voltar.
+- [tv] Foco no lugar certo|Quando um item some da tela, o destaque volta para onde você estava, sem pular para o menu.
+
+## 393 | Beta 1.2.80
+- [tv] Navegação mais leve|Trocar de aba, abrir telas e rolar as fileiras ficou mais leve, principalmente em TV Box.
+- [tv] Capas sem retrabalho|As capas não são mais recalculadas toda vez que você volta ao app ou quando outro console termina de carregar.
+
+## 392 | Beta 1.2.79
+- Mais capas automáticas|Agora a ficha também consulta códigos de discos de PS1 e PSP e reconhece mais nomes de arquivos de fliperama.
+- Busca melhorada|A Biblioteca reconhece mais variações de nomes, regiões e discos. As capas que você escolheu continuam com prioridade.
+
+## 391 | Beta 1.2.78
+- Capas na Biblioteca|As capas da Loja também aparecem na Biblioteca. Se uma imagem falhar, o app tenta outras fontes.
+- Escolha sua capa|Na ficha do jogo, abra Opções e escolha outra capa pelo nome, pela galeria ou por um link HTTPS.
+- Mais jogos reconhecidos|O app reconhece variações de título e consulta o código de discos de PS2 em ISO e CSO.
+
+## 390 | Beta 1.2.77
+- Imagem original|Jogos sem ajustes salvos começam no modo Original. O app sugere mudanças conforme o desempenho.
+- Ajuste durante a partida|Escolha o modo ou os gráficos no menu. Os ajustes compatíveis entram em vigor ao continuar e ficam salvos por jogo.
+- Levíssimo revisado|Sem pulo forçado de quadros no PS1 e PSP ou corte de ciclos no PS2.
+
+## 389 | Beta 1.2.76
+- Fichas de jogos renovadas|Jogue ou continue em um toque. Veja seu progresso, amplie as cenas e encontre as informações do arquivo em Opções.
+- [celular] Atalhos na ficha|Acesse amigos, favoritos e jogos zerados. Para começar do início ou buscar ajuda, abra Opções.
+- [tv] Mais fácil pelo controle|A ficha abre com o foco em Jogar ou Continuar. A capa acompanha o formato original e Apagar fica em Opções.
+
+## 388 | Beta 1.2.75
+- [celular] Controle clássico por padrão|Você escolhe quando trocar de modelo. Corrida, Tiro e Futebol mantêm o direcional para navegar nos menus.
+- [celular] Movimento em todos os modelos|Ligue ou desligue pelo menu do jogo. No Tiro, deslize na área livre à direita para mirar sem disparar.
+
+## 387 | Beta 1.2.74
+- Capas e fichas sem notas|Removemos as notas da crítica. As capas, as informações dos jogos e os favoritos continuam disponíveis.
+
+## 386 | Beta 1.2.73
+- Início mais leve|Os jogos começam com gráficos originais. PS1, PS2 e PSP usam o modo Levíssimo. Suas escolhas salvas continuam valendo.
+- Mais qualidade se quiser|Se o aparelho tiver potência e a partida estiver estável, o app sugere um ajuste de imagem. Você decide se quer mudar.
+
+## 385 | Beta 1.2.72
+- PS2 mais leve|O app evita uma cópia de imagem a cada quadro no Vulkan e reaproveita os recursos gráficos ao trocar filtros.
+- Leitura de discos|Ao abrir um jogo de PS2 direto do seletor, o app agrupa leituras seguidas para reduzir o trabalho durante a partida.
+
+## 384 | Beta 1.2.71
+- PS2 no automático|O app reage mais rápido a quedas prolongadas de velocidade e só guarda o novo ajuste depois de confirmar a estabilidade.
+- Menos trabalho para a tela|Quando o aparelho está no limite, o app pode aliviar a imagem do jogo sem diminuir a nitidez dos menus e controles.
+
+## 383 | Beta 1.2.70
+- [tv] Início mais leve|Descer do destaque para as fileiras (e voltar) ficou mais suave: a parte de cima não é mais redesenhada a cada quadro da animação.
+- [tv] Menos engasgos ao navegar|Quando as fichas e as notas chegam pela internet, ou o fundo volta a se mexer, só muda o que precisa; o resto da tela fica quieto.
+- Busca de fichas mais leve|A busca em segundo plano grava uma vez por jogo, em vez de duas, e atrapalha menos enquanto você navega.
+
+## 382 | Beta 1.2.69
+- [tv] Sair primeiro|No menu do jogo, "Sair" agora é a primeira opção. O menu continua abrindo em "Continuar", então ninguém sai sem querer.
+
+## 381 | Beta 1.2.68
+- Notas dos jogos|Cada jogo ganha uma nota de 0 a 10, estilo IMDb, na capa e na ficha. Ela vem da crítica (Metacritic, GameRankings ou OpenCritic, nessa ordem) e é buscada sozinha quando há internet.
+- De onde vem a nota|Na ficha do jogo aparece a fonte e quantas críticas entraram na conta. Em hacks e traduções, a nota é a do jogo original e fica só na ficha.
+- Esconder as notas|Em Ajustes > Interface, desligue "Mostrar notas" se preferir as capas sem etiqueta.
+
+## 380 | Beta 1.2.67
+- Ficha para hacks e traduções|Jogos modificados (como "ocarina-redux") agora ganham a capa, o ano e o resumo do jogo original, com o aviso "Baseado em".
+- Não é esse jogo?|Nas opções do jogo, busque pelo nome e escolha o jogo certo. A escolha fica guardada.
+- Ficha completa pela internet|Ano, empresa e gênero que faltavam são buscados sozinhos na Wikipédia, quando há internet, e aparecem na hora.
+- [tv] Nome do console visível|Na tela do jogo, o nome do console e o título não ficam mais cortados no topo.
+
+## 379 | Beta 1.2.66
+- Preferências por perfil|Controles, toque na tela, animações, sons, música, tamanho dos cartões e tema agora são de cada perfil.
+- [tv] Meu perfil|No menu lateral, o seu avatar abre Meu perfil: tempo jogado, jogos, zerados, mais jogados e mídia. Dali dá para trocar de perfil.
+- [celular] Meu perfil|Em Ajustes, toque no seu perfil para ver tempo jogado, jogos, zerados, mais jogados e mídia, e para trocar de perfil.
+- Copiar save|Nas opções do jogo, copie o seu progresso para outro perfil.
+- Convidado|Em "Quem vai jogar?", entre como Convidado: ao sair, o histórico, os saves e as preferências dele são apagados.
+- PIN respeitado|Com "Perguntar o perfil ao abrir" desligado, um perfil com PIN ainda pede o PIN para entrar.
+
+## 378 | Beta 1.2.65
+- Área Família|Nas Configurações, a nova área Família reúne o PIN do responsável e o tipo de cada perfil: Adulto ou Criança.
+- PIN mais seguro|O PIN do responsável fica guardado protegido. Ao criar, aparece um código de recuperação para anotar.
+- Esqueci o PIN|Com o código de recuperação dá para criar um PIN novo. Depois de 5 erros seguidos, o app pede para esperar um pouco.
+- PIN no perfil|Perfis de adulto podem ter um PIN próprio; o cartão mostra um cadeado e pede o PIN para entrar.
+
+## 377 | Beta 1.2.64
+- [tv] Fundo nítido|A Início mostra a tela de título do jogo em destaque, nítida, ou uma cena do jogo quando não houver.
+- [tv] Rolagem que acelera|Segure as setas: a seleção começa devagar e vai ficando rápida para atravessar listas grandes.
+
+## 376 | Beta 1.2.63
+- [tv] Início estilo streaming|O jogo em destaque, o fundo com a arte e as fileiras que deslizam continuam como antes, agora mais leves.
+- [tv] Navegação mais fluida|Segurar as setas não acumula passos: a seleção para assim que você solta o botão.
+- [tv] Capas sempre prontas|Ao voltar de um jogo, as capas da Início aparecem na hora.
+
+## 375 | Beta 1.2.62
+- [tv] Navegação da TV|As fileiras voltaram a deslizar a cada seta. A capa selecionada cresce suavemente e o fundo acompanha o jogo em destaque.
+
+## 374 | Beta 1.2.61
+- [tv] Início mais estável|As capas ficam no lugar enquanto você navega e a borda mostra o jogo selecionado.
+- [tv] Transferir jogos|O QR e o PIN ficam ao lado das opções de transferência.
+- [tv] Menus mais simples|Os ajustes de uso comum ficam separados dos avançados. Ao voltar de uma opção na pausa, a seleção retorna ao mesmo item.
+
+## 373 | Beta 1.2.60
+- Controle do seu jeito|Em Controles, abra a Central de controles para testar botões, calibrar os analógicos e guardar ajustes para cada gamepad.
+- Multijogador|Os atalhos de um jogador não se misturam com os de outro. Desconectar um controle libera a vaga.
+- Gatilhos|L2 e R2 agora são tratados separadamente em controles que combinam botões e eixos.
+
+## 372 | Beta 1.2.59
+- Modo de jogo|Pause um jogo de PSP, PS1 ou PS2 e escolha o perfil. Ele vale quando você abrir o jogo de novo.
+- Imagem ou fluidez|Use Gráficos máximos para realçar detalhes ou Levíssimo para reduzir o trabalho do aparelho.
+- [tv] PlayStation 2|Disponível em TVs e TV Boxes com Android ARM64. O desempenho varia conforme o jogo e o aparelho.
+
+## 371 | Beta 1.2.58
+- [celular] Abrir pelo gerenciador de arquivos|Acompanhe cada etapa da importação no tema do seu perfil. Quando o tamanho é conhecido, veja quanto já foi copiado ou extraído.
+
+## 370 | Beta 1.2.57
+- [celular] Jogos compactados|Escolha um pacote em Adicionar jogos. O app extrai os arquivos compatíveis durante a importação.
+- [celular] Giro contínuo|Em Controles, abra Movimento e escolha Só movimento no modelo Tiro. A mira e o volante ganharam quatro níveis de sensibilidade.
+
+## 369 | Beta 1.2.56
+- [celular] Revista ilustrada|Folheie as edições com o dedo, amplie as fotos e ajuste o tamanho da letra. A nova edição traz cinco matérias sobre fliperamas.
+
+## 368 | Beta 1.2.55
+- [celular] Volante e mira por movimento|Em jogos de corrida e tiro reconhecidos, use o atalho na tela ou no menu de pausa. Ligue o movimento quando quiser.
+- [celular] Controles organizados|Em Controles, escolha Geral, Movimento ou Botões. Ajuste a sensibilidade e o quanto o celular deve ignorar pequenos tremores.
+
+## 367 | Beta 1.2.54
+- [arm64] Escolha como jogar no PS2|Na ficha do jogo, toque em Modo de jogo. Escolha Original, Gráficos ou Levíssimo, ou deixe no Automático. O app lembra a escolha para cada jogo.
+
+## 366 | Beta 1.2.53
+- [arm64] Ajustes por jogo de PS2|Na qualidade Automática, o app recebe os ajustes pela loja e usa o perfil do jogo na próxima partida. Suas escolhas manuais continuam valendo.
+
+## 365 | Beta 1.2.52
+- [arm64] PS2 automático|O app reage mais cedo à lentidão e aprende ajustes separados para cada disco.
+- [arm64] Menos esforço quando esquenta|O PS2 usa a resolução original e pausa a captura de Destaques até o celular esfriar.
+
+## 364 | Beta 1.2.51
+- [arm64] Biblioteca de PS2|O app volta a procurar os jogos nas pastas PS2 e PlayStation 2 e a mostrar os discos encontrados na Biblioteca.
+
+## 363 | Beta 1.2.50
+- [celular] Jogo travou?|Na ficha de PS1 ou PS2, confira o arquivo e tente abrir em modo compatível sem carregar o save automático.
+- [celular] Discos|O app agora refaz a extração quando faltam trilhas no cache ou o tamanho delas mudou.
+
+## 362 | Beta 1.2.49
+- [celular] Conectar à TV|Se a TV não aparecer, siga os três passos na tela e tente de novo ou digite o endereço da TV.
+
+## 361 | Beta 1.2.48 | resumo
+- [arm64] PlayStation 2|A loja ganhou oito jogos. Cada perfil tem seu próprio cartão de memória.
+- [celular] Controle a TV|Toque no ícone de controle da TV na tela inicial. Conecte os dois aparelhos ao mesmo Wi-Fi.
+- [tv] Jogue com o celular|Conecte até quatro celulares no mesmo Wi-Fi da TV. O controle se adapta ao jogo.
+- Gatilhos L2 e R2|O app agora reconhece os gatilhos de controles Xbox e de mais modelos genéricos.
+- Revista Onzetec|Leia a edição sobre a era do PS2 e volte às edições anteriores quando quiser.
+
+## 360 | Beta 1.2.47
+- Novidades|Veja as melhorias ao abrir o app depois de atualizar.
+- [arm64] Loja de PS2|Os jogos agora têm capas, ano e sinopse.
+
+## 359 | Beta 1.2.46
+- Revista: nova edição sobre a era do PlayStation 2. A edição anterior continua lá para ler.
+- Controles de Xbox e genéricos: os gatilhos L2 e R2 agora funcionam nos jogos.
+- [celular] Jogos de PS2 em .zso também abrem direto pelo "Abrir com".
+
+## 358 | Beta 1.2.45
+- [celular] PS2: os ajustes por jogo já vêm no app, inclusive a tela larga, sem baixar nada.
+
+## 357 | Beta 1.2.44
+- [celular] PS2: velocidade mais estável, jogos europeus na velocidade certa e salvar estado mais confiável.
+- [celular] PS2: troca de disco no menu, BIOS escolhida pela região do jogo e cartão de memória separado por perfil.

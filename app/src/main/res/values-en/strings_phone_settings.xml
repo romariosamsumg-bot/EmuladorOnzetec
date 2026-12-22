@@ -29,7 +29,6 @@
     <string name="adv_interface_desc">Profiles, covers and home rows</string>
     <string name="adv_network_desc">Sending games over the network</string>
     <string name="adv_storage_desc">Space used, backup and cleanup</string>
-    <string name="mobile_tab_library_short">Games</string>
     <string name="settings_media_desc">Screenshots and clips of your games</string>
     <string name="scope_hint_phone">Pick a console to change only that one.</string>
 </resources>

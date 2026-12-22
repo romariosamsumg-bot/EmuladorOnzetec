@@ -71,6 +71,16 @@ data class GameEntity(
     @ColumnInfo(name = "game_key") val gameKey: String? = null,
     /** Arcade: núcleo cujo DAT o romset satisfaz (o jogo abre nele, salvo escolha do usuário). */
     @ColumnInfo(name = "core_hint") val coreHint: String? = null,
+    /** Hack/tradução: título do jogo original de onde vem a ficha (null = é o próprio jogo). */
+    @ColumnInfo(name = "based_on") val basedOn: String? = null,
+    /** "Não é esse jogo?": nome no banco do jogo escolhido pelo usuário (sobrevive às varreduras). */
+    @ColumnInfo(name = "user_match") val userMatch: String? = null,
+    /** Colunas legadas da versão 12, mantidas para abrir bancos já instalados. */
+    @ColumnInfo(name = "rating") val rating: Double? = null,
+    @ColumnInfo(name = "rating_source") val ratingSource: String? = null,
+    @ColumnInfo(name = "rating_reviews") val ratingReviews: Int? = null,
+    /** Última vez que a ficha foi procurada na internet (null = nunca). */
+    @ColumnInfo(name = "facts_at") val factsAt: Long? = null,
 )
 
 /** Nome e capa escolhidos pelo usuário, pela chave estável do jogo. */
@@ -91,6 +101,10 @@ data class ProfileEntity(
     val avatar: String? = null,
     /** Cor do tema do perfil. */
     @ColumnInfo(defaultValue = "LARANJA") val accent: String = "LARANJA",
+    /** Tipo do perfil (ProfileKind: ADULT, CHILD, GUEST). */
+    @ColumnInfo(defaultValue = "ADULT") val kind: String = "ADULT",
+    /** PIN do perfil, protegido (PinHash); null = sem PIN. */
+    @ColumnInfo(name = "pin_hash") val pinHash: String? = null,
 )
 
 /**
@@ -105,6 +119,10 @@ data class PlayStatsEntity(
     @ColumnInfo(name = "play_count") val playCount: Int = 0,
     @ColumnInfo(name = "last_played_at") val lastPlayedAt: Long? = null,
     @ColumnInfo(name = "play_time_ms") val playTimeMs: Long = 0,
+    /** "Eu zerei!": quando o jogador terminou o jogo (null = não zerado). */
+    @ColumnInfo(name = "completed_at") val completedAt: Long? = null,
+    /** Primeira vez que o perfil abriu o jogo (null = antes da Beta 1.2.35, quando não era guardado). */
+    @ColumnInfo(name = "first_played_at") val firstPlayedAt: Long? = null,
 )
 
 /** Jogo + histórico do perfil ativo. */
@@ -114,11 +132,14 @@ data class GameWithStats(
     @ColumnInfo(name = "s_play_count") val playCount: Int?,
     @ColumnInfo(name = "s_last_played_at") val lastPlayedAt: Long?,
     @ColumnInfo(name = "s_play_time_ms") val playTimeMs: Long?,
+    @ColumnInfo(name = "s_completed_at") val completedAt: Long? = null,
+    @ColumnInfo(name = "s_first_played_at") val firstPlayedAt: Long? = null,
 )
 
 /** SELECT do jogo com o histórico do perfil :profile. */
 private const val WITH_STATS = "SELECT g.*, s.favorite AS s_favorite, s.play_count AS s_play_count, " +
-    "s.last_played_at AS s_last_played_at, s.play_time_ms AS s_play_time_ms FROM game g " +
+    "s.last_played_at AS s_last_played_at, s.play_time_ms AS s_play_time_ms, s.completed_at AS s_completed_at, " +
+    "s.first_played_at AS s_first_played_at FROM game g " +
     "LEFT JOIN play_stats s ON s.game_key = g.game_key AND s.profile_id = :profile"
 
 /** BIOS encontradas na varredura (ex.: neogeo.zip). Usado na Fase 8. */
@@ -138,9 +159,9 @@ data class BiosEntity(
 interface FolderDao {
     @Query(
         "SELECT f.id, f.uri, f.source, f.display_name, f.is_default, f.last_scan_at, " +
-            "(SELECT COUNT(*) FROM game g WHERE g.folder_id = f.id AND (g.system IS NULL OR g.system NOT IN ('gb','gbc','ps2'))) AS game_count FROM folder f ORDER BY f.is_default DESC, f.added_at",
+            "(SELECT COUNT(*) FROM game g WHERE g.folder_id = f.id AND (g.system IS NULL OR (g.system NOT IN ('gb','gbc') AND (:supportsPs2 OR g.system != 'ps2')))) AS game_count FROM folder f ORDER BY f.is_default DESC, f.added_at",
     )
-    fun observe(): Flow<List<FolderWithCount>>
+    fun observe(supportsPs2: Boolean = false): Flow<List<FolderWithCount>>
 
     @Query("SELECT * FROM folder ORDER BY is_default DESC, added_at")
     suspend fun all(): List<FolderEntity>
@@ -160,38 +181,38 @@ interface FolderDao {
 
 @Dao
 interface GameDao {
-    @Query("$WITH_STATS WHERE g.system = :system AND g.system NOT IN ('gb', 'gbc', 'ps2') ORDER BY g.title COLLATE NOCASE")
-    fun observeBySystem(system: String, profile: Long): Flow<List<GameWithStats>>
+    @Query("$WITH_STATS WHERE g.system = :system AND (g.system NOT IN ('gb', 'gbc') AND (:supportsPs2 OR g.system != 'ps2')) ORDER BY g.title COLLATE NOCASE")
+    fun observeBySystem(system: String, profile: Long, supportsPs2: Boolean = false): Flow<List<GameWithStats>>
 
-    @Query("$WITH_STATS WHERE g.system NOT IN ('gb', 'gbc', 'ps2') ORDER BY g.title COLLATE NOCASE")
-    fun observeAll(profile: Long): Flow<List<GameWithStats>>
+    @Query("$WITH_STATS WHERE (g.system NOT IN ('gb', 'gbc') AND (:supportsPs2 OR g.system != 'ps2')) ORDER BY g.title COLLATE NOCASE")
+    fun observeAll(profile: Long, supportsPs2: Boolean = false): Flow<List<GameWithStats>>
 
     @Query("$WITH_STATS WHERE g.status = 'NEEDS_SYSTEM' ORDER BY g.file_name COLLATE NOCASE")
     fun observeNeedsSystem(profile: Long): Flow<List<GameWithStats>>
 
-    @Query("SELECT COUNT(*) FROM game WHERE system NOT IN ('gb', 'gbc', 'ps2')")
-    fun observeCount(): Flow<Int>
+    @Query("SELECT COUNT(*) FROM game WHERE system NOT IN ('gb', 'gbc') AND (:supportsPs2 OR system != 'ps2')")
+    fun observeCount(supportsPs2: Boolean = false): Flow<Int>
 
     @Query("SELECT * FROM game WHERE id = :id")
     suspend fun byId(id: Long): GameEntity?
 
-    @Query("$WITH_STATS WHERE g.id = :id AND (g.system IS NULL OR g.system NOT IN ('gb', 'gbc', 'ps2'))")
-    suspend fun byIdWithStats(id: Long, profile: Long): GameWithStats?
+    @Query("$WITH_STATS WHERE g.id = :id AND (g.system IS NULL OR (g.system NOT IN ('gb', 'gbc') AND (:supportsPs2 OR g.system != 'ps2')))")
+    suspend fun byIdWithStats(id: Long, profile: Long, supportsPs2: Boolean = false): GameWithStats?
 
-    @Query("$WITH_STATS WHERE g.id = :id AND (g.system IS NULL OR g.system NOT IN ('gb', 'gbc', 'ps2'))")
-    fun observeById(id: Long, profile: Long): Flow<GameWithStats?>
+    @Query("$WITH_STATS WHERE g.id = :id AND (g.system IS NULL OR (g.system NOT IN ('gb', 'gbc') AND (:supportsPs2 OR g.system != 'ps2')))")
+    fun observeById(id: Long, profile: Long, supportsPs2: Boolean = false): Flow<GameWithStats?>
 
     @Query("UPDATE game SET custom_title = :title WHERE id = :id")
     suspend fun rename(id: Long, title: String?)
 
     /** Mesmo jogo em mais de um arquivo (mesmo CRC ou mesmo nome no DAT). */
     @Query(
-        "$WITH_STATS WHERE g.system NOT IN ('gb', 'gbc', 'ps2') AND (" +
+        "$WITH_STATS WHERE (g.system NOT IN ('gb', 'gbc') AND (:supportsPs2 OR g.system != 'ps2')) AND (" +
             "(g.crc IS NOT NULL AND g.crc IN (SELECT crc FROM game WHERE crc IS NOT NULL GROUP BY system, crc HAVING COUNT(*) > 1)) OR " +
             "(g.dat_name IS NOT NULL AND g.dat_name IN (SELECT dat_name FROM game WHERE dat_name IS NOT NULL GROUP BY system, dat_name HAVING COUNT(*) > 1))" +
             ") ORDER BY g.title COLLATE NOCASE, g.file_name",
     )
-    fun observeDuplicates(profile: Long): Flow<List<GameWithStats>>
+    fun observeDuplicates(profile: Long, supportsPs2: Boolean = false): Flow<List<GameWithStats>>
 
     @Query("DELETE FROM game")
     suspend fun deleteAll()
@@ -201,6 +222,38 @@ interface GameDao {
 
     @Query("UPDATE game SET cover_override = :cover WHERE id = :id")
     suspend fun setCover(id: Long, cover: String?)
+
+    /** "Não é esse jogo?": a ficha passa a ser a do jogo escolhido (e continua assim nas varreduras). */
+    @Query(
+        "UPDATE game SET user_match = :name, dat_name = :name, title = :title, region = :region, year = :year, developer = :developer, " +
+            "genre = :genre, players = :players, thumbs = :thumbs, thumb_name = :thumbName, based_on = NULL, status = 'IDENTIFIED', " +
+            "rating = NULL, rating_source = NULL, rating_reviews = NULL, facts_at = NULL WHERE id = :id",
+    )
+    suspend fun setMatch(id: Long, name: String, title: String, region: String?, year: String?, developer: String?, genre: String?, players: Int?, thumbs: Int, thumbName: String?)
+
+    /** Volta à identificação automática na próxima varredura. */
+    @Query("UPDATE game SET user_match = NULL, last_modified = -1 WHERE id = :id")
+    suspend fun clearMatch(id: Long)
+
+    @Query(
+        "UPDATE game SET year = COALESCE(year, :year), developer = COALESCE(developer, :developer), genre = COALESCE(genre, :genre) WHERE id = :id",
+    )
+    suspend fun fillFacts(id: Long, year: String?, developer: String?, genre: String?)
+
+    /**
+     * Jogos com ficha incompleta ainda não procurados (ou procurados antes de [before]): os nunca
+     * procurados primeiro, depois os mais antigos.
+     */
+    @Query(
+        "SELECT * FROM game WHERE system IS NOT NULL AND corrupted = 0 " +
+            "AND (year IS NULL OR developer IS NULL OR genre IS NULL) " +
+            "AND (facts_at IS NULL OR facts_at < :before) " +
+            "ORDER BY facts_at IS NOT NULL, facts_at, added_at DESC LIMIT :limit",
+    )
+    suspend fun missingFacts(before: Long, limit: Int): List<GameEntity>
+
+    @Query("UPDATE game SET facts_at = :at WHERE id = :id")
+    suspend fun markFactsTried(id: Long, at: Long)
 
     @Query("SELECT * FROM game WHERE folder_id = :folderId")
     suspend fun byFolder(folderId: Long): List<GameEntity>
@@ -234,11 +287,20 @@ interface StatsDao {
     @Query("UPDATE play_stats SET favorite = :favorite WHERE profile_id = :profile AND game_key = (SELECT game_key FROM game WHERE id = :id)")
     suspend fun updateFavorite(profile: Long, id: Long, favorite: Boolean)
 
-    @Query("UPDATE play_stats SET play_count = play_count + 1, last_played_at = :at WHERE profile_id = :profile AND game_key = (SELECT game_key FROM game WHERE id = :id)")
+    @Query("UPDATE play_stats SET play_count = play_count + 1, last_played_at = :at, first_played_at = COALESCE(first_played_at, :at) WHERE profile_id = :profile AND game_key = (SELECT game_key FROM game WHERE id = :id)")
     suspend fun updatePlayStarted(profile: Long, id: Long, at: Long)
 
     @Query("UPDATE play_stats SET play_time_ms = play_time_ms + :ms WHERE profile_id = :profile AND game_key = (SELECT game_key FROM game WHERE id = :id)")
     suspend fun updatePlayTime(profile: Long, id: Long, ms: Long)
+
+    @Query("UPDATE play_stats SET completed_at = :at WHERE profile_id = :profile AND game_key = (SELECT game_key FROM game WHERE id = :id)")
+    suspend fun updateCompleted(profile: Long, id: Long, at: Long?)
+
+    @androidx.room.Transaction
+    suspend fun setCompleted(profile: Long, id: Long, at: Long?) {
+        ensure(profile, id)
+        updateCompleted(profile, id, at)
+    }
 
     @androidx.room.Transaction
     suspend fun setFavorite(profile: Long, id: Long, favorite: Boolean) {
@@ -290,6 +352,12 @@ interface ProfileDao {
 
     @Query("DELETE FROM profile WHERE id = :id")
     suspend fun delete(id: Long)
+
+    @Query("UPDATE profile SET kind = :kind WHERE id = :id")
+    suspend fun setKind(id: Long, kind: String)
+
+    @Query("UPDATE profile SET pin_hash = :pinHash WHERE id = :id")
+    suspend fun setPin(id: Long, pinHash: String?)
 }
 
 @Dao
@@ -315,7 +383,7 @@ interface BiosDao {
 
 @Database(
     entities = [FolderEntity::class, GameEntity::class, BiosEntity::class, ProfileEntity::class, PlayStatsEntity::class],
-    version = 6,
+    version = 12,
     exportSchema = true,
 )
 abstract class LibraryDatabase : RoomDatabase() {
@@ -410,5 +478,59 @@ val MIGRATION_4_5 = object : androidx.room.migration.Migration(4, 5) {
 val MIGRATION_5_6 = object : androidx.room.migration.Migration(5, 6) {
     override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE bios ADD COLUMN core_status TEXT NOT NULL DEFAULT ''")
+    }
+}
+
+val MIGRATION_6_7 = object : androidx.room.migration.Migration(6, 7) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("UPDATE game SET last_modified = -1 WHERE system = 'psx'")
+    }
+}
+
+/** v7 → v8 (Beta 1.2.30): "Eu zerei!" — data em que o jogo foi zerado, por perfil. */
+val MIGRATION_7_8 = object : androidx.room.migration.Migration(7, 8) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE play_stats ADD COLUMN completed_at INTEGER")
+    }
+}
+
+/**
+ * v8 → v9 (Beta 1.2.35): ficha com memória — a primeira vez que o jogo foi aberto. Jogos já
+ * jogados ficam sem a data (não era guardada; a última vez não serve como primeira).
+ */
+val MIGRATION_8_9 = object : androidx.room.migration.Migration(8, 9) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE play_stats ADD COLUMN first_played_at INTEGER")
+    }
+}
+
+/** v9 → v10 (Beta 1.2.65): modo família — tipo do perfil e PIN do perfil. Todos viram adultos sem PIN. */
+val MIGRATION_9_10 = object : androidx.room.migration.Migration(9, 10) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE profile ADD COLUMN kind TEXT NOT NULL DEFAULT 'ADULT'")
+        db.execSQL("ALTER TABLE profile ADD COLUMN pin_hash TEXT")
+    }
+}
+
+/**
+ * v10 → v11 (Beta 1.2.67): fichas automáticas — jogo original de hacks/traduções e a escolha do
+ * usuário em "Não é esse jogo?". Os jogos sem ficha são conferidos de novo na próxima varredura
+ * (agora pelo nome gravado no cartucho e pelo nome do arquivo).
+ */
+val MIGRATION_10_11 = object : androidx.room.migration.Migration(10, 11) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE game ADD COLUMN based_on TEXT")
+        db.execSQL("ALTER TABLE game ADD COLUMN user_match TEXT")
+        db.execSQL("UPDATE game SET last_modified = -1 WHERE status = 'UNIDENTIFIED'")
+    }
+}
+
+/** 11 → 12: nota da crítica e quando a ficha foi procurada na internet. */
+val MIGRATION_11_12 = object : androidx.room.migration.Migration(11, 12) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE game ADD COLUMN rating REAL")
+        db.execSQL("ALTER TABLE game ADD COLUMN rating_source TEXT")
+        db.execSQL("ALTER TABLE game ADD COLUMN rating_reviews INTEGER")
+        db.execSQL("ALTER TABLE game ADD COLUMN facts_at INTEGER")
     }
 }

@@ -73,14 +73,15 @@ fun SettingsEntry(
     var unlocked by rememberSaveable { mutableStateOf(false) }
     val pin = snap.value(AppSettings.PARENTAL_PIN)
     if (!unlocked && pin.isNotEmpty() && snap.value(AppSettings.PARENTAL_SETTINGS)) {
-        LockedSettings(pin) { unlocked = true }
+        // Quem destrancou as Configurações já provou ser o responsável: a área Família também abre.
+        LockedSettings { unlocked = true; viewModel.familyUnlocked = true }
         return
     }
     SettingsScreen(viewModel, snap, onOpenTransfer)
 }
 
 @Composable
-internal fun LockedSettings(pin: String, onUnlock: () -> Unit) {
+internal fun LockedSettings(onUnlock: () -> Unit) {
     var asking by remember { mutableStateOf(true) }
     val button = rememberInitialFocus(!asking)
     Column(
@@ -91,7 +92,7 @@ internal fun LockedSettings(pin: String, onUnlock: () -> Unit) {
         Text(stringResource(R.string.parental_locked), style = MaterialTheme.typography.headlineSmall)
         Button(onClick = { asking = true }, modifier = Modifier.focusRequester(button).testTag("unlock")) { Text(stringResource(R.string.unlock)) }
     }
-    if (asking) PinDialog(stringResource(R.string.pin_enter), onSubmit = { (it == pin).also { ok -> if (ok) onUnlock() } }, onDismiss = { asking = false })
+    if (asking) com.retroplay.feature.family.FamilyPinDialog(onOk = onUnlock, onDismiss = { asking = false })
 }
 
 @Composable
@@ -99,7 +100,14 @@ fun SettingsScreen(viewModel: SettingsViewModel, snap: SettingsSnapshot, onOpenT
     val category by viewModel.category.collectAsStateWithLifecycle()
     val scope by viewModel.scope.collectAsStateWithLifecycle()
     val game by viewModel.game.collectAsStateWithLifecycle()
-    val categories = if (game != null) GAME_CATEGORIES else SettingsCategory.entries
+    val available = if (game != null) GAME_CATEGORIES else SettingsCategory.entries
+    val (common, advanced) = available.partition {
+        it !in setOf(SettingsCategory.EMULATION, SettingsCategory.BIOS, SettingsCategory.CORES,
+            SettingsCategory.NETWORK, SettingsCategory.STORAGE)
+    }
+    val categories = common + advanced
+    val categoryState = rememberLazyListState()
+    val more = androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val requesters = remember { SettingsCategory.entries.associateWith { FocusRequester() } }
     // → numa categoria entra sempre no topo do painel (não no item mais próximo na vertical).
     val paneEntry = remember { FocusRequester() }
@@ -107,19 +115,29 @@ fun SettingsScreen(viewModel: SettingsViewModel, snap: SettingsSnapshot, onOpenT
 
     // Foco inicial na categoria atual (a lista é curta, mas a composição é preguiçosa).
     LaunchedEffect(game == null) {
-        requesters.getValue(if (category in categories) category else categories.first())
+        val current = category.takeIf { it in categories } ?: categories.first()
+        categoryState.scrollToItem(categories.indexOf(current).coerceAtLeast(0))
+        requesters.getValue(current)
             .requestFocusWhenReady()
     }
 
-    Row(Modifier.fillMaxSize().padding(start = 32.dp, top = 32.dp, end = 40.dp).testTag("screen_settings")) {
-        Column(Modifier.width(300.dp).fillMaxHeight()) {
+    // Se o item focado sumir (ex.: ao fechar uma janela de opção), o foco volta à categoria atual.
+    com.retroplay.ui.components.FocusFallback { runCatching { requesters.getValue(category).requestFocus() }.getOrDefault(false) }
+
+    Row(Modifier.fillMaxSize().padding(start = 32.dp, top = 32.dp, end = 44.dp, bottom = 26.dp).testTag("screen_settings")) {
+        Column(Modifier.fillMaxWidth(0.34f).fillMaxHeight()) {
             Text(
                 game?.let { stringResource(R.string.game_settings) } ?: stringResource(R.string.settings_title),
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.padding(start = 12.dp, bottom = 12.dp),
             )
-            LazyColumn(Modifier.focusGroup(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            LazyColumn(Modifier.focusGroup(), state = categoryState, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 itemsIndexed(categories, key = { _, c -> c.name }) { _, c ->
+                    if (c == common.firstOrNull() || c == advanced.firstOrNull()) {
+                        Text(stringResource(if (c in common) R.string.tv_common else R.string.tv_advanced),
+                            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 6.dp))
+                    }
                     ListItem(
                         selected = c == category,
                         onClick = { runCatching { paneEntry.requestFocus(FocusDirection.Enter) } },
@@ -139,7 +157,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, snap: SettingsSnapshot, onOpenT
                 }
             }
         }
-        Spacer(Modifier.width(32.dp))
+        Spacer(Modifier.width(24.dp))
         Column(Modifier.weight(1f).fillMaxHeight().focusRequester(paneEntry).focusGroup()) {
             Text(stringResource(category.title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(bottom = 8.dp))
             if (category.scoped) ScopeSelector(viewModel, scope, game)
@@ -161,7 +179,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, snap: SettingsSnapshot, onOpenT
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 48.dp),
             ) {
-                with(pane) { content(category) }
+                with(pane) { content(category, more) }
             }
         }
     }

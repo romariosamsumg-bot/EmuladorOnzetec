@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Eu zerei!" e a Estante. -->
+<resources>
+    <string name="completed_mark">I beat it!</string>
+    <string name="completed_done">Beaten</string>
+    <string name="completed_headline">BEATEN!</string>
+    <string name="completed_played">Play time: %1$s</string>
+    <string name="completed_on">Beaten on %1$s</string>
+    <string name="completed_share">Share</string>
+    <string name="completed_undo">Not beaten</string>
+    <string name="completed_close">Close</string>
+    <!-- Ficha do jogo com memória. -->
+    <string name="details_first_played">You first played this on %1$s</string>
+    <plurals name="details_play_count">
+        <item quantity="one">%d time</item>
+        <item quantity="other">%d times</item>
+    </plurals>
+</resources>

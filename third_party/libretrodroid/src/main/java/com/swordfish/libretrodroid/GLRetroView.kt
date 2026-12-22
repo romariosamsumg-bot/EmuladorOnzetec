@@ -58,7 +58,8 @@ class GLRetroView(
     }
 
     var shader: ShaderConfig by Delegates.observable(data.shader) { _, _, value ->
-        LibretroDroid.setShaderConfig(buildShader(value))
+        if (data.pacePs2) queueEvent { LibretroDroid.setShaderConfig(buildShader(value)) }
+        else LibretroDroid.setShaderConfig(buildShader(value))
     }
 
     var viewport: RectF by Delegates.observable(RectF(0f, 0f, 1f, 1f)) { _, _, value ->
@@ -95,6 +96,7 @@ class GLRetroView(
     @OnLifecycleEvent(Lifecycle.Event.ON_CREATE)
     fun onCreate(lifecycleOwner: LifecycleOwner) = catchExceptions {
         lifecycle = lifecycleOwner.lifecycle
+        LibretroDroid.setVulkanEnabled(data.vulkan)
         LibretroDroid.create(
             openGLESVersion,
             data.coreFilePath,
@@ -171,6 +173,13 @@ class GLRetroView(
     fun setCheat(index: Int, enable: Boolean, code: String, useEmulationThread: Boolean = true) {
         runOnEmulationThread(useEmulationThread) {
             LibretroDroid.setCheat(index, enable, code)
+        }
+    }
+
+    // Onzetec Games: apaga todas as trapaças do núcleo (antes de aplicar a lista de novo).
+    fun resetCheats(useEmulationThread: Boolean = true) {
+        runOnEmulationThread(useEmulationThread) {
+            LibretroDroid.resetCheat()
         }
     }
 
@@ -315,12 +324,28 @@ class GLRetroView(
         }
     }
 
+    /** Linha do desenho (onde o núcleo roda cada quadro); 0 até a tela ser criada. */
+    @Volatile
+    var renderThreadId: Int = 0
+        private set
+
+    /** Tempo de cada quadro do núcleo, em nanossegundos (chamado na linha do desenho). */
+    @Volatile
+    var onFrameWork: ((Long) -> Unit)? = null
+
     inner class Renderer : GLSurfaceView.Renderer {
         override fun onDrawFrame(gl: GL10) = catchExceptions {
             if (isEmulationReady) {
-                LibretroDroid.step(this@GLRetroView)
-                lifecycle?.coroutineScope?.launch {
-                    retroGLEventsSubject.emit(GLRetroEvents.FrameRendered)
+                val start = System.nanoTime()
+                val sleep = LibretroDroid.step(this@GLRetroView, data.pacePs2)
+                // O tempo que o limitador espera pela tela não é trabalho da CPU.
+                onFrameWork?.invoke(System.nanoTime() - start - sleep)
+                // O app acompanha os botões por quadro. Evita uma tarefa na UI
+                // quando o evento já cabe na fila, mantendo a entrega se ela encher.
+                if (!data.pacePs2 || !retroGLEventsSubject.tryEmit(GLRetroEvents.FrameRendered)) {
+                    lifecycle?.coroutineScope?.launch {
+                        retroGLEventsSubject.emit(GLRetroEvents.FrameRendered)
+                    }
                 }
             }
         }
@@ -333,6 +358,7 @@ class GLRetroView(
 
         override fun onSurfaceCreated(gl: GL10, config: EGLConfig) = catchExceptions {
             Thread.currentThread().priority = Thread.MAX_PRIORITY
+            renderThreadId = android.os.Process.myTid()
             initializeCore()
             lifecycle?.coroutineScope?.launch {
                 retroGLEventsSubject.emit(GLRetroEvents.SurfaceCreated)
@@ -414,6 +440,7 @@ class GLRetroView(
             is ShaderConfig.CRT -> GLRetroShader(LibretroDroid.SHADER_CRT)
             is ShaderConfig.LCD -> GLRetroShader(LibretroDroid.SHADER_LCD)
             is ShaderConfig.Sharp -> GLRetroShader(LibretroDroid.SHADER_SHARP)
+            is ShaderConfig.TV -> GLRetroShader(LibretroDroid.SHADER_TV)
             is ShaderConfig.CUT -> GLRetroShader(
                 LibretroDroid.SHADER_UPSCALE_CUT,
                 buildParams(
@@ -527,6 +554,7 @@ class GLRetroView(
         const val ERROR_GL_NOT_COMPATIBLE = LibretroDroid.ERROR_GL_NOT_COMPATIBLE
         const val ERROR_SERIALIZATION = LibretroDroid.ERROR_SERIALIZATION
         const val ERROR_CHEAT = LibretroDroid.ERROR_CHEAT
+        const val ERROR_VULKAN = LibretroDroid.ERROR_VULKAN
         const val ERROR_GENERIC = LibretroDroid.ERROR_GENERIC
 
         private val TOUCH_EVENT_OUTSIDE = PointF(-10f, 10f)

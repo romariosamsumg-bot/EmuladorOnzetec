@@ -1,0 +1,13 @@
+<resources>
+    <string name="disc_help">¿Se congeló el juego?</string>
+    <string name="disc_check">Verificando el archivo…</string>
+    <string name="disc_equal">El archivo coincide con el de la tienda. Esto no garantiza la compatibilidad.</string>
+    <string name="disc_different">El archivo difiere del de la tienda. Puede ser otra edición o una descarga incompleta.</string>
+    <string name="disc_unknown">No hay una referencia para verificar este archivo. Puede ocurrir con discos extraídos de un ZIP.</string>
+    <string name="disc_read_error">No se pudo leer el archivo. Comprueba si sigue disponible.</string>
+    <string name="disc_explain">El modo compatible inicia desde el principio con ajustes temporales. Puede ir más lento. El guardado automático se pausa en esta partida. Guarda manualmente para conservar tu progreso.</string>
+    <string name="disc_start">Abrir en modo compatible</string>
+    <string name="disc_short">El disco indica un tamaño mayor que el archivo. La ISO puede estar incompleta.</string>
+    <string name="disc_boot">Se reconoció el inicio del disco. No se pudo verificar el resto de la ISO.</string>
+    <string name="disc_bios_hint">No se detectó una BIOS de PS1 en la biblioteca. Algunos juegos pueden bloquearse al iniciar sin ella.</string>
+</resources>

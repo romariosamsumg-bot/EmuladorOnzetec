@@ -1,0 +1,45 @@
+# Revista Onzetec: linha do tempo "Por ano". Formato: ano|fato.
+1977|O Atari 2600 (VCS) chega às lojas dos Estados Unidos.
+1978|Space Invaders lota os fliperamas do Japão.
+1980|Pac-Man estreia nos fliperamas.
+1980|Adventure, do Atari 2600, esconde uma das primeiras salas secretas dos videogames.
+1982|Pitfall! e E.T. saem para o Atari 2600.
+1983|A Nintendo lança o Famicom no Japão.
+1983|A crise dos videogames derruba o mercado nos Estados Unidos.
+1985|O Nintendinho (NES) chega aos Estados Unidos com Super Mario Bros.
+1985|A Sega lança no Japão o Mark III, que viraria o Master System.
+1987|A Tectoy é fundada em São Paulo.
+1988|O Mega Drive é lançado no Japão.
+1989|A Tectoy lança o Master System no Brasil.
+1989|A Gradiente lança o Phantom System, compatível com os jogos do Nintendinho.
+1990|O Super Famicom é lançado no Japão.
+1990|A Tectoy lança o Mega Drive no Brasil.
+1991|Sonic the Hedgehog estreia no Mega Drive.
+1991|O Super Nintendo chega aos Estados Unidos.
+1991|Street Fighter II chega aos fliperamas.
+1992|Mortal Kombat chega aos fliperamas.
+1992|Super Mario Kart é lançado no Super Nintendo.
+1993|A Playtronic traz oficialmente o Nintendinho e o Super Nintendo ao Brasil.
+1993|Mortal Kombat chega aos consoles e vira polêmica.
+1994|O PlayStation é lançado no Japão.
+1994|Donkey Kong Country impressiona com gráficos feitos a partir de modelos 3D.
+1994|Estreia nos fliperamas The King of Fighters '94.
+1995|O PlayStation chega aos Estados Unidos e à Europa.
+1996|O Nintendo 64 é lançado com Super Mario 64.
+1997|Final Fantasy VII sai para o PlayStation.
+1997|GoldenEye 007 e Star Fox 64, com o Rumble Pak, saem para o Nintendo 64.
+1997|A Tectoy lança Street Fighter II para o Master System, só no Brasil.
+1998|The Legend of Zelda: Ocarina of Time é lançado no Nintendo 64.
+1998|Metal Gear Solid sai para o PlayStation.
+2001|O Game Boy Advance é lançado.
+2002|Pokémon Ruby e Sapphire saem no Japão para o Game Boy Advance.
+2004|O PSP é lançado no Japão.
+2005|Grand Theft Auto: Liberty City Stories sai para o PSP.
+2000|O PlayStation 2 é lançado no Japão, em 4 de março.
+2000|O PlayStation 2 chega aos Estados Unidos e à Europa.
+2001|ICO e Gran Turismo 3: A-Spec saem para o PlayStation 2.
+2002|Sai a primeira versão do PCSX2, emulador do PlayStation 2.
+2004|Grand Theft Auto: San Andreas e Gran Turismo 4 saem para o PlayStation 2.
+2005|Shadow of the Colossus sai para o PlayStation 2.
+2006|O PlayStation 3 é lançado; os primeiros modelos rodam jogos do PS2.
+2013|A Sony encerra a fabricação do PlayStation 2.

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Celular como controle da TV: TV com sinal de Wi-Fi. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M4,3h16a2,2 0,0 1,2 2v11a2,2 0,0 1,-2 2H4a2,2 0,0 1,-2 -2V5a2,2 0,0 1,2 -2zM4,5v11h16V5z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M11,18h2v2h-2zM7.5,20h9v1.6h-9z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,13.9m-1.2,0a1.2,1.2 0,1 1,2.4 0a1.2,1.2 0,1 1,-2.4 0M9.3,11.6a3.8,3.8 0,0 1,5.4 0l-1.06,1.06a2.3,2.3 0,0 0,-3.28 0zM7.2,9.5a6.8,6.8 0,0 1,9.6 0l-1.06,1.06a5.3,5.3 0,0 0,-7.48 0z" />
+</vector>

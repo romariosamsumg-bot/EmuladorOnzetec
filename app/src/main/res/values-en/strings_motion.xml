@@ -1,0 +1,30 @@
+<resources>
+    <string name="motion_general">General</string>
+    <string name="motion_tab">Motion</string>
+    <string name="motion_buttons">Buttons</string>
+    <string name="motion_zone">Ignore small movements</string>
+    <string name="motion_low">Responds to subtle movements.</string>
+    <string name="motion_medium">Balances control and stability.</string>
+    <string name="motion_high">Filters out more shaking. Move farther to start.</string>
+    <string name="motion_center">Hold your phone in driving position for a moment.</string>
+    <string name="motion_on">Motion aiming on</string>
+    <string name="motion_off">Motion off</string>
+    <string name="motion_error">Could not save. Try again.</string>
+    <string name="motion_unavailable">No tilt sensor available. Use the on-screen wheel.</string>
+    <string name="motion_drive_help">Select tilt steering. When you resume, hold the phone centered for a moment, then turn it like a wheel.</string>
+    <string name="motion_no_gyro">No gyroscope available. Use touch to aim.</string>
+    <string name="motion_target_help">Choose the stick or directional pad used for aiming to enable the gyroscope.</string>
+    <string name="motion_shoot_help">Choose when to use the gyroscope. Move the phone for fine aim and swipe for faster turns.</string>
+    <string name="motion_preset_help">Choose Racing for tilt steering or Shooter for gyro aiming.</string>
+    <string name="motion_pedals">Pedals</string>
+    <string name="motion_shoot">Aim and fire</string>
+    <string name="motion_layout">Layout and shortcuts</string>
+    <string name="motion_appearance">Appearance and vibration</string>
+    <string name="motion_toggle">Enable motion</string>
+    <string name="gyro_continuous">Motion only • continuous turn</string>
+    <string name="gyro_continuous_desc">Hold the phone in the neutral position when you start. Tilt and hold to keep turning. Return to the center to stop. Pause and resume to recalibrate.</string>
+    <string name="sens_fast">Very high</string>
+    <string name="sens_extra">Extra</string>
+    <string name="sens_turbo">Turbo</string>
+    <string name="sens_max">Maximum</string>
+</resources>

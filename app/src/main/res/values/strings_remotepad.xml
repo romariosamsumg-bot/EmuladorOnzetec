@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Celular como controle da TV. -->
+<resources>
+    <string name="rp_title">Celular como controle da TV</string>
+    <string name="rp_connect_title">Conectar à TV</string>
+    <string name="rp_searching">Procurando TVs com o Onzetec aberto…</string>
+    <string name="rp_none_hint">Nenhuma TV encontrada</string>
+    <string name="rp_step_open">Abra o Onzetec Games na TV.</string>
+    <string name="rp_step_wifi">Conecte o celular e a TV ao mesmo Wi-Fi.</string>
+    <string name="rp_step_settings">No Onzetec da TV, abra Ajustes e ative “Celular como controle”.</string>
+    <string name="rp_connect">Conectar</string>
+    <string name="rp_search_again">Procurar novamente</string>
+    <string name="rp_tv_playing">Jogando: %1$s</string>
+    <string name="rp_tv_idle">Na tela inicial</string>
+    <string name="rp_player">Jogador %1$d</string>
+    <string name="rp_waiting_title">Conectado à %1$s</string>
+    <string name="rp_waiting_body">Escolha um jogo na TV. O controle aparece aqui sozinho, do jeito do console.</string>
+    <string name="rp_connecting">Conectando…</string>
+    <string name="rp_reconnecting">Reconectando…</string>
+    <string name="rp_full">A TV já tem 4 celulares conectados. Espere um sair e tente de novo.</string>
+    <string name="rp_version">O Onzetec da TV e o do celular estão em versões diferentes. Atualize os dois.</string>
+    <string name="rp_menu_tv">Abrir o menu do jogo na TV</string>
+    <string name="rp_disconnect">Desconectar</string>
+    <string name="rp_battery_low">Bateria %1$d%%</string>
+    <string name="rp_signal">Sinal da conexão com a TV</string>
+    <string name="rp_local_network">Para achar a TV, o Onzetec precisa da permissão de rede local.</string>
+    <string name="rp_allow">Permitir</string>
+    <string name="rp_back">Voltar</string>
+    <string name="rp_unknown_console">esse console</string>
+    <string name="rp_tv_connected">%1$s conectado: jogador %2$d</string>
+    <string name="rp_tv_disconnected">%1$s desconectou</string>
+    <string name="rp_tv_phone">Celular</string>
+    <string name="rp_tv_waiting">%1$s conectado. Abra um jogo para jogar com ele.</string>
+    <string name="set_phone_pad">Celular como controle</string>
+    <string name="set_phone_pad_desc">Celulares com o Onzetec no mesmo Wi-Fi podem jogar como controle.</string>
+    <string name="touch_style_onzetec">Onzetec (visual do app)</string>
+    <string name="rp_remote_title">Controle da %1$s</string>
+    <string name="rp_remote_body">Escolha um jogo na TV. Quando ele abrir, o controle do console aparece aqui.</string>
+    <string name="rp_keyboard">Teclado</string>
+    <string name="rp_key_back">Voltar</string>
+    <string name="rp_key_delete">Apagar</string>
+    <string name="rp_key_ok">OK</string>
+    <string name="rp_type_address">Digitar o endereço da TV</string>
+    <string name="rp_address_hint">Na TV: Ajustes → Controles → Conectar celular. Digite o endereço que aparece lá.</string>
+    <string name="rp_address_failed">Não achei o Onzetec nesse endereço. Confira o número e se a TV está no mesmo Wi-Fi.</string>
+    <string name="rp_qr_title">Conectar celular</string>
+    <string name="rp_qr_desc">QR code para o celular virar controle desta TV</string>
+    <string name="rp_qr_body">Aponte a câmera do celular (com o Onzetec instalado) para o código. Ou, no celular: Início → ícone da TV → Digitar o endereço da TV.</string>
+    <string name="rp_qr_address">Endereço desta TV</string>
+    <string name="rp_qr_no_network">A TV não está conectada ao Wi-Fi nem ao cabo. Conecte e tente de novo.</string>
+</resources>

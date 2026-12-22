@@ -15,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -39,6 +40,15 @@ class UpdateManager @Inject constructor(
 ) {
     private val _state = MutableStateFlow<UpdateState>(UpdateState.Idle)
     val state: StateFlow<UpdateState> = _state.asStateFlow()
+
+    /** Download e instalação seguem mesmo se a tela que pediu for fechada. */
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
+
+    /** Uma tela do app está visível agora (o Android só deixa abrir a confirmação assim). */
+    @Volatile var visible = false
+
+    /** Confirmação "Instalar?" do Android esperando o app voltar à tela. */
+    @Volatile private var pendingConfirm: Intent? = null
 
     private val flavor get() = if (BuildConfig.TV_APP) "tv" else "mobile"
 
@@ -67,6 +77,12 @@ class UpdateManager @Inject constructor(
             if (info.publication > prefs.getInt("last", 0) && UpdateWorker.notify(context, info, catalog = true))
                 prefs.edit().putInt("last", info.publication).apply()
         }
+        if (info?.storeNotice != null && info.versionCode == BuildConfig.VERSION_CODE && settings.current().value(AppSettings.UPDATE_NOTIFY)) {
+            val prefs = context.getSharedPreferences("catalog_notes", Context.MODE_PRIVATE)
+            val key = "release_notice_" + info.versionCode
+            if (!prefs.getBoolean(key, false) && UpdateWorker.notify(context, info.copy(notes = listOf(info.storeNotice)), catalog = true))
+                prefs.edit().putBoolean(key, true).apply()
+        }
         val newer = info?.takeIf { it.versionCode > BuildConfig.VERSION_CODE }
         _state.value = when {
             newer != null -> UpdateState.Available(newer)
@@ -74,6 +90,46 @@ class UpdateManager @Inject constructor(
             else -> UpdateState.Failed(null)
         }
         newer
+    }
+
+    /** Começa a atualizar (botão "Atualizar agora" ou toque na notificação), fora da tela. */
+    fun start(info: UpdateInfo) {
+        val busy = _state.value
+        if (busy is UpdateState.Downloading || busy is UpdateState.Installing) return
+        scope.launch { downloadAndInstall(info) }
+    }
+
+    /** Toque na notificação: atualiza para a versão mais nova, sem procurar o botão na tela. */
+    fun startLatest() {
+        scope.launch {
+            val info = (_state.value as? UpdateState.Available)?.info ?: (_state.value as? UpdateState.Failed)?.info ?: check(force = true)
+            if (info != null) start(info)
+        }
+    }
+
+    /**
+     * O Android pede "Instalar?" (sempre na 1ª atualização pelo app). Com o app na tela, abre na
+     * hora; fora dela o Android bloqueia, então guarda e avisa com uma notificação de um toque.
+     */
+    fun confirmNeeded(confirm: Intent) {
+        if (visible && runCatching { context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess) return
+        pendingConfirm = confirm
+        val info = (_state.value as? UpdateState.Installing)?.info
+        UpdateWorker.notifyConfirm(context, info?.versionName.orEmpty())
+    }
+
+    /** Uma tela do app voltou: abre a confirmação que estava esperando. */
+    fun onAppResumed(activity: android.app.Activity) {
+        visible = true
+        val confirm = pendingConfirm ?: return
+        pendingConfirm = null
+        UpdateWorker.cancelConfirm(context)
+        runCatching { activity.startActivity(confirm) }.onFailure { installEnded(false) }
+    }
+
+    /** Ao abrir: apaga APKs baixados antes (a versão já foi instalada ou ficou velha). */
+    fun cleanDownloads() {
+        scope.launch { File(context.cacheDir, "updates").listFiles()?.forEach { it.delete() } }
     }
 
     /** Baixa, confere e abre a instalação. */
@@ -86,7 +142,9 @@ class UpdateManager @Inject constructor(
         _state.value = UpdateState.Downloading(info, 0f)
         val file = File(context.cacheDir, "updates/OnzetecGames-${info.versionName}.apk").apply { parentFile?.mkdirs() }
         val ok = runCatching {
-            client.newCall(Request.Builder().url(info.apkUrl).build()).execute().use { r ->
+            // Endereço do APK é sempre o mesmo: sem cache, para não baixar a versão anterior.
+            val url = info.apkUrl + (if ("?" in info.apkUrl) "&" else "?") + "v=" + info.versionCode
+            client.newCall(Request.Builder().url(url).header("Cache-Control", "no-cache").build()).execute().use { r ->
                 check(r.isSuccessful)
                 val total = r.body.contentLength()
                 r.body.byteStream().use { input ->
@@ -115,6 +173,8 @@ class UpdateManager @Inject constructor(
             return@withContext
         }
         _state.value = UpdateState.Installing(info)
+        // Depois de instalar, o Android fecha o app; a próxima abertura já é a versão nova.
+        context.getSharedPreferences("app_update", Context.MODE_PRIVATE).edit().putString("installing", info.versionName).apply()
         runCatching { install(file) }.onFailure { _state.value = UpdateState.Failed(info) }
     }
 

@@ -1,6 +1,8 @@
 package com.retroplay.mobile
 
+import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.text.format.DateUtils
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -25,6 +27,7 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.content.FileProvider
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -56,12 +61,18 @@ import coil3.compose.AsyncImage
 import com.retroplay.R
 import com.retroplay.feature.media.MediaFilter
 import com.retroplay.feature.media.MediaItem
+import com.retroplay.feature.media.MediaLibrary
 import com.retroplay.feature.media.MediaThumbnail
 import com.retroplay.feature.media.MediaVideo
 import com.retroplay.feature.media.MediaViewModel
+import com.retroplay.feature.media.VerticalClip
 import com.retroplay.feature.media.filterLabel
 import com.retroplay.feature.media.formatClip
 import com.retroplay.core.ui.R as UiR
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 
 /** Mídia no celular: prints e highlights em grade; toque abre em tela cheia (compartilhar/apagar). */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -72,6 +83,8 @@ fun MobileMedia(nav: MobileNav, viewModel: MediaViewModel = hiltViewModel()) {
     val filter by viewModel.filter.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
     var open by remember { mutableStateOf<MediaItem?>(null) }
+    var preparing by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         topBar = { TopAppBar(title = { Text(stringResource(R.string.media_title)) }, navigationIcon = { BackButton(nav) }) },
@@ -118,6 +131,7 @@ fun MobileMedia(nav: MobileNav, viewModel: MediaViewModel = hiltViewModel()) {
     }
     open?.let { item ->
         var confirm by remember(item) { mutableStateOf(false) }
+        var shareChoice by remember(item) { mutableStateOf<MediaItem?>(null) }
         Dialog(onDismissRequest = { open = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
             Column(Modifier.fillMaxSize().background(Color.Black).statusBarsPadding().navigationBarsPadding().testTag("media_viewer")) {
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -128,16 +142,55 @@ fun MobileMedia(nav: MobileNav, viewModel: MediaViewModel = hiltViewModel()) {
                     TextButton(onClick = { open = null }, modifier = Modifier.testTag("media_close")) { Text(stringResource(R.string.media_close), color = Color.White) }
                     if (item.uri.scheme == "content") {
                         TextButton(onClick = {
-                            val send = Intent(Intent.ACTION_SEND)
-                                .setType(if (item.isVideo) "video/mp4" else "image/png")
-                                .putExtra(Intent.EXTRA_STREAM, item.uri)
-                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                            runCatching { context.startActivity(Intent.createChooser(send, null)) }
+                            // Destaque: escolhe Original ou Vertical 9:16; print vai direto.
+                            if (item.isVideo && VerticalClip.supported) shareChoice = item
+                            else shareMedia(context, item.uri, item.isVideo)
                         }, modifier = Modifier.testTag("media_share")) { Text(stringResource(R.string.media_share), color = Color.White) }
                     }
                     TextButton(onClick = { confirm = true }, modifier = Modifier.testTag("media_delete")) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
                 }
             }
+        }
+        shareChoice?.let { clip ->
+            AlertDialog(
+                onDismissRequest = { shareChoice = null },
+                modifier = Modifier.testTag("share_choice"),
+                title = { Text(stringResource(R.string.media_share_how)) },
+                text = {
+                    Column {
+                        TextButton(onClick = {
+                            shareChoice = null
+                            shareMedia(context, clip.uri, true)
+                        }, modifier = Modifier.fillMaxWidth().testTag("share_original")) { Text(stringResource(R.string.media_share_original)) }
+                        TextButton(onClick = {
+                            shareChoice = null
+                            preparing = true
+                            scope.launch {
+                                val uri = withContext(Dispatchers.IO) { prepareVertical(context, clip) }
+                                preparing = false
+                                if (uri != null) shareMedia(context, uri, true)
+                                else Toast.makeText(context, R.string.media_share_vertical_failed, Toast.LENGTH_LONG).show()
+                            }
+                        }, modifier = Modifier.fillMaxWidth().testTag("share_vertical")) { Text(stringResource(R.string.media_share_vertical)) }
+                    }
+                },
+                confirmButton = {},
+                dismissButton = { TextButton(onClick = { shareChoice = null }) { Text(stringResource(R.string.cancel)) } },
+            )
+        }
+        if (preparing) {
+            AlertDialog(
+                onDismissRequest = {},
+                properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+                modifier = Modifier.testTag("share_preparing"),
+                text = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(Modifier.size(24.dp))
+                        Text(stringResource(R.string.media_share_preparing), modifier = Modifier.padding(start = 16.dp))
+                    }
+                },
+                confirmButton = {},
+            )
         }
         if (confirm) {
             AlertDialog(
@@ -154,4 +207,22 @@ fun MobileMedia(nav: MobileNav, viewModel: MediaViewModel = hiltViewModel()) {
             )
         }
     }
+}
+
+private fun shareMedia(context: Context, uri: Uri, video: Boolean) {
+    val send = Intent(Intent.ACTION_SEND)
+        .setType(if (video) "video/mp4" else "image/png")
+        .putExtra(Intent.EXTRA_STREAM, uri)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    runCatching { context.startActivity(Intent.createChooser(send, null)) }
+}
+
+/** Gera o vídeo vertical numa pasta temporária (só o último fica guardado) e devolve um link para compartilhar. */
+private fun prepareVertical(context: Context, item: MediaItem): Uri? {
+    val dir = File(context.cacheDir, "share")
+    dir.deleteRecursively()
+    dir.mkdirs()
+    val out = File(dir, MediaLibrary.safe(item.gameName) + "_vertical.mp4")
+    if (!VerticalClip(context).convert(item.uri, item.gameName, out)) return null
+    return runCatching { FileProvider.getUriForFile(context, context.packageName + ".fileprovider", out) }.getOrNull()
 }

@@ -82,6 +82,20 @@ class DatDatabase(private val context: Context) : DatLookup {
         return index[normalizedTitle]
     }
 
+    private val titleLists = HashMap<String, List<DatGame>>()
+
+    /** Um jogo por título (região preferida), sem BIOS: base das buscas aproximadas. */
+    @Synchronized
+    override fun titles(system: SystemId): List<DatGame> = titleLists.getOrPut(system.value) {
+        val all = db.rawQuery("SELECT $GAME_COLUMNS FROM game g WHERE g.system = ? AND g.is_bios = 0 AND g.romset IS NULL", arrayOf(system.value))
+            .use { c -> buildList { while (c.moveToNext()) add(readGame(c)) } }
+        com.retroplay.domain.library.TitleMatcher.distinctTitles(all, ::regionRank)
+    }
+
+    override fun byName(system: SystemId, name: String): DatGame? =
+        db.rawQuery("SELECT $GAME_COLUMNS FROM game g WHERE g.system = ? AND g.name = ? LIMIT 1", arrayOf(system.value, name))
+            .use { c -> if (c.moveToNext()) readGame(c) else null }
+
     private fun regionRank(region: String?) = when {
         region == null -> 5
         "USA" in region -> 0

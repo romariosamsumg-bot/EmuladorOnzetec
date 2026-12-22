@@ -1,7 +1,6 @@
 package com.retroplay.domain.library
 
 import com.retroplay.domain.system.SystemId
-import java.text.Normalizer
 
 /**
  * Jogos mais populares, por console e no geral, a partir de listas curadas embutidas no app
@@ -11,12 +10,15 @@ import java.text.Normalizer
  * e, no Arcade, o nome do romset (arquivo sem a extensão).
  */
 object PopularGames {
+    private val TAGS = Regex("\\([^)]*\\)|\\[[^\\]]*]")
+    private val NON_ALNUM = Regex("[^a-z0-9]+")
+
 
     fun normalize(s: String): String =
-        Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").lowercase()
-            .replace(Regex("\\([^)]*\\)|\\[[^\\]]*]"), " ")
+        Accents.strip(s).lowercase()
+            .replace(TAGS, " ")
             .replace("'", "")
-            .replace(Regex("[^a-z0-9]+"), " ")
+            .replace(NON_ALNUM, " ")
             .split(' ').filter { it.isNotEmpty() && it != "the" }
             .joinToString(" ")
 
@@ -33,6 +35,9 @@ object PopularGames {
             }
         }
     }
+
+    /** Posição de um título no ranking do console (null = fora da lista). */
+    fun rankOf(system: SystemId, title: String): Int? = index[system.value]?.get(normalize(title))
 
     /** Tamanho da lista do console (0 = sem lista). */
     fun listSize(system: SystemId): Int = POPULAR_LISTS[system.value]?.size ?: 0

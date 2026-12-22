@@ -31,6 +31,9 @@ class LibraryScanner(
     catalog: SystemCatalog,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
+    private val supportsPs2 = catalog.all.any { it.id.value == "ps2" }
+    private fun isPs2Folder(name: String) = name.equals("PS2", true) || name.equals("PlayStation 2", true)
+
     private val extensions = catalog.all.flatMap { it.extensions }.toSet()
 
     suspend fun scan(onProgress: suspend (processed: Int, total: Int, current: String?) -> Unit = { _, _, _ -> }): ScanSummary {
@@ -41,7 +44,12 @@ class LibraryScanner(
         val everything = folders.associateWith { folder ->
             runCatching { files.walk(folder.uri, GameSource.valueOf(folder.source)).toList() }.getOrNull()
         }
-        val listing = everything.mapValues { (_, all) -> all?.filter { SystemDetector.extensionOf(it.name) in extensions } }
+        val listing = everything.mapValues { (folder, all) ->
+            all?.filter { file ->
+                SystemDetector.extensionOf(file.name) in extensions &&
+                    (supportsPs2 || (!isPs2Folder(folder.displayName) && file.parents.none(::isPs2Folder)))
+            }
+        }
         val total = listing.values.sumOf { it?.size ?: 0 }
         var processed = 0
         var added = 0
@@ -64,13 +72,18 @@ class LibraryScanner(
                 yield()
                 processed++
                 val old = existing[file.uri]
+                if (!supportsPs2 && old?.system == "ps2") continue
                 // Clones à espera do pai são reavaliados (o pai pode ter chegado depois).
                 if (old != null && old.sizeBytes == file.size && old.lastModified == file.lastModified && old.romsetStatus != RomsetStatus.NEEDS_PARENT.name) {
                     if (processed % 25 == 0) onProgress(processed, total, file.name)
                     continue
                 }
                 onProgress(processed, total, file.name)
-                val target = FileScanTarget(file, files, allNames, byDir[file.parents].orEmpty())
+                // A pasta selecionada diretamente pelo usuário não aparece em parents.
+                val targetFile = if (supportsPs2 && file.parents.isEmpty() && isPs2Folder(folder.displayName)) {
+                    file.copy(parents = listOf(folder.displayName))
+                } else file
+                val target = FileScanTarget(targetFile, files, allNames, byDir[file.parents].orEmpty())
                 val outcome = try {
                     identifier.identify(target, old?.userSystem?.let(::SystemId))
                 } catch (e: Exception) {
@@ -98,12 +111,12 @@ class LibraryScanner(
             }
             flush(batch)
             val present = found.map { it.uri }.toSet()
-            toDelete += existing.values.filter { it.uri !in present }.map { it.id }
+            toDelete += existing.values.filter { it.uri !in present && (supportsPs2 || it.system != "ps2") }.map { it.id }
             if (toDelete.isNotEmpty()) {
                 db.games().delete(toDelete)
                 removed += toDelete.size
             }
-            existingBios.values.filter { it.uri !in present }.map { it.id }.takeIf { it.isNotEmpty() }?.let { db.bios().delete(it) }
+            existingBios.values.filter { it.uri !in present && (supportsPs2 || it.system != "ps2") }.map { it.id }.takeIf { it.isNotEmpty() }?.let { db.bios().delete(it) }
             db.folders().markScanned(folder.id, clock())
         }
         onProgress(total, total, null)
@@ -117,7 +130,10 @@ class LibraryScanner(
     }
 
     private fun toEntity(folder: FolderEntity, file: FoundFile, outcome: IdentifyOutcome.GameResult, old: GameEntity?): GameEntity {
-        val id = outcome.identification
+        var id = outcome.identification
+        // "Não é esse jogo?": a escolha do usuário vale também depois que o arquivo muda.
+        val chosen = old?.userMatch?.let { name -> id.system?.let { s -> identifier.datByName(s, name) } }
+        if (chosen != null) id = id.copy(dat = chosen, status = IdentStatus.IDENTIFIED, basedOn = false)
         val dat = id.dat
         return GameEntity(
             id = old?.id ?: 0,
@@ -130,7 +146,10 @@ class LibraryScanner(
             system = id.system?.value,
             userSystem = old?.userSystem,
             candidates = id.candidates.takeIf { it.isNotEmpty() }?.joinToString(",") { it.value },
-            title = dat?.title ?: file.name.substringBeforeLast('.'),
+            // Hack/tradução: o título é o do arquivo; a ficha (capa, ano, resumo) é a do original.
+            title = if (id.basedOn || dat == null) com.retroplay.domain.library.TitleMatcher.prettyFileTitle(file.name) else dat.title,
+            basedOn = if (id.basedOn) dat?.title else null,
+            userMatch = old?.userMatch,
             customTitle = old?.customTitle,
             datName = dat?.name,
             region = dat?.region,
@@ -159,7 +178,7 @@ class LibraryScanner(
             id = old?.id ?: 0, uri = file.uri, source = folder.source, folderId = folder.id, fileName = file.name,
             sizeBytes = file.size, lastModified = file.lastModified,
             system = system,
-            userSystem = old?.userSystem, title = file.name.substringBeforeLast('.'), customTitle = old?.customTitle, datName = null, region = null,
+            userSystem = old?.userSystem, title = com.retroplay.domain.library.TitleMatcher.prettyFileTitle(file.name), customTitle = old?.customTitle, datName = null, region = null,
             year = null, developer = null, genre = null, players = null, thumbs = 0, thumbName = null, crc = null,
             status = (if (old?.userSystem != null) IdentStatus.UNIDENTIFIED else IdentStatus.NEEDS_SYSTEM).name,
             romsetStatus = RomsetStatus.NOT_APPLICABLE.name, missingFiles = 0, corrupted = true,
@@ -201,6 +220,10 @@ class FileScanTarget(
     }
     override fun crc32(skipBytes: Long) = ArchiveReader.crc32(access.openStream(file.uri), skipBytes)
     override fun md5(skipBytes: Long) = ArchiveReader.md5(access.openStream(file.uri), skipBytes)
+    override fun archiveEntryHead(entryName: String, length: Int): ByteArray? = runCatching {
+        access.openChannel(file.uri).use { ArchiveReader.entryHead(it, SystemDetector.extensionOf(file.name).orEmpty(), entryName, length) }
+    }.getOrNull()
+
     override fun archiveEntryCrc(entryName: String): Long? =
         if (SystemDetector.extensionOf(file.name) == "7z") access.openChannel(file.uri).use { ArchiveReader.sevenZipEntryCrc(it, entryName) }
         else null

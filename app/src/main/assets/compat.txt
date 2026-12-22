@@ -1,0 +1,5 @@
+# Lista de compatibilidade do Onzetec Games.
+# Uma linha por jogo: console|nome do jogo no banco de dados|perfect/playable/issues|núcleo (opcional)
+# Exemplo: snes|Nome do Jogo (USA)|perfect|snes9x2010
+# Só entram jogos testados de verdade (testes com núcleos reais e relatos anônimos e opcionais).
+# Ainda vazia: os selos aparecem pelo relato de cada jogador ("Como rodou?").

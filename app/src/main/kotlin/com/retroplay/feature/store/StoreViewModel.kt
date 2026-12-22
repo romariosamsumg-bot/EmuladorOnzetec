@@ -75,6 +75,12 @@ class StoreViewModel @Inject constructor(
 
     init { store.refresh() }
 
+    fun selectRecommendation(console: String, title: String) {
+        setSystem(console)
+        setDeveloper(null)
+        setGenre(null)
+        handle[KEY_QUERY] = title
+    }
     fun refresh() = store.refresh()
     fun download(e: StoreEntry) = store.download(e)
     fun cancel(e: StoreEntry) = store.cancel(e)

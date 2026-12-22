@@ -1,17 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- App de TV, TV Box e Stick: aparece na tela inicial do Android TV / Google TV.
+<!-- App de TV, TV Box e Stick: aparece na tela inicial do Android TV / Google TV e do Fire TV.
      Instalável também em aparelhos sem leanback (algumas TV Box). -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
-    <application android:banner="@drawable/banner">
+    <!-- "Continuar jogando" na fileira Play Next da tela inicial (só os cartões do próprio app). -->
+    <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" />
+
+    <!-- Ícone quadrado comum em drawable (não adaptativo, não mipmap): o Fire TV (Fire OS 7) mostra
+         em branco o ícone de apps instalados fora da Appstore quando ele só existe em mipmap. -->
+    <application
+        android:banner="@drawable/banner"
+        android:icon="@drawable/ic_launcher_tv"
+        android:roundIcon="@drawable/ic_launcher_tv"
+        tools:replace="android:icon,android:roundIcon">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Cartão "Continuar jogando" da tela inicial: recebe só o identificador do cartão. -->
+        <activity
+            android:name="com.retroplay.feature.tvhome.ContinueActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Imagem de onde parou, para o cartão (só leitura, só arquivos do "Continuar jogando"). -->
+        <provider
+            android:name="com.retroplay.feature.tvhome.ContinueArtProvider"
+            android:authorities="${applicationId}.tvcontinue"
+            android:exported="true"
+            tools:ignore="ExportedContentProvider" />
     </application>
 </manifest>

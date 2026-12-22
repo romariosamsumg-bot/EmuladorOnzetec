@@ -1,5 +1,6 @@
 package com.retroplay.data.rom
 
+import com.retroplay.core.common.readUpTo
 import com.retroplay.data.scan.FileAccess
 import org.apache.commons.compress.archivers.sevenz.SevenZFile
 import java.io.File
@@ -186,13 +187,20 @@ class RomPreparer(
      * encher a TV. Vários discos sem .m3u: cria o .m3u (o menu ganha "Trocar disco").
      * @param onProgress fração extraída (0..1)
      */
-    fun prepareDiscArchive(uri: String, fileName: String, sourceSize: Long, keep: Int = 2, onProgress: (Float) -> Unit = {}): File {
+    fun prepareDiscArchive(uri: String, fileName: String, sourceSize: Long, keep: Int = 2, refresh: Boolean = false, onProgress: (Float) -> Unit = {}): File {
         val root = File(cacheDir, DISC_CACHE).apply { mkdirs() }
-        val dir = File(root, safeName(fileName.substringBeforeLast('.')).ifBlank { "disco" })
+        val stem = safeName(fileName.substringBeforeLast('.'))
+        val dir = File(root, stem.takeUnless { it.isBlank() || it == "." || it == ".." } ?: "disco")
         val stamp = File(dir, STAMP)
-        val signature = "$uri|$sourceSize"
-        if (stamp.isFile && stamp.readText() == signature) {
-            mainDisc(dir)?.let { stamp.setLastModified(System.currentTimeMillis()); return it }
+        // Um novo download pode ter o mesmo tamanho. Confira também a origem e as trilhas extraídas.
+        val modified = if (FileAccess.needsCopy(uri)) 0L else File(uri).lastModified()
+        fun signature(): String = buildString {
+            append("2|$uri|$sourceSize|$modified")
+            dir.listFiles().orEmpty().filter { it.isFile && it.name != STAMP }.sortedBy { it.name }
+                .forEach { append("\n${it.name.length}:${it.name}|${it.length()}") }
+        }
+        if (!refresh && stamp.isFile && runCatching { stamp.readText() == signature() }.getOrDefault(false)) {
+            runCatching { mainDisc(dir) }.getOrNull()?.let { stamp.setLastModified(System.currentTimeMillis()); return it }
         }
         // Abre espaço: apaga as extrações mais antigas (fica com keep-1 além desta).
         root.listFiles()?.filter { it.isDirectory && it != dir }?.sortedByDescending { File(it, STAMP).lastModified() }
@@ -202,6 +210,9 @@ class RomPreparer(
         val ext = fileName.substringAfterLast('.').lowercase()
         try {
             if (ext == "7z") extractAll7z(uri, dir, onProgress) else extractAllZip(uri, dir, onProgress)
+            val main = mainDisc(dir) ?: throw RomPrepareException(RomPrepareException.Reason.NO_ROM_INSIDE, "Nenhum disco dentro de $fileName")
+            stamp.writeText(signature())
+            return main
         } catch (e: RomPrepareException) {
             dir.deleteRecursively(); throw e
         } catch (e: IOException) {
@@ -209,18 +220,24 @@ class RomPreparer(
             if (e.message?.contains("ENOSPC") == true) throw RomPrepareException(RomPrepareException.Reason.NO_SPACE, "Sem espaço", e)
             throw RomPrepareException(RomPrepareException.Reason.CORRUPTED, "Falha ao extrair $fileName", e)
         }
-        val main = mainDisc(dir) ?: run {
-            dir.deleteRecursively()
-            throw RomPrepareException(RomPrepareException.Reason.NO_ROM_INSIDE, "Nenhum disco dentro de $fileName")
+    }
+
+    private fun discTarget(dir: File, path: String): File {
+        val name = safeName(path)
+        val out = File(dir, name)
+        if (name in setOf(".", "..", STAMP) || (out.exists() && out.extension.lowercase() in
+                setOf("bin","cue","iso","chd","m3u","img","cso","zso","pbp","wav","sub","sbi"))) {
+            throw IOException("Arquivo de disco ambíguo: $name")
         }
-        stamp.writeText(signature)
-        return main
+        return out
     }
 
     /** O arquivo a abrir na pasta extraída; vários discos sem .m3u: cria um. */
     private fun mainDisc(dir: File): File? {
         val names = dir.listFiles()?.filter { it.isFile && it.name != STAMP }?.map { it.name }.orEmpty()
-        val main = com.retroplay.domain.library.DiscImages.mainDiscEntry(names) ?: return null
+        names.filter { it.endsWith(".cue", true) }.forEach { CueTracks.repair(File(dir, it)) }
+        val rawTracks = names.filter { com.retroplay.domain.library.DiscImages.isRawTrack(it, File(dir, it).length()) }
+        val main = com.retroplay.domain.library.DiscImages.mainDiscEntry(names, rawTracks) ?: return null
         if (!main.lowercase().endsWith(".m3u")) {
             val ext = main.substringAfterLast('.').lowercase()
             val discs = names.filter { it.lowercase().endsWith(".$ext") }
@@ -235,15 +252,15 @@ class RomPreparer(
     }
 
     private fun extractAllZip(uri: String, dir: File, onProgress: (Float) -> Unit) {
-        val total = if (!FileAccess.needsCopy(uri)) runCatching { ZipFile(File(uri)).use { z -> z.entries().asSequence().sumOf { maxOf(it.size, 0L) } } }.getOrDefault(0L) else 0L
+        val total = if (!FileAccess.needsCopy(uri)) runCatching { ZipFile(File(uri), java.nio.charset.Charset.forName("CP437")).use { z -> z.entries().asSequence().sumOf { maxOf(it.size, 0L) } } }.getOrDefault(0L) else 0L
         if (total > 0) checkSpace(dir, total / 2 + 1)
         var done = 0L
         val input = if (FileAccess.needsCopy(uri)) open(uri) else File(uri).also { if (!it.isFile) throw RomPrepareException(RomPrepareException.Reason.NOT_FOUND, "Arquivo não encontrado") }.inputStream()
-        java.util.zip.ZipInputStream(input.buffered(256 * 1024)).use { zin ->
+        java.util.zip.ZipInputStream(input.buffered(256 * 1024), java.nio.charset.Charset.forName("CP437")).use { zin ->
             while (true) {
                 val e = zin.nextEntry ?: break
                 if (e.isDirectory) continue
-                val out = File(dir, safeName(e.name))
+                val out = discTarget(dir, e.name)
                 out.outputStream().use { o ->
                     val buf = ByteArray(256 * 1024)
                     while (true) {
@@ -269,7 +286,7 @@ class RomPreparer(
             if (total > 0) checkSpace(dir, total / 2 + 1)
             var done = 0L
             for (e in entries) {
-                val out = File(dir, safeName(e.name))
+                val out = discTarget(dir, e.name)
                 sz.getInputStream(e).use { input ->
                     out.outputStream().use { o ->
                         val buf = ByteArray(256 * 1024)
@@ -282,6 +299,7 @@ class RomPreparer(
                         }
                     }
                 }
+                if (e.size >= 0 && out.length() != e.size) throw IOException("Disco incompleto")
             }
         }
     }
@@ -328,7 +346,209 @@ class RomPreparer(
         }
     }
 
+    /**
+     * Patch de tradução/correção colocado pelo jogador ao lado do jogo, com o mesmo nome
+     * ("Jogo (USA).sfc" + "Jogo (USA).ips"). Ordem: .bps, .ups, .ips, .xdelta. Null = nenhum.
+     */
+    fun findPatch(uri: String, fileName: String): RomCompanion? {
+        val base = fileName.substringBeforeLast('.')
+        if (base.isBlank()) return null
+        val names = com.retroplay.domain.patch.PatchFormat.ALL_EXTENSIONS.flatMap { listOf("$base.$it", "$base.${it.uppercase()}") }
+        if (!FileAccess.needsCopy(uri)) {
+            val dir = File(uri).parentFile ?: return null
+            return names.firstOrNull { File(dir, it).isFile }?.let { RomCompanion(File(dir, it).absolutePath, it) }
+        }
+        val access = files ?: return null
+        for (name in names) {
+            val candidate = runCatching { access.sibling(uri, name) }.getOrNull() ?: continue
+            val exists = runCatching { access.openStream(candidate).close() }.isSuccess
+            if (exists) return RomCompanion(candidate, name)
+        }
+        return null
+    }
+
+    /**
+     * Aplica o patch numa cópia (o jogo do jogador nunca é alterado) e devolve a cópia.
+     * @throws com.retroplay.domain.patch.PatchException patch de outra versão, quebrado ou sem suporte.
+     */
+    fun applyPatch(rom: File, patch: RomCompanion): File {
+        val format = com.retroplay.domain.patch.PatchFormat.of(patch.fileName)
+            ?: throw com.retroplay.domain.patch.PatchException(com.retroplay.domain.patch.PatchException.Reason.UNSUPPORTED, "Formato desconhecido")
+        if (rom.length() > MAX_PATCH_INPUT) throw com.retroplay.domain.patch.PatchException(com.retroplay.domain.patch.PatchException.Reason.UNSUPPORTED, "Jogo grande demais")
+        val patchBytes = readLimited(if (FileAccess.needsCopy(patch.uri)) open(patch.uri) else File(patch.uri).inputStream())
+        val out = com.retroplay.domain.patch.RomPatcher.apply(format, rom.readBytes(), patchBytes, lzma = { XdeltaLzma() })
+        val dir = File(cacheDir, "rom-run/patched").apply { deleteRecursively(); mkdirs() }
+        checkSpace(dir, out.size.toLong() / 2)
+        val dest = File(dir, safeName(rom.name))
+        try {
+            dest.writeBytes(out)
+        } catch (e: IOException) {
+            dest.delete()
+            if (e.message?.contains("ENOSPC") == true) throw RomPrepareException(RomPrepareException.Reason.NO_SPACE, "Sem espaço", e)
+            throw e
+        }
+        return dest
+    }
+
+    /** Pacote de texturas HD ao lado do jogo (N64 e PSP), ou null. */
+    fun findTexturePack(uri: String, fileName: String, system: com.retroplay.domain.system.SystemId): RomCompanion? =
+        findSibling(uri, com.retroplay.domain.patch.TexturePacks.candidates(system, fileName))
+
+    private fun findSibling(uri: String, names: List<String>): RomCompanion? {
+        if (names.isEmpty()) return null
+        if (!FileAccess.needsCopy(uri)) {
+            val dir = File(uri).parentFile ?: return null
+            return names.firstOrNull { File(dir, it).isFile }?.let { RomCompanion(File(dir, it).absolutePath, it) }
+        }
+        val access = files ?: return null
+        for (name in names) {
+            val candidate = runCatching { access.sibling(uri, name) }.getOrNull() ?: continue
+            if (runCatching { access.openStream(candidate).close() }.isSuccess) return RomCompanion(candidate, name)
+        }
+        return null
+    }
+
+    /**
+     * Deixa o pacote de texturas onde o núcleo procura. Um .zip vira a pasta [dest] (a pasta comum
+     * do topo é tirada); um .hts/.htc (N64) é ligado/copiado como o arquivo [dest]. Só refaz quando
+     * o pacote muda. @param onProgress fração extraída (0..1)
+     */
+    fun stageTexturePack(pack: RomCompanion, size: Long, dest: File, onProgress: (Float) -> Unit = {}) {
+        val signature = "${pack.uri}|$size"
+        if (com.retroplay.domain.patch.TexturePacks.isSingleFile(pack.fileName)) {
+            val stamp = File(dest.path + STAMP)
+            if (dest.isFile && stamp.isFile && stamp.readText() == signature) return
+            dest.parentFile?.mkdirs()
+            java.nio.file.Files.deleteIfExists(dest.toPath())
+            stage(pack.uri, dest)
+            stamp.writeText(signature)
+            return
+        }
+        val stamp = File(dest, STAMP)
+        if (stamp.isFile && stamp.readText() == signature) return
+        dest.deleteRecursively()
+        dest.mkdirs()
+        try {
+            val input = if (FileAccess.needsCopy(pack.uri)) open(pack.uri) else File(pack.uri).inputStream()
+            // A pasta comum do topo só se sabe lendo a lista; para não ler o .zip duas vezes, extrai e acerta depois.
+            val names = ArrayList<String>()
+            var done = 0L
+            java.util.zip.ZipInputStream(input.buffered(256 * 1024)).use { zin ->
+                while (true) {
+                    val e = zin.nextEntry ?: break
+                    if (e.isDirectory) continue
+                    val path = com.retroplay.domain.patch.TexturePacks.safePath(e.name, null) ?: continue
+                    val out = File(dest, path)
+                    out.parentFile?.mkdirs()
+                    out.outputStream().use { o ->
+                        val buf = ByteArray(256 * 1024)
+                        while (true) {
+                            val n = zin.read(buf)
+                            if (n < 0) break
+                            o.write(buf, 0, n)
+                            done += n
+                            if (size > 0) onProgress((done.toFloat() / size).coerceAtMost(1f))
+                        }
+                    }
+                    names += path
+                }
+            }
+            com.retroplay.domain.patch.TexturePacks.commonRoot(names)?.let { root ->
+                // Renomeia antes, para o caso de haver lá dentro algo com o mesmo nome da pasta.
+                val inner = File(dest, ".raiz").also { File(dest, root).renameTo(it) }
+                inner.listFiles()?.forEach { f -> f.renameTo(File(dest, f.name)) }
+                inner.delete()
+            }
+            stamp.writeText(signature)
+        } catch (e: IOException) {
+            dest.deleteRecursively()
+            if (e.message?.contains("ENOSPC") == true) throw RomPrepareException(RomPrepareException.Reason.NO_SPACE, "Sem espaço", e)
+            throw RomPrepareException(RomPrepareException.Reason.CORRUPTED, "Falha ao extrair ${pack.fileName}", e)
+        }
+    }
+
+    /** Pasta comum do topo do .zip de texturas (para achar o código do jogo de PSP no nome dela). */
+    fun texturePackRoot(pack: RomCompanion): String? = runCatching {
+        val input = if (FileAccess.needsCopy(pack.uri)) open(pack.uri) else File(pack.uri).inputStream()
+        java.util.zip.ZipInputStream(input.buffered()).use { zin ->
+            val names = ArrayList<String>()
+            while (true) { val e = zin.nextEntry ?: break; names += e.name; if (names.size > 2000) break }
+            com.retroplay.domain.patch.TexturePacks.commonRoot(names)
+        }
+    }.getOrNull()
+
+    private fun readLimited(input: InputStream): ByteArray = input.use {
+        val bytes = it.readUpTo((MAX_PATCH_INPUT + 1).toInt())
+        if (bytes.size > MAX_PATCH_INPUT) throw com.retroplay.domain.patch.PatchException(com.retroplay.domain.patch.PatchException.Reason.UNSUPPORTED, "Patch grande demais")
+        bytes
+    }
+
+    /**
+     * As partes compactadas dos .xdelta feitos com o padrão do xdelta3: um .xz com um bloco LZMA2
+     * que segue de janela em janela, sem o rodapé. O primeiro pedaço traz os cabeçalhos.
+     */
+    private class XdeltaLzma : com.retroplay.domain.patch.SecondaryDecoder {
+        private val pending = java.util.ArrayDeque<ByteArray>()
+        private var current: ByteArray = ByteArray(0)
+        private var pos = 0
+        private var lzma: org.tukaani.xz.LZMA2InputStream? = null
+
+        /** Entrada que só tem o que já chegou (o fim do pedaço não é o fim do fluxo). */
+        private val feed = object : InputStream() {
+            override fun read(): Int {
+                while (pos >= current.size) { current = pending.pollFirst() ?: return -1; pos = 0 }
+                return current[pos++].toInt() and 0xFF
+            }
+            override fun read(b: ByteArray, off: Int, len: Int): Int {
+                if (len == 0) return 0
+                while (pos >= current.size) { current = pending.pollFirst() ?: return -1; pos = 0 }
+                val n = minOf(len, current.size - pos)
+                System.arraycopy(current, pos, b, off, n)
+                pos += n
+                return n
+            }
+        }
+
+        override fun decode(chunk: ByteArray, size: Int): ByteArray {
+            pending.addLast(chunk)
+            val input = lzma ?: open().also { lzma = it }
+            val out = input.readUpTo(size)
+            if (out.size != size) throw IOException("xz incompleto")
+            return out
+        }
+
+        private fun open(): org.tukaani.xz.LZMA2InputStream {
+            fun u() = feed.read().also { if (it < 0) throw IOException("xz incompleto") }
+            val header = ByteArray(12) { u().toByte() }
+            if (header[0] != 0xFD.toByte() || header[1] != '7'.code.toByte()) throw IOException("xz inválido")
+            val blockHeader = (u() + 1) * 4
+            var read = 1
+            fun b() = u().also { read++ }
+            fun varint(): Long {
+                var v = 0L; var shift = 0
+                while (true) { val x = b(); v = v or ((x and 0x7F).toLong() shl shift); if (x and 0x80 == 0) return v; shift += 7; if (shift > 63) throw IOException("xz inválido") }
+            }
+            val flags = b()
+            if (flags and 0x40 != 0) varint()
+            if (flags and 0x80 != 0) varint()
+            var dict = -1
+            repeat((flags and 0x03) + 1) {
+                val id = varint()
+                val propsSize = varint().toInt()
+                if (id != 0x21L || propsSize != 1) throw IOException("filtro xz sem suporte")
+                val prop = b()
+                if (prop >= 40) throw IOException("xz inválido")
+                dict = (2 or (prop and 1)) shl (prop / 2 + 11)
+            }
+            while (read < blockHeader) b() // resto do cabeçalho do bloco (enchimento e CRC)
+            return org.tukaani.xz.LZMA2InputStream(feed, dict)
+        }
+    }
+
     companion object {
+        /** Maior jogo/patch aceito para aplicar patch (cartuchos; o maior, de N64, tem 64 MB). */
+        const val MAX_PATCH_INPUT = 128L * 1024 * 1024
+
         /** Pasta (no cache do app) dos discos extraídos de .zip/.7z. */
         const val DISC_CACHE = "discos"
         private const val STAMP = ".origem"

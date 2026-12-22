@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Controle DualShock do PlayStation. -->
+<resources>
+    <string name="set_ps1_pad">PlayStation controller</string>
+    <string name="set_ps1_pad_desc">DualShock has both analog sticks and vibration; the game turns analog mode on by itself. Use Standard if an old game doesn\'t like it.</string>
+    <string name="ps1_pad_dualshock">DualShock (with analog sticks)</string>
+    <string name="ps1_pad_standard">Standard (no analog sticks)</string>
+    <string name="menu_dualshock">Analog sticks (DualShock)</string>
+    <string name="dualshock_on">DualShock on: analog sticks and vibration</string>
+    <string name="dualshock_off">DualShock off: standard controller</string>
+</resources>

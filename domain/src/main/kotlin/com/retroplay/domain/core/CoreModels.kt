@@ -21,6 +21,8 @@ data class InstalledCore(
     val sha256: String,
     val sizeBytes: Long,
     val installedAtMillis: Long,
+    /** A impressão digital bate com a lista de núcleos aprovados do site. */
+    val verified: Boolean = false,
 )
 
 /** Motivos de falha, sempre traduzidos para mensagens simples na UI. */
@@ -36,6 +38,9 @@ enum class CoreError {
 
     /** Download corrompido ou sem o arquivo esperado. */
     CORRUPTED,
+
+    /** Versão fora da lista de núcleos aprovados (ou com defeito conhecido): não foi instalada. */
+    UNTRUSTED,
 
     /** Aparelho com ABI não suportado. */
     UNSUPPORTED_ABI,

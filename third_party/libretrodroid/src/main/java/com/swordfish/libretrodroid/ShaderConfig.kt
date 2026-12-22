@@ -23,6 +23,8 @@ sealed interface ShaderConfig {
     object CRT : ShaderConfig
     object LCD : ShaderConfig
     object Sharp : ShaderConfig
+    /** Onzetec: TV da sala (tela curvada, linhas, brilho de tubo). */
+    object TV : ShaderConfig
 
     data class CUT(
         val useDynamicBlend: Boolean = true,

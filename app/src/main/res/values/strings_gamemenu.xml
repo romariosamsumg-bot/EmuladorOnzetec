@@ -32,8 +32,8 @@
     <string name="ctl_no_gamepad">Nenhum conectado</string>
     <string name="ctl_no_gamepad_hint">Nenhum gamepad conectado. Ligue um por Bluetooth ou USB.</string>
     <string name="ctl_connected">Conectado: %1$s</string>
-    <string name="ctl_remap">Configurar botões</string>
-    <string name="ctl_remap_desc">Aperte cada botão no gamepad, um por vez</string>
+    <string name="ctl_remap">Central de controles</string>
+    <string name="ctl_remap_desc">Testar, mapear e calibrar cada gamepad</string>
     <string name="ctl_saved">Controles salvos</string>
     <string name="set_touch_aim">Mirar arrastando (N64)</string>
     <string name="set_touch_aim_desc">Arrastar o dedo na tela livre move o analógico direito, como mirar e virar a câmera.</string>

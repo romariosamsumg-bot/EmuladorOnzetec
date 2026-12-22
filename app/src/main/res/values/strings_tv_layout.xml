@@ -1,0 +1,9 @@
+<resources>
+    <string name="tv_common">Uso comum</string>
+    <string name="tv_advanced">Configurações avançadas</string>
+    <string name="tv_pad_more">Ajustes avançados do controle</string>
+    <string name="tv_pad_detail">Mapeamento, turbo, zona morta e atalhos</string>
+    <string name="tv_scan_hint">Na mesma rede Wi-Fi, leia o QR com o celular.</string>
+    <string name="tv_incoming">Arquivos recebidos</string>
+    <string name="tv_finish">Encerrar partida</string>
+</resources>

@@ -174,7 +174,7 @@ object UiFeel {
 }
 
 /** Preferências de sons/vibração/música lidas das Configurações. */
-data class FeelPrefs(val sounds: Boolean, val volume: Float, val haptics: Boolean, val music: Boolean, val musicVolume: Float) {
+data class FeelPrefs(val sounds: Boolean, val volume: Float, val haptics: Boolean, val music: Boolean, val musicVolume: Float, val intro: Boolean = true) {
     companion object {
         fun of(snap: com.retroplay.domain.settings.SettingsSnapshot) = FeelPrefs(
             sounds = snap.value(com.retroplay.domain.settings.AppSettings.NAV_SOUND),
@@ -182,6 +182,7 @@ data class FeelPrefs(val sounds: Boolean, val volume: Float, val haptics: Boolea
             haptics = snap.value(com.retroplay.domain.settings.AppSettings.HAPTICS),
             music = snap.value(com.retroplay.domain.settings.AppSettings.MUSIC),
             musicVolume = snap.value(com.retroplay.domain.settings.AppSettings.MUSIC_VOLUME).toFloat() / 100f,
+            intro = snap.value(com.retroplay.domain.settings.AppSettings.INTRO_SOUND),
         )
 
         /** Aplica num processo à parte (o jogo roda em ":game"). */

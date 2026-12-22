@@ -96,6 +96,29 @@ class SettingsScreenTest {
         }
     }
 
+    /** Desce na lista de categorias até [tag] (a ordem mudou: "Uso comum" e depois "Avançado"). */
+    private fun goToCategory(tag: String) {
+        repeat(14) {
+            if (compose.onAllNodes(hasTestTag(tag) and androidx.compose.ui.test.isFocused(), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) return
+            press(Key.DirectionDown)
+        }
+        node(tag).assertIsFocused()
+    }
+
+    /** Digita 4 dígitos no teclado do PIN, que começa no 1 (grade 3×3 + ⌫ 0 OK). */
+    private fun typePin(pin: String) {
+        waitFor("pin_dialog")
+        var row = 0; var col = 0
+        for (d in pin) {
+            val (r, c) = if (d == '0') 3 to 1 else ((d - '1') / 3) to ((d - '1') % 3)
+            while (row < r) { press(Key.DirectionDown); row++ }
+            while (row > r) { press(Key.DirectionUp); row-- }
+            while (col < c) { press(Key.DirectionRight); col++ }
+            while (col > c) { press(Key.DirectionLeft); col-- }
+            press(Key.DirectionCenter)
+        }
+    }
+
     private fun openSettings() {
         // A Início pode trocar de conteúdo ao montar: insiste no ← até o menu receber o foco.
         compose.waitUntil(5_000) { compose.onAllNodes(androidx.compose.ui.test.isFocused()).fetchSemanticsNodes().isNotEmpty() }
@@ -105,7 +128,7 @@ class SettingsScreenTest {
             }
         }
         node("nav_home").assertIsFocused()
-        press(Key.DirectionDown, 7)
+        press(Key.DirectionDown, 5)
         node("nav_settings").assertIsFocused()
         press(Key.DirectionCenter)
         waitFor("cat_VIDEO")
@@ -122,13 +145,16 @@ class SettingsScreenTest {
         press(Key.DirectionRight)
         node("scope_snes").assertIsFocused()
         press(Key.DirectionCenter)
+        // Gráficos vem primeiro; o filtro avançado logo abaixo.
+        press(Key.DirectionDown)
+        node("set_video.graphics").assertIsFocused()
         press(Key.DirectionDown)
         node("set_video.shader").assertIsFocused()
         merged("set_video.shader").assertTextContains("Herdado do global")
         press(Key.DirectionCenter)
         waitFor("choice_dialog")
         node("choice_inherit").assertIsFocused()
-        press(Key.DirectionDown, 2)
+        press(Key.DirectionDown, 3)
         node("choice_crt").assertIsFocused()
         press(Key.DirectionCenter)
         waitSetting { runBlocking { settings.current().get(AppSettings.SHADER, ScopeRef.system(SystemRegistry.Ids.SNES)) } == "crt" }
@@ -140,25 +166,26 @@ class SettingsScreenTest {
         val snap = runBlocking { settings.current() }
         assertEquals("crt", snap.value(AppSettings.SHADER, SystemRegistry.Ids.SNES))
         assertEquals(Scope.SYSTEM, snap.resolve(AppSettings.SHADER, SystemRegistry.Ids.SNES).source)
-        assertEquals("none", snap.value(AppSettings.SHADER, SystemRegistry.Ids.MEGA_DRIVE))
-        assertEquals("none", snap.value(AppSettings.SHADER))
+        assertEquals("auto", snap.value(AppSettings.SHADER, SystemRegistry.Ids.MEGA_DRIVE))
+        assertEquals("auto", snap.value(AppSettings.SHADER))
     }
 
     @Test
     fun categorias_mostram_as_opcoes_ao_receber_foco() {
         openSettings()
+        // Uso comum primeiro, depois Avançado.
         val expected = listOf(
             "cat_AUDIO" to "set_audio.enabled",
-            "cat_CONTROLS" to "remap",
-            "cat_EMULATION" to "set_emu.ff_speed",
-            "cat_BIOS" to "bios_status",
+            "cat_CONTROLS" to "pad_center",
             "cat_LIBRARY" to "lib_scan",
-            "cat_CORES" to "set_cores.channel",
             "cat_INTERFACE" to "set_ui.language",
-            "cat_NETWORK" to "set_net.port",
-            "cat_STORAGE" to "storage_clear",
             "cat_PARENTAL" to "parental_pin",
             "cat_ABOUT" to "about_version",
+            "cat_EMULATION" to "set_emu.ff_speed",
+            "cat_BIOS" to "bios_status",
+            "cat_CORES" to "set_cores.channel",
+            "cat_NETWORK" to "set_net.port",
+            "cat_STORAGE" to "storage_clear",
         )
         for ((cat, row) in expected) {
             press(Key.DirectionDown)
@@ -171,8 +198,7 @@ class SettingsScreenTest {
     @Test
     fun manual_e_ajuda_mostra_qr_code_na_tv() {
         openSettings()
-        press(Key.DirectionDown, 11)
-        node("cat_ABOUT").assertIsFocused()
+        goToCategory("cat_ABOUT")
         waitFor("about_help")
         node("about_help").performScrollTo()
         node("about_help").performClick()
@@ -186,8 +212,7 @@ class SettingsScreenTest {
     @Test
     fun pin_dos_pais_protege_as_configuracoes() {
         openSettings()
-        press(Key.DirectionDown, 10)
-        node("cat_PARENTAL").assertIsFocused()
+        goToCategory("cat_PARENTAL")
         press(Key.DirectionRight)
         node("parental_pin").assertIsFocused()
         // Sem PIN, "Proteger as Configurações" não liga.
@@ -207,7 +232,17 @@ class SettingsScreenTest {
         press(Key.DirectionDown); press(Key.DirectionLeft, 2)
         node("pin_key_4").assertIsFocused()
         press(Key.DirectionCenter)
-        waitSetting { runBlocking { settings.current() }.value(AppSettings.PARENTAL_PIN) == "1234" }
+        // PIN novo: aparece o código de recuperação, uma vez, para anotar.
+        waitFor("recovery_dialog")
+        merged("recovery_code").assertTextContains("-", substring = true)
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasTestTag("recovery_done") and androidx.compose.ui.test.isFocused(), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        screenshot("04b_recovery_code")
+        press(Key.DirectionCenter)
+        // Gravado protegido: não é o "1234" puro, mas confere.
+        waitSetting { com.retroplay.domain.profile.PinHash.verify(runBlocking { settings.current() }.value(AppSettings.PARENTAL_PIN), "1234") }
+        assertEquals(false, runBlocking { settings.current() }.value(AppSettings.PARENTAL_PIN).contains("1234"))
         compose.waitForIdle()
         // Espera a tela refletir o PIN gravado antes de seguir.
         compose.waitUntil(5_000) {
@@ -221,14 +256,17 @@ class SettingsScreenTest {
 
     @Test
     fun com_pin_definido_liga_as_protecoes() {
+        // PIN gravado puro (versão antiga): continua valendo.
         runBlocking { settings.set(AppSettings.PARENTAL_PIN, ScopeRef.Global, "1234") }
         openSettings()
-        press(Key.DirectionDown, 10)
+        goToCategory("cat_PARENTAL")
         press(Key.DirectionRight)
         node("parental_pin").assertIsFocused()
         press(Key.DirectionDown, 2)
         node("set_parental.delete").assertIsFocused()
         press(Key.DirectionCenter)
+        // Mexer nas regras da família pede o PIN do responsável.
+        typePin("1234")
         waitSetting { runBlocking { settings.current() }.value(AppSettings.PARENTAL_DELETE) }
         compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("set_parental.delete") and hasText("Ligado", substring = true)).fetchSemanticsNodes().isNotEmpty() }
     }
@@ -240,7 +278,7 @@ class SettingsScreenTest {
             settings.set(AppSettings.PARENTAL_SETTINGS, ScopeRef.Global, true)
         }
         press(Key.DirectionLeft)
-        press(Key.DirectionDown, 7)
+        press(Key.DirectionDown, 5) // Ajustes: último item antes do Sair
         press(Key.DirectionCenter)
         waitFor("pin_dialog")
         node("screen_settings_locked").assertExists()
@@ -256,8 +294,7 @@ class SettingsScreenTest {
     @Test
     fun modo_aes_e_free_play_so_no_neo_geo() {
         openSettings()
-        press(Key.DirectionDown, 3)
-        node("cat_EMULATION").assertIsFocused()
+        goToCategory("cat_EMULATION")
         press(Key.DirectionRight)
         node("scope_global").assertIsFocused()
         press(Key.DirectionRight, 4)
@@ -295,8 +332,7 @@ class SettingsScreenTest {
     @Test
     fun criar_perfil_pelo_dialogo_e_trocar() {
         openSettings()
-        press(Key.DirectionDown, 7)
-        node("cat_INTERFACE").assertIsFocused()
+        goToCategory("cat_INTERFACE")
         press(Key.DirectionRight)
         node("ui_profiles").assertIsFocused()
         merged("ui_profiles").assertTextContains("Jogador 1")

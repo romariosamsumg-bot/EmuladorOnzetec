@@ -7,6 +7,7 @@ import com.retroplay.domain.system.GameSystem
 
 /** Abre um jogo na [GameActivity] (processo ":game"). Só passa strings entre processos. */
 object GameLauncher {
+    const val EXTRA_DISC_RECOVERY = "disc_recovery"
     const val EXTRA_SYSTEM = "system"
     const val EXTRA_CORE = "core"
     const val EXTRA_ROM_PATH = "rom"

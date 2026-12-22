@@ -31,6 +31,7 @@
 #include "../../libretro-common/include/libretro.h"
 #include "log.h"
 #include "rumblestate.h"
+#include "memorymaps.h"
 
 class Environment {
 public:
@@ -66,6 +67,7 @@ public:
     );
 
     void deinitialize();
+    retro_audio_buffer_status_callback_t audioBufferStatus = nullptr;
 
     void updateVariable(const std::string &key, const std::string &value);
 
@@ -102,11 +104,17 @@ public:
     bool isGameGeometryUpdated() const;
     void clearGameGeometryUpdated();
 
+    // Núcleos que mudam a temporização depois de abrir (PS2 PAL a 50 Hz).
+    bool takeTimingUpdate(double& fps, double& sampleRate);
+
     std::array<libretrodroid::RumbleState, 4> & getLastRumbleStates();
 
     const std::vector<struct Variable> getVariables() const;
 
     const std::vector<std::vector<struct Controller>> &getControllers() const;
+
+    /** Onzetec Games: mapa de memória do núcleo (para as conquistas); nulo se ele não informou. */
+    const retro_memory_map* getMemoryMap() const { return memoryMaps.get(); }
 
 private:
     bool environment_handle_set_variables(const struct retro_variable* received);
@@ -142,7 +150,12 @@ private:
     unsigned gameGeometryHeight = 0;
     float gameGeometryAspectRatio = -1.0f;
 
+    bool timingUpdated = false;
+    double timingFps = 0.0;
+    double timingSampleRate = 0.0;
+
     std::array<libretrodroid::RumbleState, 4> rumbleStates;
+    libretrodroid::MemoryMaps memoryMaps;
 
     std::unordered_map<std::string, struct Variable> variables;
     bool dirtyVariables = false;

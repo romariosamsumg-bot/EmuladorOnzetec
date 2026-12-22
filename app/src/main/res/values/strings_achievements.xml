@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Conquistas do RetroAchievements (Beta 1.2.90). -->
+<resources>
+    <string name="ra_title">Conquistas (RetroAchievements)</string>
+    <string name="ra_desc">Ganhe conquistas jogando, com a sua conta do RetroAchievements</string>
+    <string name="ra_not_connected">Desconectado</string>
+    <string name="ra_dialog_note">Crie a conta grátis em retroachievements.org. A senha só é usada para entrar e nunca fica guardada no aparelho.</string>
+    <string name="ra_user">Usuário</string>
+    <string name="ra_password">Senha</string>
+    <string name="ra_login">Entrar</string>
+    <string name="ra_logging_in">Entrando…</string>
+    <string name="ra_login_failed">Não deu para entrar. Confira o usuário, a senha e a internet.</string>
+    <string name="ra_connected_as">Conectado como %1$s · Pontos: %2$d</string>
+    <string name="ra_hardcore">Modo desafio (hardcore)</string>
+    <string name="ra_hardcore_desc">Sem carregar estados, voltar no tempo nem trapaças. Vale mais pontos.</string>
+    <string name="ra_hardcore_note">O modo desafio só conta no site depois que o RetroAchievements aprovar o Onzetec Games. Até lá as conquistas valem no modo normal.</string>
+    <string name="ra_logout">Sair da conta</string>
+    <string name="ra_start">Conquistas: %1$d/%2$d · Pontos: %3$d/%4$d</string>
+    <string name="ra_hardcore_short">Modo desafio</string>
+    <string name="ra_completed">Jogo completo!</string>
+    <string name="ra_mastered">Jogo dominado!</string>
+    <string name="ra_board_started">Placar valendo</string>
+    <string name="ra_board_sent">Placar enviado</string>
+    <string name="ra_offline">Sem internet: as conquistas ficam guardadas e vão quando voltar</string>
+    <string name="ra_online">Conectado de novo às conquistas</string>
+    <string name="ra_server_error">O RetroAchievements recusou um pedido</string>
+    <string name="ra_login_again">Entre de novo na conta do RetroAchievements (Ajustes)</string>
+    <string name="ra_menu">Conquistas</string>
+    <string name="ra_menu_empty">Este jogo não tem conquistas no RetroAchievements (ou esta versão do jogo não é reconhecida).</string>
+    <string name="ra_menu_loading">Carregando conquistas…</string>
+    <string name="ra_menu_summary">Conquistas: %1$d/%2$d · Pontos: %3$d/%4$d</string>
+    <string name="ra_blocked_load">Modo desafio: carregar estado não é permitido</string>
+    <string name="ra_blocked_rewind">Modo desafio: voltar no tempo não é permitido</string>
+    <string name="ra_blocked_pause">Modo desafio: espere um instante para pausar</string>
+    <string name="ra_left_hardcore">Começou de um estado salvo: conquistas no modo normal nesta partida</string>
+    <plurals name="ra_unlocked">
+        <item quantity="one">Conquista! · %d ponto</item>
+        <item quantity="other">Conquista! · %d pontos</item>
+    </plurals>
+</resources>

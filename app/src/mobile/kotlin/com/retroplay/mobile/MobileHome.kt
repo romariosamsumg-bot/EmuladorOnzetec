@@ -50,10 +50,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.retroplay.R
+import com.retroplay.domain.saves.SaveSlot
 import com.retroplay.domain.library.CoverType
 import com.retroplay.domain.library.CoverUrls
 import com.retroplay.domain.library.Game
 import com.retroplay.domain.library.HomeRow
+import com.retroplay.ui.components.shelfPlank
 import com.retroplay.domain.library.RowType
 import com.retroplay.domain.system.GameSystem
 import com.retroplay.domain.system.SystemRegistry
@@ -71,12 +73,21 @@ import com.retroplay.core.ui.R as UiR
 fun MobileHome(nav: MobileNav, viewModel: HomeViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchGamesEffect(viewModel.launcher)
+    com.retroplay.feature.home.CrashRecoveryEffect(viewModel)
+    val crash by viewModel.crash.collectAsStateWithLifecycle()
+    com.retroplay.feature.update.WhatsNewEffect(enabled = crash == null)
     val update = com.retroplay.feature.update.rememberUpdateBanner(hiltViewModel())
+    val featured: FeaturedViewModel = hiltViewModel()
+    androidx.compose.runtime.LaunchedEffect(featured) { featured.onEnter() }
+    val slides by featured.slides.collectAsStateWithLifecycle()
+    val context = androidx.compose.ui.platform.LocalContext.current
     MobileHomeContent(
+        slides = slides, onStore = nav::featuredStore,
         update = update,
         onMedia = nav::media,
         state = state,
         onFriends = { nav.netplay() },
+        onTvPad = { context.startActivity(android.content.Intent(context, RemotePadActivity::class.java)) },
         onPlay = viewModel::play,
         onOpenGame = { nav.game(it.id) },
         onOpenConsole = { nav.console(it.id.value) },
@@ -92,11 +103,14 @@ fun MobileHomeContent(
     update: com.retroplay.feature.update.UpdateBannerModel? = null,
     onMedia: () -> Unit = {},
     onFriends: () -> Unit = {},
+    onTvPad: () -> Unit = {},
     onPlay: (Game) -> Unit,
     onOpenGame: (Game) -> Unit,
     onOpenConsole: (GameSystem) -> Unit,
     onAddGames: () -> Unit,
     onBrowseConsoles: () -> Unit,
+    slides: List<FeaturedSlide> = emptyList(),
+    onStore: (String,String) -> Unit = { _,_ -> },
 ) {
     Scaffold(
         contentWindowInsets = WindowInsets(0),
@@ -115,6 +129,10 @@ fun MobileHomeContent(
                     }
                     IconButton(onClick = onAddGames, modifier = Modifier.testTag("home_add_games")) {
                         Icon(painterResource(UiR.drawable.ic_nav_transfer), contentDescription = stringResource(R.string.mobile_add_games))
+                    }
+                    // Celular como controle da TV.
+                    IconButton(onClick = onTvPad, modifier = Modifier.testTag("home_tv_pad")) {
+                        Icon(painterResource(R.drawable.ic_ui_tv_pad), contentDescription = stringResource(R.string.rp_title))
                     }
                     // Jogar com amigos em destaque: círculo na cor do app, no lugar do antigo atalho de perfil.
                     IconButton(onClick = onFriends, modifier = Modifier.testTag("home_friends")) {
@@ -136,16 +154,19 @@ fun MobileHomeContent(
         Box(Modifier.padding(padding).fillMaxSize().testTag("screen_home")) {
             when {
                 !state.loaded -> Unit
-                state.rows.isEmpty() -> EmptyLibrary(onAddGames, onOpenConsole)
+                state.rows.isEmpty() -> EmptyLibrary(onAddGames, onOpenConsole) { FeaturedCarousel(slides, null, onStore, onAddGames) {} }
                 else -> LazyColumn(
                     Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(18.dp),
                 ) {
                     update?.let { u -> item(key = "update") { MobileUpdateBanner(u) } }
-                    state.hero?.let { hero ->
-                        val system = hero.systemId?.let { SystemRegistry.byId(it) }
-                        if (system != null) item(key = "hero") { HeroCard(hero, system, onPlay, onOpenGame) }
+                    item(key = "hero") {
+                        val hero = state.hero
+                        val system = hero?.systemId?.let(SystemRegistry::byId)
+                        FeaturedCarousel(slides, hero?.takeIf { system != null && it.lastPlayedAt != null }, onStore, onAddGames) {
+                            if (hero != null && system != null) HeroCard(hero, system, state.resume, onPlay, onOpenGame)
+                        }
                     }
                     items(state.rows, key = { it.type.key }) { row ->
                         HomeRowSection(row, state.continueThumbs, onOpenGame, onOpenConsole)
@@ -163,41 +184,29 @@ fun MobileHomeContent(
 
 /** Destaque: cena do jogo de fundo, nome e "Jogar". */
 @Composable
-private fun HeroCard(game: Game, system: GameSystem, onPlay: (Game) -> Unit, onOpenGame: (Game) -> Unit) {
+private fun HeroCard(game: Game, system: GameSystem, resume: SaveSlot?, onPlay: (Game) -> Unit, onOpenGame: (Game) -> Unit) {
     val background = MaterialTheme.colorScheme.background
-    // Em pé: 16:10; deitado (tela baixa) o destaque fica com no máximo 240 dp de altura.
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.padding(horizontal = 16.dp).fillMaxWidth()) {
-    val h = minOf(maxWidth * 0.62f, 240.dp)
-    Box(
-        Modifier.fillMaxWidth().height(h)
-            .clip(RoundedCornerShape(16.dp))
-            .clickable { onOpenGame(game) }
-            .testTag("hero"),
-    ) {
-        Box(Modifier.fillMaxSize().systemGradient(system, background))
-        val art = listOf(CoverType.SNAP, CoverType.TITLE, CoverType.BOXART).firstOrNull { it in game.availableCovers }
-        if (art != null) {
-            AsyncImage(model = CoverUrls.url(system, game, art), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        }
-        // Véu mais forte embaixo: o texto fica legível sobre qualquer arte.
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.2f to Color.Transparent, 0.6f to Color.Black.copy(alpha = 0.45f), 1f to Color.Black.copy(alpha = 0.85f))))
-        Column(Modifier.align(Alignment.BottomStart).padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                stringResource(if (game.lastPlayedAt != null) R.string.hero_continue else R.string.hero_featured),
-                style = MaterialTheme.typography.labelLarge,
-                color = Color.White.copy(alpha = 0.8f),
-            )
-            Text(game.title, style = MaterialTheme.typography.headlineSmall, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("hero_title"))
-            Text(listOfNotNull(system.displayName, game.year, game.genre?.let { genreName(it) }).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(4.dp))
+    FeaturedCard(
+        stringResource(if (game.lastPlayedAt != null) R.string.hero_continue else R.string.hero_featured),
+        game.title, listOfNotNull(system.displayName, game.year, game.genre?.let { genreName(it) }).joinToString(" · "),
+        modifier = Modifier.clickable { onOpenGame(game) }.testTag("hero"),
+        artwork = {
+            Box(Modifier.fillMaxSize().systemGradient(system, background))
+            // Com save: a cena exata em que o jogador parou; sem: a arte do jogo.
+            val shot = resume?.thumbnailPath?.let { File(it) }?.takeIf { it.isFile }
+            val art = listOf(CoverType.SNAP, CoverType.TITLE, CoverType.BOXART).firstOrNull { it in game.availableCovers }
+            val model: Any? = shot ?: com.retroplay.ui.components.CoverLibrary.first(system,game) ?: art?.let { CoverUrls.url(system, game, it) }
+            model?.let { AsyncImage(model = it, contentDescription = null,
+                contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+        },
+        actions = {
             Button(onClick = { onPlay(game) }, modifier = Modifier.testTag("hero_play")) {
                 Icon(painterResource(UiR.drawable.ic_play), null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.play))
+                Text(stringResource(if (resume != null) R.string.resume_play else R.string.play))
             }
-        }
-    }
-    }
+        },
+    )
 }
 
 @Composable
@@ -214,10 +223,22 @@ private fun HomeRowSection(row: HomeRow, thumbs: Map<Long, String>, onOpenGame: 
                 Spacer(Modifier.height(40.dp))
             }
         }
-        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        val shelf = row.type == RowType.Shelf
+        LazyRow(
+            // "Minha estante": só as caixas, de pé numa prateleira de madeira.
+            modifier = if (shelf) Modifier.fillMaxWidth().padding(top = 4.dp).shelfPlank(10.dp) else Modifier,
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = if (shelf) 10.dp else 0.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (shelf) 8.dp else 12.dp),
+        ) {
             items(row.games, key = { it.id }) { game ->
                 val system = game.systemId?.let { SystemRegistry.byId(it) } ?: return@items
-                if (row.type == RowType.ContinuePlaying) {
+                if (shelf) {
+                    com.retroplay.ui.components.GameCover(
+                        system = system, game = game, title = game.title,
+                        modifier = Modifier.width(92.dp).aspectRatio(TILE_RATIO).clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp))
+                            .clickable { onOpenGame(game) }.testTag("shelf_${game.id}"),
+                    )
+                } else if (row.type == RowType.ContinuePlaying) {
                     ContinueTile(game, system, thumbs[game.id]) { onOpenGame(game) }
                 } else {
                     GameTile(game, system, onClick = { onOpenGame(game) }, width = 112.dp)
@@ -232,7 +253,7 @@ private fun HomeRowSection(row: HomeRow, thumbs: Map<Long, String>, onOpenGame: 
 private fun ContinueTile(game: Game, system: GameSystem, thumbnail: String?, onClick: () -> Unit) {
     Column(Modifier.width(200.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick).testTag("continue_${game.id}")) {
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp)).systemGradient(system, MaterialTheme.colorScheme.background)) {
-            val model: Any? = thumbnail?.let { File(it) } ?: CoverUrls.url(system, game, CoverType.SNAP.takeIf { it in game.availableCovers } ?: game.cover)
+            val model: Any? = thumbnail?.let { File(it) } ?: com.retroplay.ui.components.CoverLibrary.first(system,game)
             if (model != null) AsyncImage(model = model, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             Box(
                 Modifier.align(Alignment.Center).size(44.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)),
@@ -246,8 +267,9 @@ private fun ContinueTile(game: Game, system: GameSystem, thumbnail: String?, onC
 
 /** Biblioteca vazia: como colocar jogos no celular e os consoles aceitos. */
 @Composable
-private fun EmptyLibrary(onAddGames: () -> Unit, onOpenConsole: (GameSystem) -> Unit) {
+private fun EmptyLibrary(onAddGames: () -> Unit, onOpenConsole: (GameSystem) -> Unit, hero: @Composable () -> Unit) {
     LazyColumn(Modifier.fillMaxSize().testTag("home_empty"), contentPadding = PaddingValues(bottom = 24.dp)) {
+        item { hero() }
         item {
             EmptyState(
                 icon = UiR.drawable.ic_nav_transfer,

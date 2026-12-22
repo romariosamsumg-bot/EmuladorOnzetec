@@ -118,4 +118,85 @@ class MigrationTest {
             }
         }
     }
+
+    @Test
+    fun `v7 para v8 mantem o historico e nenhum jogo vem zerado`() {
+        helper.createDatabase("migracao8.db", 7).use { db ->
+            db.execSQL("INSERT INTO play_stats(profile_id, game_key, favorite, play_count, last_played_at, play_time_ms) VALUES (1, 'snes/smw', 1, 3, 100, 5000)")
+        }
+        helper.runMigrationsAndValidate("migracao8.db", 8, true, MIGRATION_7_8).use { db ->
+            db.query("SELECT favorite, play_count, play_time_ms, completed_at FROM play_stats").use { c ->
+                c.moveToFirst()
+                assertEquals(1, c.getInt(0))
+                assertEquals(3, c.getInt(1))
+                assertEquals(5000L, c.getLong(2))
+                assertTrue(c.isNull(3))
+            }
+        }
+    }
+
+    @Test
+    fun `v8 para v9 mantem o historico e a primeira vez fica em branco`() {
+        helper.createDatabase("migracao9.db", 8).use { db ->
+            db.execSQL("INSERT INTO play_stats(profile_id, game_key, favorite, play_count, last_played_at, play_time_ms, completed_at) VALUES (1, 'snes/smw', 1, 3, 100, 5000, 200)")
+        }
+        helper.runMigrationsAndValidate("migracao9.db", 9, true, MIGRATION_8_9).use { db ->
+            db.query("SELECT play_count, last_played_at, completed_at, first_played_at FROM play_stats").use { c ->
+                c.moveToFirst()
+                assertEquals(3, c.getInt(0))
+                assertEquals(100L, c.getLong(1))
+                assertEquals(200L, c.getLong(2))
+                assertTrue(c.isNull(3))
+            }
+        }
+    }
+
+    @Test
+    fun `v9 para v10 deixa todos adultos e sem PIN`() {
+        helper.createDatabase("migracao10.db", 9).use { db ->
+            db.execSQL("INSERT INTO profile(id, name, color, created_at, avatar, accent) VALUES (2, 'Ana', 7, 5, 'gato', 'VERDE')")
+        }
+        helper.runMigrationsAndValidate("migracao10.db", 10, true, MIGRATION_9_10).use { db ->
+            db.query("SELECT name, avatar, kind, pin_hash FROM profile WHERE id = 2").use { c ->
+                c.moveToFirst()
+                assertEquals("Ana", c.getString(0))
+                assertEquals("gato", c.getString(1))
+                assertEquals("ADULT", c.getString(2))
+                assertTrue(c.isNull(3))
+            }
+        }
+    }
+
+    @Test
+    fun `v10 para v11 marca os nao identificados para nova leitura`() {
+        helper.createDatabase("migracao11.db", 10).use { db ->
+            val cols = "uri, source, folder_id, file_name, size_bytes, last_modified, title, thumbs, status, romset_status, missing_files, corrupted, added_at"
+            db.execSQL("INSERT INTO game(id, $cols) VALUES (1, 'u1', 'FILE', 1, 'ocarina-redux.7z', 1, 500, 'ocarina-redux', 0, 'UNIDENTIFIED', 'NONE', 0, 0, 1)")
+            db.execSQL("INSERT INTO game(id, $cols) VALUES (2, 'u2', 'FILE', 1, 'smw.sfc', 1, 600, 'Super Mario World', 1, 'IDENTIFIED', 'NONE', 0, 0, 1)")
+        }
+        helper.runMigrationsAndValidate("migracao11.db", 11, true, MIGRATION_10_11).use { db ->
+            db.query("SELECT id, last_modified, based_on, user_match FROM game ORDER BY id").use { c ->
+                c.moveToFirst()
+                assertEquals(-1L, c.getLong(1))
+                assertTrue(c.isNull(2) && c.isNull(3))
+                c.moveToNext()
+                assertEquals(600L, c.getLong(1))
+            }
+        }
+    }
+
+    @Test
+    fun `v11 para v12 abre a nota e a data da ficha vazias`() {
+        helper.createDatabase("migracao12.db", 11).use { db ->
+            val cols = "uri, source, folder_id, file_name, size_bytes, last_modified, title, thumbs, status, romset_status, missing_files, corrupted, added_at"
+            db.execSQL("INSERT INTO game(id, $cols, based_on) VALUES (1, 'u1', 'FILE', 1, 'x.7z', 1, 500, 'X', 0, 'IDENTIFIED', 'NONE', 0, 0, 1, 'Zelda')")
+        }
+        helper.runMigrationsAndValidate("migracao12.db", 12, true, MIGRATION_11_12).use { db ->
+            db.query("SELECT based_on, rating, rating_source, rating_reviews, facts_at FROM game").use { c ->
+                c.moveToFirst()
+                assertEquals("Zelda", c.getString(0))
+                assertTrue((1..4).all { c.isNull(it) })
+            }
+        }
+    }
 }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_cheats">Trucos</string>
+    <plurals name="cheats_on">
+        <item quantity="one">%d activado</item>
+        <item quantity="other">%d activados</item>
+    </plurals>
+    <string name="cheats_intro">Códigos listos para este juego, como vidas infinitas y todas las fases. La lista viene de la base abierta de libretro y se descarga solo ahora, una vez.</string>
+    <string name="cheats_download">Descargar códigos de este juego</string>
+    <string name="cheats_loading">Buscando códigos…</string>
+    <string name="cheats_none">No encontramos códigos para este juego.</string>
+    <string name="cheats_offline">Sin internet ahora. Conéctate e inténtalo de nuevo.</string>
+    <string name="cheats_retry">Buscar de nuevo</string>
+    <string name="cheats_note">Se activa y desactiva al instante. Si el juego se traba o hace cosas raras, desactiva el truco y carga una partida guardada.</string>
+    <string name="cheats_all_off">Desactivar todos</string>
+    <string name="cheats_update">Actualizar la lista</string>
+</resources>

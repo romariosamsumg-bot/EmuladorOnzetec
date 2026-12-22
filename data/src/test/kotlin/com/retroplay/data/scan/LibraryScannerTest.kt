@@ -293,4 +293,66 @@ class LibraryScannerTest {
         assertEquals("mame2000", all.single { it.fileName == "dino.zip" }.coreHint)
         assertTrue(all.all { it.romsetStatus == RomsetStatus.COMPLETE.name })
     }
+
+    @Test
+    fun `ficha completa sai da fila sem precisar de nota`() = runTest {
+        val f = file("Super Nintendo/mario.sfc", CrcForge.fake("smw", 0xB19ED489L))
+        scanner.scan()
+        val id = games().single().id
+        val dao = db.games()
+        db.games().setMatch(id, "Super Mario World", "Super Mario World", "USA", "1990", null, "Plataforma", 1, 1, null)
+        assertEquals(listOf(id), dao.missingFacts(before = 500, limit = 10).map { it.id })
+        dao.markFactsTried(id, 1000)
+        assertTrue(dao.missingFacts(before = 500, limit = 10).isEmpty())
+        assertEquals(listOf(id), dao.missingFacts(before = 2000, limit = 10).map { it.id })
+        dao.fillFacts(id, "2000", "Nintendo", null)
+        assertEquals("1990",games().single().year)
+        assertTrue(dao.missingFacts(before = 2000, limit = 10).isEmpty())
+        org.junit.Assert.assertFalse(com.retroplay.data.library.RoomLibraryRepository.toGame(games().single()).missingFacts)
+    }
+
+    /** Roda a busca de fichas em segundo plano com uma fonte de informações falsa. */
+    private suspend fun runFichas(info: com.retroplay.domain.library.GameInfoSource) {
+        val factory = object : androidx.work.WorkerFactory() {
+            override fun createWorker(appContext: Context, workerClassName: String, workerParameters: androidx.work.WorkerParameters) =
+                com.retroplay.data.info.FichasWorker(appContext, workerParameters, db, info, SystemRegistry)
+        }
+        val worker = androidx.work.testing.TestListenableWorkerBuilder<com.retroplay.data.info.FichasWorker>(context).setWorkerFactory(factory).build()
+        assertEquals(androidx.work.ListenableWorker.Result.success(), worker.doWork())
+    }
+
+    private class FakeInfo(val facts: () -> com.retroplay.domain.library.GameFacts?) : com.retroplay.domain.library.GameInfoSource {
+        var factCalls = 0
+        var summaryCalls = 0
+        override suspend fun summary(title: String, systemName: String): com.retroplay.domain.library.GameSummary? { summaryCalls++; return null }
+        override suspend fun facts(title: String, system: com.retroplay.domain.system.SystemId): com.retroplay.domain.library.GameFacts? { factCalls++; return facts() }
+    }
+
+    @Test
+    fun `fichas em segundo plano completam a desenvolvedora e marcam a tentativa`() = runTest {
+        file("Super Nintendo/mario.sfc", CrcForge.fake("smw", 0xB19ED489L))
+        scanner.scan()
+        db.games().setMatch(games().single().id, "Super Mario World", "Super Mario World", "USA", "1990", null, "Plataforma", 1, 1, null)
+        val info = FakeInfo { com.retroplay.domain.library.GameFacts(null, "Nintendo", null, "Wikidata") }
+        runFichas(info)
+        val g = games().single()
+        assertEquals("Nintendo", g.developer)
+        assertTrue(g.factsAt != null)
+        assertEquals(1, info.factCalls)
+        assertEquals(1, info.summaryCalls)
+    }
+
+    @Test
+    fun `busca que falha marca o jogo e nao repete sem parar`() = runTest {
+        file("Super Nintendo/mario.sfc", CrcForge.fake("smw", 0xB19ED489L))
+        scanner.scan()
+        db.games().setMatch(games().single().id, "Super Mario World", "Super Mario World", "USA", "1990", null, "Plataforma", 1, 1, null)
+        val info = FakeInfo { throw java.io.IOException("sem internet") }
+        runFichas(info)
+        val g = games().single()
+        assertNull(g.developer)
+        assertTrue(g.factsAt != null) // só volta à fila na semana seguinte
+        assertEquals(1, info.factCalls)
+        assertEquals(0, info.summaryCalls)
+    }
 }

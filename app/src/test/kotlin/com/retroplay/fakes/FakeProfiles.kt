@@ -45,7 +45,25 @@ class FakeProfiles(private val settings: SettingsRepository) : ProfileRepository
         if (activeId() == id) switchTo(list.value.first().id)
         return true
     }
-    override suspend fun switchTo(id: Long) = settings.set(AppSettings.ACTIVE_PROFILE, ScopeRef.Global, id.toString())
+    override suspend fun guest(name: String): Profile {
+        list.value.firstOrNull { it.isGuest }?.let { return it }
+        val p = Profile((list.value.maxOf { it.id }) + 1, name, Profile.colorFor(list.value.size), "estrela", "CIANO", kind = com.retroplay.domain.profile.ProfileKind.GUEST)
+        list.value = list.value + p
+        return p
+    }
+    override suspend fun switchTo(id: Long) {
+        settings.set(AppSettings.ACTIVE_PROFILE, ScopeRef.Global, id.toString())
+        list.value = list.value.filter { !it.isGuest || it.id == id }
+    }
+    override suspend fun removeGuests() {
+        val wasGuest = list.value.firstOrNull { it.id == activeId() }?.isGuest == true
+        list.value = list.value.filter { !it.isGuest }
+        if (wasGuest) switchTo(list.value.first().id)
+    }
+    override suspend fun setKind(id: Long, kind: com.retroplay.domain.profile.ProfileKind) {
+        list.value = list.value.map { if (it.id == id) it.copy(kind = kind, pinHash = if (kind == com.retroplay.domain.profile.ProfileKind.ADULT) it.pinHash else null) else it }
+    }
+    override suspend fun setPin(id: Long, pinHash: String?) { list.value = list.value.map { if (it.id == id) it.copy(pinHash = pinHash) else it } }
 }
 
 @Module

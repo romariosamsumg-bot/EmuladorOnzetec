@@ -29,7 +29,6 @@
     <string name="adv_interface_desc">Perfiles, portadas y filas del inicio</string>
     <string name="adv_network_desc">Envío de juegos por la red</string>
     <string name="adv_storage_desc">Espacio usado, copia de seguridad y limpieza</string>
-    <string name="mobile_tab_library_short">Juegos</string>
     <string name="settings_media_desc">Capturas y videos de tus juegos</string>
     <string name="scope_hint_phone">Elige una consola para cambiar solo esa.</string>
 </resources>

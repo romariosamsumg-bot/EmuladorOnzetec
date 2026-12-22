@@ -47,8 +47,8 @@ val signing = releaseSigning()?.also { config ->
 }
 
 // Versão: o CI informa (tag v1.2.3 → "1.2.3"; número da execução → versionCode).
-val appVersionName = providers.environmentVariable("RETROPLAY_VERSION_NAME").orNull?.takeIf { it.isNotBlank() } ?: "1.0.0"
-val appVersionCode = providers.environmentVariable("RETROPLAY_VERSION_CODE").orNull?.toIntOrNull() ?: 1
+val appVersionName = providers.environmentVariable("RETROPLAY_VERSION_NAME").orNull?.takeIf { it.isNotBlank() } ?: "Beta 1.2.93"
+val appVersionCode = providers.environmentVariable("RETROPLAY_VERSION_CODE").orNull?.toIntOrNull() ?: 406
 // Onde o app procura versão nova (version.json do site). Troque pelo seu domínio do Cloudflare.
 val updateUrl = providers.environmentVariable("RETROPLAY_UPDATE_URL").orNull?.takeIf { it.startsWith("https://") }
     ?: "https://onzetecgames.pages.dev/version.json"
@@ -148,10 +148,17 @@ android {
 
     packaging {
         resources.excludes += listOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/LICENSE*", "DebugProbesKt.bin")
+        // Dados de bibliotecas que o app nunca usa (o R8 já tira o código; os arquivos ficavam):
+        // tabelas do algoritmo Picnic do BouncyCastle (~1,2 MB, vem com a pasta da rede/smbj) e
+        // regras fonéticas Beider-Morse do commons-codec (vem com o commons-compress).
+        resources.excludes += listOf("org/bouncycastle/pqc/legacy/picnic/**", "org/apache/commons/codec/language/bm/**")
     }
 }
 
 dependencies {
+    implementation(libs.commons.compress)
+    implementation(libs.xz)
+    implementation(files("libs/libarchive-1.1.7.aar"))
     baselineProfile(project(":baselineprofile"))
     implementation(project(":domain"))
     implementation(project(":core:common"))

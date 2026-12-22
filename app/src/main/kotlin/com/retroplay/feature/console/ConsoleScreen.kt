@@ -248,6 +248,7 @@ fun coreErrorMessage(error: CoreError): Int = when (error) {
     CoreError.SERVER -> R.string.core_error_server
     CoreError.NO_SPACE -> R.string.error_no_space
     CoreError.CORRUPTED -> R.string.core_error_corrupted
+    CoreError.UNTRUSTED -> R.string.core_error_untrusted
     CoreError.UNSUPPORTED_ABI -> R.string.core_error_abi
     CoreError.UNKNOWN -> R.string.core_error_unknown
 }

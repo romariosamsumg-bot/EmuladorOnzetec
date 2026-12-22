@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -52,6 +53,7 @@ import com.retroplay.feature.game.input.MappingCodec
 import com.retroplay.ui.components.rememberInitialFocus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 
 /**
  * Conteúdo do painel direito. Cada linha mostra nome, descrição e valor resolvido
@@ -70,11 +72,11 @@ class SettingsPane(
     private val inGlobal get() = scope.scope == Scope.GLOBAL
     private val currentSystem: GameSystem? get() = system?.let { vm.catalog.byId(it) }
 
-    fun LazyListScope.content(category: SettingsCategory) {
+    fun LazyListScope.content(category: SettingsCategory, more: androidx.compose.runtime.MutableState<Boolean>? = null) {
         when (category) {
             SettingsCategory.VIDEO -> video()
             SettingsCategory.AUDIO -> audio()
-            SettingsCategory.CONTROLS -> controls()
+            SettingsCategory.CONTROLS -> controls(more)
             SettingsCategory.EMULATION -> emulation()
             SettingsCategory.BIOS -> bios()
             SettingsCategory.LIBRARY -> library()
@@ -95,7 +97,9 @@ class SettingsPane(
         when (page) {
             SimplePage.IMAGE_SOUND -> {
                 item(key = "h_image") { Header(stringResource(R.string.simple_h_image)) }
-                choice(AppSettings.SHADER, R.string.set_shader, R.string.set_shader_desc)
+                choice(AppSettings.GRAPHICS, R.string.set_graphics, R.string.set_graphics_desc)
+                bool(AppSettings.TV_ROOM, R.string.set_tv_room, R.string.set_tv_room_desc)
+                choice(AppSettings.TV_POWER_ON, R.string.set_tv_power_on, R.string.set_tv_power_on_desc)
                 choice(AppSettings.ASPECT, R.string.set_aspect, R.string.set_aspect_desc)
                 item(key = "h_sound") { Header(stringResource(R.string.simple_h_sound)) }
                 bool(AppSettings.AUDIO_ENABLED, R.string.set_audio, R.string.set_audio_desc)
@@ -113,15 +117,29 @@ class SettingsPane(
                 choice(AppSettings.TOUCH_DPAD, R.string.set_touch_dpad, R.string.set_touch_dpad_desc)
                 bool(AppSettings.TOUCH_HAPTICS, R.string.set_touch_haptics, R.string.set_touch_haptics_desc)
                 bool(AppSettings.TOUCH_AIM, R.string.set_touch_aim, R.string.set_touch_aim_desc)
+                choice(AppSettings.TOUCH_PRESET, R.string.set_touch_preset, R.string.set_touch_preset_desc)
+                choice(AppSettings.TOUCH_STEER_MODE, R.string.set_steer_mode, R.string.set_steer_mode_desc)
+                choice(AppSettings.TOUCH_STEER, R.string.set_steer, R.string.set_steer_desc)
                 item(key = "h_gamepad") { Header(stringResource(R.string.ctl_gamepad)) }
                 item(key = "gamepads") { Gamepads() }
+                item(key = "pad_center") {
+                    SettingRow("Central de controles", "Teste, ajuste e salve um perfil por gamepad", "", "pad_center") {
+                        openDialog {
+                            com.retroplay.feature.game.input.PadCenter(vm.settings, snap, scope, currentSystem, gameKey, close = closeDialog)
+                        }
+                    }
+                }
                 item(key = "remap") { RemapRow() }
+                if (com.retroplay.BuildConfig.TV_APP) bool(AppSettings.PHONE_PAD, R.string.set_phone_pad, R.string.set_phone_pad_desc)
+                if (com.retroplay.BuildConfig.TV_APP) phonePadQr()
             }
             SimplePage.PLAY -> {
                 bool(AppSettings.AUTO_SAVE, R.string.set_auto_save, R.string.set_auto_save_desc)
                 bool(AppSettings.AUTO_LOAD, R.string.set_auto_load, R.string.set_auto_load_desc)
                 bool(AppSettings.REWIND, R.string.set_rewind, R.string.set_rewind_desc)
+                choice(AppSettings.RUN_AHEAD, R.string.set_run_ahead, R.string.set_run_ahead_desc)
                 choice(AppSettings.FF_SPEED, R.string.set_ff_speed, R.string.set_ff_speed_desc)
+                achievementsRow()
             }
             SimplePage.APPEARANCE -> {
                 choice(AppSettings.LANGUAGE, R.string.set_language, R.string.set_language_desc)
@@ -129,9 +147,11 @@ class SettingsPane(
                 choice(AppSettings.ANIMATIONS, R.string.set_animations, R.string.set_animations_desc)
                 item(key = "feel_h") { Header(stringResource(R.string.feel_header)) }
                 bool(AppSettings.NAV_SOUND, R.string.set_nav_sound, R.string.set_nav_sound_desc)
+                bool(AppSettings.INTRO_SOUND, R.string.set_intro_sound, R.string.set_intro_sound_desc)
                 bool(AppSettings.MUSIC, R.string.set_music, R.string.set_music_desc)
                 choice(AppSettings.MUSIC_VOLUME, R.string.set_music_volume, R.string.set_music_volume_desc)
                 bool(AppSettings.HAPTICS, R.string.set_haptics, R.string.set_haptics_desc)
+                if (com.retroplay.BuildConfig.TV_APP) bool(AppSettings.TV_CONTINUE, R.string.set_tv_continue, R.string.set_tv_continue_desc)
             }
         }
     }
@@ -148,7 +168,10 @@ class SettingsPane(
     // ------------------------------------------------------------------ categorias
 
     private fun LazyListScope.video() {
+        choice(AppSettings.GRAPHICS, R.string.set_graphics, R.string.set_graphics_desc)
         choice(AppSettings.SHADER, R.string.set_shader, R.string.set_shader_desc)
+        bool(AppSettings.TV_ROOM, R.string.set_tv_room, R.string.set_tv_room_desc)
+        if (inGlobal) choice(AppSettings.TV_POWER_ON, R.string.set_tv_power_on, R.string.set_tv_power_on_desc)
         choice(AppSettings.ASPECT, R.string.set_aspect, R.string.set_aspect_desc)
         bool(AppSettings.SHOW_FPS, R.string.set_fps, R.string.set_fps_desc)
         bool(AppSettings.LOW_POWER, R.string.set_low_power, R.string.set_low_power_desc)
@@ -163,13 +186,42 @@ class SettingsPane(
         scopeNote()
     }
 
-    private fun LazyListScope.controls() {
+    private fun LazyListScope.controls(more: androidx.compose.runtime.MutableState<Boolean>?) {
         if (inGlobal) {
             item(key = "gamepads_h") { Header(stringResource(R.string.controls_connected)) }
             item(key = "gamepads") { Gamepads() }
         }
+        item(key = "pad_center") {
+                    SettingRow("Central de controles", "Teste, ajuste e salve um perfil por gamepad", "", "pad_center") {
+                        openDialog {
+                            com.retroplay.feature.game.input.PadCenter(vm.settings, snap, scope, currentSystem, gameKey, close = closeDialog)
+                        }
+                    }
+                }
+        if (more != null) {
+            bool(AppSettings.REMOTE_AS_GAMEPAD, R.string.set_remote, R.string.set_remote_desc)
+            if (com.retroplay.BuildConfig.TV_APP && inGlobal) bool(AppSettings.PHONE_PAD, R.string.set_phone_pad, R.string.set_phone_pad_desc)
+            if (com.retroplay.BuildConfig.TV_APP && inGlobal) phonePadQr()
+            item(key = "advanced_controller") {
+                SettingRow(stringResource(R.string.tv_pad_more), stringResource(R.string.tv_pad_detail),
+                    if (more.value) "−" else "+", "advanced_controller") { more.value = !more.value }
+            }
+            if (!more.value) return
+        }
         item(key = "remap") { RemapRow() }
         item(key = "turbo") { TurboRow() }
+        if (more == null) {
+            bool(AppSettings.REMOTE_AS_GAMEPAD, R.string.set_remote, R.string.set_remote_desc)
+            if (com.retroplay.BuildConfig.TV_APP && inGlobal) bool(AppSettings.PHONE_PAD, R.string.set_phone_pad, R.string.set_phone_pad_desc)
+            if (com.retroplay.BuildConfig.TV_APP && inGlobal) phonePadQr()
+        }
+        bool(AppSettings.ANALOG_TO_DPAD, R.string.set_analog, R.string.set_analog_desc)
+        choice(AppSettings.DEADZONE, R.string.set_deadzone, R.string.set_deadzone_desc)
+        bool(AppSettings.NINTENDO_LAYOUT, R.string.set_nintendo, R.string.set_nintendo_desc)
+        choice(AppSettings.MENU_COMBO, R.string.set_menu_combo, R.string.set_menu_combo_desc)
+        bool(AppSettings.HOTKEYS, R.string.set_hotkeys, R.string.set_hotkeys_desc)
+        choice(AppSettings.HOTKEY_MODIFIER, R.string.set_modifier, R.string.set_modifier_desc)
+        item(key = "touch_adv_h") { Header(stringResource(R.string.simple_h_touch)) }
         choice(AppSettings.TOUCH_PAD, R.string.set_touch_pad, R.string.set_touch_pad_desc)
         choice(AppSettings.TOUCH_PAD_OPACITY, R.string.set_touch_opacity, R.string.set_touch_opacity_desc)
         choice(AppSettings.TOUCH_DPAD, R.string.set_touch_dpad, R.string.set_touch_dpad_desc)
@@ -180,13 +232,26 @@ class SettingsPane(
         }
         touchLayoutRow()
         bool(AppSettings.TOUCH_HAPTICS, R.string.set_touch_haptics, R.string.set_touch_haptics_desc)
-        bool(AppSettings.REMOTE_AS_GAMEPAD, R.string.set_remote, R.string.set_remote_desc)
-        bool(AppSettings.ANALOG_TO_DPAD, R.string.set_analog, R.string.set_analog_desc)
-        choice(AppSettings.DEADZONE, R.string.set_deadzone, R.string.set_deadzone_desc)
-        bool(AppSettings.NINTENDO_LAYOUT, R.string.set_nintendo, R.string.set_nintendo_desc)
-        choice(AppSettings.MENU_COMBO, R.string.set_menu_combo, R.string.set_menu_combo_desc)
-        bool(AppSettings.HOTKEYS, R.string.set_hotkeys, R.string.set_hotkeys_desc)
-        choice(AppSettings.HOTKEY_MODIFIER, R.string.set_modifier, R.string.set_modifier_desc)
+        choice(AppSettings.TOUCH_PRESET, R.string.set_touch_preset, R.string.set_touch_preset_desc)
+        choice(AppSettings.TOUCH_STEER_MODE, R.string.set_steer_mode, R.string.set_steer_mode_desc)
+        choice(AppSettings.TOUCH_STEER, R.string.set_steer, R.string.set_steer_desc)
+        bool(AppSettings.TOUCH_AUTO_GAS, R.string.set_auto_gas, R.string.set_auto_gas_desc)
+        choice(AppSettings.TOUCH_AIM_SENS, R.string.set_aim_sens, R.string.set_aim_sens_desc)
+        choice(AppSettings.TOUCH_AIM_AREA, R.string.set_aim_area, R.string.set_aim_area_desc)
+        choice(AppSettings.TOUCH_AIM_FIRE, R.string.set_aimfire, R.string.set_aimfire_desc)
+        choice(AppSettings.TOUCH_GYRO_AIM, R.string.set_gyro_aim, R.string.set_gyro_aim_desc)
+        choice(AppSettings.TOUCH_GYRO_SENS, R.string.set_gyro_sens, R.string.set_gyro_aim_desc)
+        bool(AppSettings.TOUCH_AIM_INVERT, R.string.set_aim_invert, R.string.set_aim_invert_desc)
+        // Ajustes finos da mira (só aqui no avançado; no simples fica baixa/média/alta).
+        choice(AppSettings.TOUCH_AIM_SENS_X, R.string.set_aim_sens_x, R.string.set_aim_sens_x_desc)
+        choice(AppSettings.TOUCH_AIM_SENS_Y, R.string.set_aim_sens_y, R.string.set_aim_sens_y_desc)
+        choice(AppSettings.TOUCH_AIM_ACCEL, R.string.set_aim_accel, R.string.set_aim_accel_desc)
+        bool(AppSettings.TOUCH_AIM_INVERT_X, R.string.set_aim_invert_x, R.string.set_aim_invert_x_desc)
+        choice(AppSettings.TOUCH_AIM_ANTI_DZ, R.string.set_aim_anti_dz, R.string.set_aim_anti_dz_desc)
+        bool(AppSettings.TOUCH_AUTOFIRE, R.string.set_autofire, R.string.set_autofire_desc)
+        bool(AppSettings.TOUCH_VEHICLE, R.string.set_vehicle, R.string.set_vehicle_desc)
+        bool(AppSettings.TOUCH_SOCCER_SPRINT, R.string.set_soccer_sprint, R.string.set_soccer_sprint_desc)
+        if (inGlobal) bool(AppSettings.TOUCH_LAB, R.string.set_touch_lab, R.string.set_touch_lab_desc)
         scopeNote()
         noteRes(R.string.hotkeys_list, "hotkeys")
         when (system) {
@@ -201,6 +266,9 @@ class SettingsPane(
         choice(AppSettings.FF_SPEED, R.string.set_ff_speed, R.string.set_ff_speed_desc)
         choice(AppSettings.FF_MODE, R.string.set_ff_mode, R.string.set_ff_mode_desc)
         bool(AppSettings.REWIND, R.string.set_rewind, R.string.set_rewind_desc)
+        if (inGlobal || currentSystem?.let { com.retroplay.domain.settings.RunAhead.supports(it.id) } == true) {
+            choice(AppSettings.RUN_AHEAD, R.string.set_run_ahead, R.string.set_run_ahead_desc)
+        }
         if (inGlobal) item(key = AppSettings.REWIND_MB.key) {
             val ram = rememberTotalRam()
             ChoiceRow(AppSettings.REWIND_MB, R.string.set_rewind_mb, stringResource(R.string.set_rewind_mb_desc, ram))
@@ -208,6 +276,7 @@ class SettingsPane(
         if (inGlobal && snap.value(AppSettings.REWIND_MB).toInt() > 32) noteRes(R.string.rewind_ram_warning, "rewind_ram")
         bool(AppSettings.AUTO_SAVE, R.string.set_auto_save, R.string.set_auto_save_desc)
         bool(AppSettings.AUTO_LOAD, R.string.set_auto_load, R.string.set_auto_load_desc)
+        if (inGlobal) achievementsRow()
         choice(AppSettings.SLOTS, R.string.set_slots, R.string.set_slots_desc)
         // Núcleo por console (no Global aparece um por console; nos outros níveis, o do console).
         val systems = if (inGlobal) vm.catalog.all else listOfNotNull(currentSystem)
@@ -237,7 +306,44 @@ class SettingsPane(
                 ConsoleSettings.MD_REGION -> choice(ConsoleSettings.MD_REGION, R.string.set_md_region, R.string.set_md_region_desc)
                 ConsoleSettings.SMS_FM -> bool(ConsoleSettings.SMS_FM, R.string.set_sms_fm, R.string.set_sms_fm_desc)
                 ConsoleSettings.SNES_REDUCE_SLOWDOWN -> bool(ConsoleSettings.SNES_REDUCE_SLOWDOWN, R.string.set_snes_slowdown, R.string.set_snes_slowdown_desc)
+                ConsoleSettings.PS1_PAD -> choice(ConsoleSettings.PS1_PAD, R.string.set_ps1_pad, R.string.set_ps1_pad_desc)
+                ConsoleSettings.PS1_QUALITY -> choice(ConsoleSettings.PS1_QUALITY, R.string.set_ps2_quality, R.string.set_ps2_quality_desc)
+                ConsoleSettings.PSP_QUALITY -> choice(ConsoleSettings.PSP_QUALITY, R.string.set_ps2_quality, R.string.set_ps2_quality_desc)
+                ConsoleSettings.PS2_QUALITY -> choice(ConsoleSettings.PS2_QUALITY, R.string.set_ps2_quality, R.string.set_ps2_quality_desc)
+                ConsoleSettings.PS2_RENDERER -> {
+                    choice(ConsoleSettings.PS2_RENDERER, R.string.set_ps2_renderer, R.string.set_ps2_renderer_desc)
+                    ps2Memories()
+                }
                 else -> Unit
+            }
+        }
+    }
+
+    /** PS2: memória de efeitos (tamanho, apagar) e recomeçar o ajuste que aprende. */
+    private fun LazyListScope.ps2Memories() {
+        item(key = "ps2_effects") {
+            val bytes by vm.ps2Effects.collectAsStateWithLifecycle()
+            val context = LocalContext.current
+            androidx.compose.runtime.LaunchedEffect(Unit) { vm.refreshPs2Effects() }
+            SettingRow(stringResource(R.string.set_ps2_effects), stringResource(R.string.set_ps2_effects_desc), bytes?.let { Formatter.formatShortFileSize(context, it) }, "ps2_effects") { vm.clearPs2Effects() }
+        }
+        item(key = "ps2_learn_reset") {
+            SettingRow(stringResource(R.string.set_ps2_learn_reset), stringResource(R.string.set_ps2_learn_reset_desc), null, "ps2_learn_reset") { vm.forgetPs2Learning() }
+        }
+    }
+
+    /** TV: QR para o celular conectar como controle (e o endereço, para digitar). */
+    private fun LazyListScope.phonePadQr() {
+        item(key = "phone_pad_qr") {
+            val context = LocalContext.current
+            val title = stringResource(R.string.rp_qr_title)
+            SettingRow(title, stringResource(R.string.rp_qr_desc), null, "phone_pad_qr") {
+                val address = com.retroplay.feature.remotepad.RemotePadTv.address()
+                val link = com.retroplay.feature.remotepad.RemotePadTv.link(context)
+                openDialog {
+                    if (address == null || link == null) TextDialog(title, stringResource(R.string.rp_qr_no_network), closeDialog)
+                    else PhonePadQrDialog(title, link, address, closeDialog)
+                }
             }
         }
     }
@@ -342,9 +448,11 @@ class SettingsPane(
         choice(AppSettings.THEME, R.string.set_theme, R.string.set_theme_desc)
         choice(AppSettings.ANIMATIONS, R.string.set_animations, R.string.set_animations_desc)
         bool(AppSettings.HERO_ANIMATED, R.string.set_hero, R.string.set_hero_desc)
+        if (com.retroplay.BuildConfig.TV_APP) bool(AppSettings.TV_CONTINUE, R.string.set_tv_continue, R.string.set_tv_continue_desc)
         item(key = "feel_h") { Header(stringResource(R.string.feel_header)) }
         bool(AppSettings.NAV_SOUND, R.string.set_nav_sound, R.string.set_nav_sound_desc)
         choice(AppSettings.UI_VOLUME, R.string.set_ui_volume, R.string.set_ui_volume_desc)
+        bool(AppSettings.INTRO_SOUND, R.string.set_intro_sound, R.string.set_intro_sound_desc)
         bool(AppSettings.MUSIC, R.string.set_music, R.string.set_music_desc)
         choice(AppSettings.MUSIC_VOLUME, R.string.set_music_volume, R.string.set_music_volume_desc)
         bool(AppSettings.HAPTICS, R.string.set_haptics, R.string.set_haptics_desc)
@@ -362,6 +470,20 @@ class SettingsPane(
                         vm.setAt(AppSettings.HIDDEN_ROWS, ScopeRef.Global, h.sortedBy { HomeRowGroups.DEFAULT_ORDER.indexOf(it) }.joinToString(","))
                     }, onDismiss = closeDialog)
                 }
+            }
+        }
+    }
+
+    /** Conquistas do RetroAchievements (a conta vale para o aparelho todo). */
+    private fun LazyListScope.achievementsRow() {
+        item(key = "retroachievements") {
+            val account by vm.achievements.collectAsState()
+            LaunchedEffect(Unit) { vm.loadAchievements() }
+            SettingRow(
+                stringResource(R.string.ra_title), stringResource(R.string.ra_desc),
+                account?.user ?: stringResource(R.string.ra_not_connected), "retroachievements",
+            ) {
+                openDialog { AchievementsDialog(vm, onDismiss = closeDialog) }
             }
         }
     }
@@ -446,28 +568,27 @@ class SettingsPane(
         }
     }
 
+    /** Ação da área Família: pede o PIN do responsável uma vez por visita às Configurações. */
+    private fun guarded(action: () -> Unit) {
+        if (vm.familyUnlocked || !vm.family.hasPin) return action()
+        openDialog {
+            com.retroplay.feature.family.FamilyPinDialog(
+                onOk = { vm.familyUnlocked = true; closeDialog(); action() },
+                onDismiss = closeDialog,
+            )
+        }
+    }
+
     private fun LazyListScope.parental() {
         item(key = "pin") {
-            val pin = snap.value(AppSettings.PARENTAL_PIN)
-            val enter = stringResource(R.string.pin_enter)
-            val newPin = stringResource(R.string.pin_new)
-            val remove = stringResource(R.string.pin_remove)
-            fun askNew() = openDialog {
-                PinDialog(
-                    newPin,
-                    onSubmit = { vm.setAt(AppSettings.PARENTAL_PIN, ScopeRef.Global, it); vm.message(R.string.pin_saved); closeDialog(); true },
-                    onDismiss = closeDialog,
-                    extraAction = if (pin.isNotEmpty()) remove to {
-                        vm.setAt(AppSettings.PARENTAL_PIN, ScopeRef.Global, null)
-                        vm.setAt(AppSettings.PARENTAL_SETTINGS, ScopeRef.Global, null)
-                        vm.setAt(AppSettings.PARENTAL_DELETE, ScopeRef.Global, null)
-                        vm.message(R.string.pin_removed); closeDialog()
-                    } else null,
-                )
-            }
-            SettingRow(stringResource(R.string.set_pin), stringResource(R.string.set_pin_desc), stringResource(if (pin.isEmpty()) R.string.pin_not_set else R.string.pin_is_set), "parental_pin") {
-                // Trocar um PIN existente pede o PIN atual primeiro.
-                if (pin.isEmpty()) askNew() else openDialog { PinDialog(enter, onSubmit = { ok -> (ok == pin).also { if (it) askNew() } }, onDismiss = closeDialog) }
+            val hasPin = snap.value(AppSettings.PARENTAL_PIN).isNotEmpty()
+            SettingRow(stringResource(R.string.set_pin), stringResource(R.string.set_pin_desc), stringResource(if (hasPin) R.string.pin_is_set else R.string.pin_not_set), "parental_pin") {
+                if (!hasPin) {
+                    openDialog { com.retroplay.feature.family.NewFamilyPinDialog { saved -> closeDialog(); if (saved) { vm.familyUnlocked = true; vm.message(R.string.pin_saved) } } }
+                } else {
+                    // Trocar ou tirar um PIN existente pede o PIN atual primeiro.
+                    guarded { openDialog { PinOptions() } }
+                }
             }
         }
         listOf(
@@ -476,11 +597,83 @@ class SettingsPane(
         ).forEach { (def, title, desc) ->
             item(key = def.key) {
                 val on = snap.value(def)
-                SettingRow(stringResource(title), stringResource(desc), onOff(on), "set_${def.key}") {
+                SettingRow(stringResource(title), stringResource(desc), onOff(on), "set_${def.key}", switch = on) {
                     if (snap.value(AppSettings.PARENTAL_PIN).isEmpty()) vm.message(R.string.pin_required_first)
-                    else vm.setAt(def, ScopeRef.Global, !on)
+                    else guarded { vm.setAt(def, ScopeRef.Global, !on) }
                 }
             }
+        }
+        item(key = "family_h") { Header(stringResource(R.string.family_profiles_header)) }
+        item(key = "family_note") { NoteText(stringResource(R.string.family_profiles_hint), "family") }
+        item(key = "family_profiles") {
+            val profiles by vm.profiles.collectAsStateWithLifecycle()
+            androidx.compose.foundation.layout.Column {
+                profiles.filter { !it.isGuest }.forEach { p ->
+                    val kind = stringResource(com.retroplay.feature.family.kindLabel(p.kind))
+                    SettingRow(p.name, null, if (p.hasPin) stringResource(R.string.family_with_pin, kind) else kind, "family_profile_${p.id}") {
+                        if (snap.value(AppSettings.PARENTAL_PIN).isEmpty()) vm.message(R.string.family_needs_responsible_pin)
+                        else guarded { openDialog { ProfileFamily(p.id) } }
+                    }
+                }
+            }
+        }
+    }
+
+    /** PIN do responsável já definido: trocar, novo código de recuperação ou tirar. */
+    @Composable
+    private fun PinOptions() {
+        var step by remember { mutableStateOf(0) }
+        var code by remember { mutableStateOf<String?>(null) }
+        val scope = androidx.compose.runtime.rememberCoroutineScope()
+        when (step) {
+            1 -> com.retroplay.feature.family.NewFamilyPinDialog { saved -> closeDialog(); if (saved) vm.message(R.string.pin_saved) }
+            2 -> code?.let { com.retroplay.feature.family.RecoveryCodeDialog(it, onDone = closeDialog) }
+            else -> {
+                val first = rememberInitialFocus()
+                SettingsDialog("pin_options", stringResource(R.string.family_pin_options), closeDialog) {
+                    item { DialogOption(stringResource(R.string.family_pin_change), "pin_change", modifier = Modifier.focusRequester(first)) { step = 1 } }
+                    item {
+                        DialogOption(stringResource(R.string.family_recovery_new), "pin_new_recovery") {
+                            scope.launch { code = vm.family.newRecoveryCode(); step = 2 }
+                        }
+                    }
+                    item { DialogOption(stringResource(R.string.pin_remove), "pin_remove") { closeDialog(); vm.removeFamilyPin() } }
+                }
+            }
+        }
+    }
+
+    /** Tipo (adulto/criança) e PIN de um perfil. */
+    @Composable
+    private fun ProfileFamily(id: Long) {
+        val profiles by vm.profiles.collectAsStateWithLifecycle()
+        val p = profiles.firstOrNull { it.id == id } ?: return
+        var newPin by remember { mutableStateOf(false) }
+        if (newPin) {
+            PinDialog(
+                stringResource(R.string.family_profile_pin_new, p.name),
+                onSubmit = { pin -> vm.setProfilePin(p, pin); newPin = false; true },
+                onDismiss = { newPin = false },
+            )
+            return
+        }
+        val first = rememberInitialFocus()
+        SettingsDialog("family_profile_dialog", p.name, closeDialog, stringResource(R.string.family_profile_dialog_desc)) {
+            listOf(com.retroplay.domain.profile.ProfileKind.ADULT, com.retroplay.domain.profile.ProfileKind.CHILD).forEach { k ->
+                item(key = k.name) {
+                    DialogOption(
+                        stringResource(com.retroplay.feature.family.kindLabel(k)), "kind_${k.name}", selected = p.kind == k,
+                        modifier = if (p.kind == k) Modifier.focusRequester(first) else Modifier,
+                    ) { if (p.kind != k) vm.setProfileKind(p, k) }
+                }
+            }
+            if (p.kind == com.retroplay.domain.profile.ProfileKind.ADULT) {
+                item(key = "pin") {
+                    DialogOption(stringResource(if (p.hasPin) R.string.family_profile_pin_change else R.string.family_profile_pin_set), "family_profile_pin") { newPin = true }
+                }
+                if (p.hasPin) item(key = "pin_off") { DialogOption(stringResource(R.string.family_profile_pin_remove), "family_profile_pin_off") { vm.setProfilePin(p, null) } }
+            }
+            item(key = "done") { DialogOption(stringResource(R.string.done), "family_profile_done", onClick = closeDialog) }
         }
     }
 
@@ -492,7 +685,9 @@ class SettingsPane(
             val ram = rememberTotalRam()
             androidx.compose.foundation.layout.Column {
                 val first = rememberInitialFocus(false)
-                SettingRow(stringResource(R.string.about_version), null, version, "about_version", Modifier.focusRequester(first)) {}
+                // TV: o crédito saiu do menu lateral e fica aqui, junto da versão.
+                val credit = if (com.retroplay.BuildConfig.TV_APP) stringResource(R.string.made_by) else null
+                SettingRow(stringResource(R.string.about_version), credit, version, "about_version", Modifier.focusRequester(first)) {}
                 SettingRow(stringResource(R.string.about_abi), null, abi ?: stringResource(R.string.abi_unknown), "about_abi") {}
                 SettingRow(stringResource(R.string.about_device), null, "${Build.MANUFACTURER} ${Build.MODEL}", "about_device") {}
                 SettingRow(stringResource(R.string.about_android), null, "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})", "about_android") {}
@@ -575,7 +770,7 @@ class SettingsPane(
 
     private fun LazyListScope.scopeNote() {
         when (scope.scope) {
-            Scope.GLOBAL -> Unit
+            Scope.GLOBAL, Scope.PROFILE -> Unit
             Scope.SYSTEM -> noteRes(R.string.only_global_note, "scope")
             Scope.GAME -> noteRes(R.string.game_settings_note, "scope")
         }
@@ -622,7 +817,9 @@ class SettingsPane(
                 val stick = system?.let { com.retroplay.feature.game.touch.PadSkins.forSystem(it)?.stick } == true
                 ChoiceDialog(
                     title = title,
-                    options = def.options.map { it to (labels[it] ?: it) },
+                    options = def.options.filter { def != ConsoleSettings.PS2_QUALITY ||
+                        it in com.retroplay.domain.settings.Ps2Tuning.modes || it == resolved.value
+                    }.map { it to (labels[it] ?: it) },
                     selected = if (inheritedLabel != null) snap.get(def, scope) else resolved.value,
                     inheritedLabel = inheritedLabel,
                     onPick = { vm.set(def, it); closeDialog() },
@@ -672,12 +869,12 @@ class SettingsPane(
     private fun RemapRow() {
         val resolved = snap.resolve(AppSettings.MAPPING, system, gameKey)
         val custom = MappingCodec.decode(resolved.value)
-        val title = stringResource(R.string.set_remap)
+        val title = "Mapa compartilhado"
         val target = vm.game.value?.title ?: currentSystem?.displayName ?: stringResource(R.string.remap_all_systems)
         val start = stringResource(R.string.remap_start)
         val reset = stringResource(R.string.remap_reset)
         SettingRow(
-            title, stringResource(R.string.set_remap_desc),
+            title, "Ajuste antigo para controles sem perfil individual.",
             if (custom.isEmpty()) stringResource(R.string.value_default) else stringResource(R.string.remap_custom, custom.size),
             "remap", badge = overrideBadge(scope.scope, resolved.source, true),
         ) {
@@ -779,14 +976,14 @@ class SettingsPane(
 
     /** Núcleos cujas opções aparecem neste nível. */
     private fun coreOptionCores(): List<CoreDescriptor> = when (scope.scope) {
-        Scope.GLOBAL -> vm.allCores
+        Scope.GLOBAL, Scope.PROFILE -> vm.allCores
         Scope.SYSTEM -> currentSystem?.cores.orEmpty()
         Scope.GAME -> listOfNotNull(currentSystem?.let { sys -> sys.cores.firstOrNull { it.id == snap.value(AppSettings.CORE, sys.id, gameKey) } ?: sys.defaultCore })
     }
 
     /** Níveis consultados, do mais específico ao global. */
     private fun chain(): List<ScopeRef> = when (scope.scope) {
-        Scope.GLOBAL -> listOf(ScopeRef.Global)
+        Scope.GLOBAL, Scope.PROFILE -> listOf(ScopeRef.Global)
         Scope.SYSTEM -> listOf(scope, ScopeRef.Global)
         Scope.GAME -> listOfNotNull(scope, system?.let { ScopeRef.system(it) }, ScopeRef.Global)
     }
@@ -907,7 +1104,7 @@ class SettingsPane(
         var offsets by remember(systemId) { mutableStateOf(com.retroplay.feature.game.touch.PadLayoutCodec.decode(saved)) }
         val style = com.retroplay.feature.game.touch.PadStyle.of(snap.value(AppSettings.TOUCH_STYLE))
         val look = com.retroplay.feature.game.touch.PadLook(
-            if (style == com.retroplay.feature.game.touch.PadStyle.CLASSIC) com.retroplay.feature.game.touch.PadSkins.forSystem(systemId) else null,
+            com.retroplay.feature.game.touch.PadSkins.of(style, systemId),
             snap.value(AppSettings.TOUCH_PAD_OPACITY).toInt() / 100f,
             MaterialTheme.colorScheme.primary,
         )
@@ -980,7 +1177,20 @@ class SettingsPane(
         val profiles by vm.profiles.collectAsStateWithLifecycle()
         val active by vm.activeProfile.collectAsStateWithLifecycle()
         var step by remember { mutableStateOf(ProfileStep.LIST) }
+        /** Perfil com PIN escolhido: espera o PIN antes de trocar. */
+        var pinFor by remember { mutableStateOf<com.retroplay.domain.profile.Profile?>(null) }
+        /** Criar/apagar perfil com PIN do responsável: espera o PIN. */
+        var guardedStep by remember { mutableStateOf<ProfileStep?>(null) }
         val current = active ?: return
+        pinFor?.let { p ->
+            com.retroplay.feature.family.FamilyPinDialog(onOk = { pinFor = null; vm.switchProfile(p.id) }, onDismiss = { pinFor = null }, profile = p)
+            return
+        }
+        guardedStep?.let { next ->
+            com.retroplay.feature.family.FamilyPinDialog(onOk = { guardedStep = null; vm.familyUnlocked = true; step = next }, onDismiss = { guardedStep = null })
+            return
+        }
+        fun responsible(next: ProfileStep) { if (vm.family.hasPin && !vm.familyUnlocked) guardedStep = next else step = next }
         when (step) {
             ProfileStep.NEW -> ProfileEditorDialog(editActive = false) { step = ProfileStep.LIST }
             ProfileStep.EDIT -> ProfileEditorDialog(editActive = true) { step = ProfileStep.LIST }
@@ -994,13 +1204,13 @@ class SettingsPane(
                     profiles.forEach { p ->
                         item(key = "p${p.id}") {
                             DialogOption(p.name, "profile_${p.id}", selected = p.id == current.id, modifier = if (p.id == current.id) Modifier.focusRequester(first) else Modifier) {
-                                vm.switchProfile(p.id)
+                                if (p.hasPin && p.id != current.id) pinFor = p else vm.switchProfile(p.id)
                             }
                         }
                     }
-                    item(key = "new") { DialogOption(stringResource(R.string.profile_new), "profile_new") { step = ProfileStep.NEW } }
+                    item(key = "new") { DialogOption(stringResource(R.string.profile_new), "profile_new") { responsible(ProfileStep.NEW) } }
                     item(key = "edit") { DialogOption(stringResource(R.string.profile_edit_row), "profile_edit") { step = ProfileStep.EDIT } }
-                    if (profiles.size > 1) item(key = "delete") { DialogOption(stringResource(R.string.profile_delete), "profile_delete") { step = ProfileStep.DELETE } }
+                    if (profiles.size > 1) item(key = "delete") { DialogOption(stringResource(R.string.profile_delete), "profile_delete") { responsible(ProfileStep.DELETE) } }
                 }
             }
         }
@@ -1012,12 +1222,9 @@ class SettingsPane(
     private fun DuplicatesHost() {
         val dups by vm.duplicates.collectAsStateWithLifecycle()
         var pendingDelete by remember { mutableStateOf<Game?>(null) }
-        val pin = snap.value(AppSettings.PARENTAL_PIN)
-        val needsPin = pin.isNotEmpty() && snap.value(AppSettings.PARENTAL_DELETE)
+        val needsPin = snap.value(AppSettings.PARENTAL_PIN).isNotEmpty() && snap.value(AppSettings.PARENTAL_DELETE)
         pendingDelete?.let { game ->
-            PinDialog(stringResource(R.string.pin_enter), onSubmit = { ok ->
-                (ok == pin).also { if (it) { vm.deleteGame(game); pendingDelete = null } }
-            }, onDismiss = { pendingDelete = null })
+            com.retroplay.feature.family.FamilyPinDialog(onOk = { vm.deleteGame(game); pendingDelete = null }, onDismiss = { pendingDelete = null })
             return
         }
         val first = rememberInitialFocus()
@@ -1114,11 +1321,21 @@ private fun listGamepads(): List<GamepadInfo> = InputDevice.getDeviceIds().toLis
 /** Explicação de cada opção (por enquanto, os tipos de direcional na tela). */
 @Composable
 fun optionDetails(def: SettingDef.Choice): Map<String, String> = when (def) {
+    ConsoleSettings.PS2_QUALITY, ConsoleSettings.PS1_QUALITY, ConsoleSettings.PSP_QUALITY ->
+        qualityHints(def).mapValues { stringResource(it.value) }
     AppSettings.TOUCH_DPAD -> mapOf(
         "auto" to R.string.dpad_auto_desc, "cross" to R.string.dpad_cross_desc, "cross4" to R.string.dpad_cross4_desc,
         "arcade" to R.string.dpad_arcade_desc, "analog" to R.string.dpad_analog_desc, "floating" to R.string.dpad_floating_desc,
         "arrows" to R.string.dpad_arrows_desc, "numpad" to R.string.dpad_numpad_desc, "disc" to R.string.dpad_disc_desc,
         "swipe" to R.string.dpad_swipe_desc, "tilt" to R.string.dpad_tilt_desc,
+    ).mapValues { stringResource(it.value) }
+    AppSettings.GRAPHICS -> mapOf(
+        "auto" to R.string.graphics_auto_desc, "original" to R.string.graphics_original_desc, "sharp" to R.string.graphics_sharp_desc_all,
+        "hd" to R.string.graphics_hd_desc_all, "retro" to R.string.graphics_retro_desc,
+    ).mapValues { stringResource(it.value) }
+    AppSettings.TOUCH_PRESET -> mapOf(
+        "auto" to R.string.preset_auto_desc, "classic" to R.string.preset_classic_desc, "racing" to R.string.preset_racing_desc,
+        "shooter" to R.string.preset_shooter_desc, "soccer" to R.string.preset_soccer_desc,
     ).mapValues { stringResource(it.value) }
     else -> emptyMap()
 }
@@ -1126,9 +1343,12 @@ fun optionDetails(def: SettingDef.Choice): Map<String, String> = when (def) {
 @Composable
 fun optionLabels(def: SettingDef.Choice): Map<String, String> {
     val res: (String) -> Int? = when (def) {
-        AppSettings.SHADER -> { v -> mapOf("none" to R.string.shader_none, "crt" to R.string.shader_crt, "lcd" to R.string.shader_lcd, "sharp" to R.string.shader_sharp, "smooth" to R.string.shader_smooth)[v] }
+        AppSettings.GRAPHICS -> { v -> mapOf("auto" to R.string.graphics_auto, "original" to R.string.graphics_original, "sharp" to R.string.graphics_sharp, "hd" to R.string.graphics_hd, "retro" to R.string.graphics_retro)[v] }
+        AppSettings.TV_POWER_ON -> { v -> mapOf("retro" to R.string.tvpower_retro, "always" to R.string.tvpower_always, "off" to R.string.tvpower_off)[v] }
+        AppSettings.SHADER -> { v -> mapOf("auto" to R.string.shader_auto, "none" to R.string.shader_none, "crt" to R.string.shader_crt, "tv" to R.string.shader_tv, "lcd" to R.string.shader_lcd, "sharp" to R.string.shader_sharp, "smooth" to R.string.shader_smooth)[v] }
         AppSettings.ASPECT -> { v -> com.retroplay.feature.game.session.AspectChoice.of(v).label }
         AppSettings.AUDIO_LATENCY -> { v -> if (v == "low") R.string.latency_low else R.string.latency_normal }
+        AppSettings.RUN_AHEAD -> { v -> mapOf("off" to R.string.run_ahead_off, "1" to R.string.run_ahead_1, "2" to R.string.run_ahead_2)[v] }
         AppSettings.HOTKEY_MODIFIER -> { v -> if (v == "l3") R.string.mod_l3 else R.string.mod_select }
         AppSettings.MENU_COMBO -> { v -> mapOf("start_select" to R.string.combo_start_select, "l3_r3" to R.string.combo_l3_r3, "l1_r1_start" to R.string.combo_l1_r1_start, "off" to R.string.combo_off)[v] }
         AppSettings.FF_MODE -> { v -> if (v == "hold") R.string.ff_hold else R.string.ff_toggle }
@@ -1140,7 +1360,10 @@ fun optionLabels(def: SettingDef.Choice): Map<String, String> {
         AppSettings.LANGUAGE -> { v -> if (v == "system") R.string.lang_system else null }
         ConsoleSettings.NEOGEO_MODE -> { v -> mapOf("mvs" to R.string.neogeo_mode_mvs, "aes" to R.string.neogeo_mode_aes, "unibios" to R.string.neogeo_mode_unibios)[v] }
         ConsoleSettings.MD_PAD -> { v -> if (v == "3") R.string.md_pad_3 else R.string.md_pad_6 }
-        AppSettings.TOUCH_STYLE -> { v -> if (v == "minimal") R.string.touch_style_minimal else R.string.touch_style_classic }
+        ConsoleSettings.PS1_PAD -> { v -> if (v == "standard") R.string.ps1_pad_standard else R.string.ps1_pad_dualshock }
+        ConsoleSettings.PS2_QUALITY, ConsoleSettings.PSP_QUALITY, ConsoleSettings.PS1_QUALITY -> { v -> qualityNames[v] }
+        ConsoleSettings.PS2_RENDERER -> { v -> mapOf("auto" to R.string.ps2_renderer_auto, "vulkan" to R.string.ps2_renderer_vulkan, "opengl" to R.string.ps2_renderer_opengl)[v] }
+        AppSettings.TOUCH_STYLE -> { v -> when (v) { "minimal" -> R.string.touch_style_minimal; "onzetec" -> R.string.touch_style_onzetec; else -> R.string.touch_style_classic } }
         AppSettings.TOUCH_DPAD -> { v ->
             mapOf(
                 "auto" to R.string.dpad_auto, "cross" to R.string.dpad_cross, "cross4" to R.string.dpad_cross4,
@@ -1150,6 +1373,14 @@ fun optionLabels(def: SettingDef.Choice): Map<String, String> {
             )[v]
         }
         AppSettings.TOUCH_PAD -> { v -> mapOf("auto" to R.string.touch_auto, "always" to R.string.touch_always, "never" to R.string.touch_never)[v] }
+        AppSettings.TOUCH_PRESET -> { v -> mapOf("auto" to R.string.preset_auto, "classic" to R.string.preset_classic, "racing" to R.string.preset_racing, "shooter" to R.string.preset_shooter, "soccer" to R.string.preset_soccer)[v] }
+        AppSettings.TOUCH_STEER_MODE -> { v -> if (v == "tilt") R.string.steer_tilt else R.string.steer_slide }
+        AppSettings.TOUCH_GYRO_AIM -> { v -> mapOf("off" to R.string.gyro_off, "fire" to R.string.gyro_fire, "touch" to R.string.gyro_touch, "continuous" to R.string.gyro_continuous, "always" to R.string.gyro_always)[v] }
+        AppSettings.TOUCH_AIM_AREA -> { v -> mapOf("touchpad" to R.string.aim_area_touchpad, "stick" to R.string.aim_area_stick, "off" to R.string.aim_area_off)[v] }
+        AppSettings.TOUCH_AIM_FIRE -> { v -> mapOf("off" to R.string.aimfire_off, "auto" to R.string.aimfire_auto, "tap" to R.string.aimfire_tap)[v] }
+        AppSettings.TOUCH_STEER, AppSettings.TOUCH_AIM_SENS, AppSettings.TOUCH_GYRO_SENS -> { v -> mapOf("low" to R.string.sens_low, "medium" to R.string.sens_medium, "high" to R.string.sens_high, "fast" to R.string.sens_fast, "extra" to R.string.sens_extra, "turbo" to R.string.sens_turbo, "max" to R.string.sens_max)[v] }
+        AppSettings.TOUCH_AIM_ACCEL -> { v -> mapOf("off" to R.string.aim_accel_off, "low" to R.string.aim_accel_low, "high" to R.string.aim_accel_high)[v] }
+        AppSettings.TOUCH_AIM_ANTI_DZ -> { v -> if (v == "0") R.string.aim_anti_dz_off else null }
         ConsoleSettings.MD_REGION -> { v -> mapOf("auto" to R.string.region_auto, "ntsc-u" to R.string.region_ntsc_u, "ntsc-j" to R.string.region_ntsc_j, "pal" to R.string.region_pal)[v] }
         else -> { _ -> null }
     }
@@ -1157,7 +1388,8 @@ fun optionLabels(def: SettingDef.Choice): Map<String, String> {
         res(v)?.let { stringResource(it) } ?: when (def) {
             AppSettings.FF_SPEED -> "${v}x"
             AppSettings.REWIND_MB -> "$v MB"
-            AppSettings.DEADZONE, AppSettings.TOUCH_PAD_OPACITY, AppSettings.TOUCH_SIZE, AppSettings.UI_VOLUME, AppSettings.MUSIC_VOLUME -> "$v%"
+            AppSettings.DEADZONE, AppSettings.TOUCH_PAD_OPACITY, AppSettings.TOUCH_SIZE, AppSettings.UI_VOLUME, AppSettings.MUSIC_VOLUME,
+            AppSettings.TOUCH_AIM_SENS_X, AppSettings.TOUCH_AIM_SENS_Y, AppSettings.TOUCH_AIM_ANTI_DZ -> "$v%"
             AppSettings.LANGUAGE -> LANGUAGE_NAMES[v] ?: v
             else -> v
         }
@@ -1170,6 +1402,7 @@ val LANGUAGE_NAMES = mapOf("pt-BR" to "Português (Brasil)", "en" to "English", 
 const val OPEN_SOURCE_LICENSES = """Onzetec Games — GPL-3.0
 
 LibretroDroid (Filippo Scognamiglio) — GPL-3.0
+rcheevos (conquistas do RetroAchievements) — MIT
 Núcleos libretro (baixados sob demanda):
 • Snes9x 2010 — licença não comercial do Snes9x
 • Snes9x — licença não comercial do Snes9x
@@ -1201,3 +1434,19 @@ enum class SimplePage(val title: Int) {
     PLAY(R.string.simple_play),
     APPEARANCE(R.string.simple_appearance),
 }
+
+
+internal val qualityNames = mapOf(
+    "auto" to R.string.ps2_quality_auto, "original" to R.string.ps2_original,
+    "enhanced" to R.string.ps2_enhanced, "maximum" to R.string.quality_max,
+    "light" to R.string.ps2_quality_light, "balanced" to R.string.ps2_quality_balanced,
+    "beautiful" to R.string.ps2_quality_beautiful,
+)
+
+internal fun qualityHints(def: SettingDef.Choice) = mapOf(
+    "auto" to if (def == ConsoleSettings.PS2_QUALITY) R.string.ps2_auto_hint else R.string.quality_auto_hint,
+    "original" to R.string.ps2_original_hint,
+    "enhanced" to if (def == ConsoleSettings.PSP_QUALITY) R.string.psp_high_hint else R.string.ps2_enhanced_hint,
+    "maximum" to if (def == ConsoleSettings.PS1_QUALITY) R.string.ps1_max_hint else R.string.quality_max_hint,
+    "light" to if (def == ConsoleSettings.PS2_QUALITY) R.string.ps2_light_hint else R.string.quality_light_hint,
+).filterKeys { it in def.options }

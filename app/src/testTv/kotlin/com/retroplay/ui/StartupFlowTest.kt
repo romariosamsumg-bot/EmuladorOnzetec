@@ -178,18 +178,39 @@ class StartupPickTest : StartupTestBase() {
         waitFor("screen_welcome")
         waitFor("screen_home")
         compose.waitUntil(5_000) { runBlocking { profiles.activeId() } == 2L }
-        // Menu lateral: o perfil fica acima do Início; abre "Quem vai jogar?".
+        // Menu lateral: o perfil fica acima do Início; abre "Meu perfil", e dele "Quem vai jogar?".
         compose.waitUntil(5_000) { compose.onAllNodes(isFocused()).fetchSemanticsNodes().isNotEmpty() }
         press(Key.DirectionLeft)
         node("nav_home").assertIsFocused()
+        press(Key.DirectionUp) // Buscar
         press(Key.DirectionUp)
         node("nav_profile").assertIsFocused()
         screenshot("04_menu_perfil")
+        press(Key.DirectionCenter)
+        waitFor("screen_my_profile")
+        node("my_profile_name").assertExists()
+        node("stat_time").assertExists()
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("my_profile_switch") and isFocused(), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        screenshot("06_meu_perfil")
         press(Key.DirectionCenter)
         waitFor("screen_profiles")
         // Voltar (sem escolher) retorna ao app.
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         waitFor("screen_home")
+    }
+
+    @Test
+    fun convidado_entra_pelo_quem_vai_jogar() {
+        waitFor("screen_profiles")
+        node("profile_guest").assertExists()
+        // Pai, Ana, Novo perfil, Convidado.
+        press(Key.DirectionRight, 3)
+        node("profile_guest").assertIsFocused()
+        press(Key.DirectionCenter)
+        waitFor("screen_home")
+        compose.waitUntil(5_000) { runBlocking { profiles.activeId() } == 3L }
+        val guest = runBlocking { profiles.profiles.first() }.single { it.id == 3L }
+        assertEquals(com.retroplay.domain.profile.ProfileKind.GUEST, guest.kind)
     }
 
     companion object {
@@ -199,6 +220,63 @@ class StartupPickTest : StartupTestBase() {
             FakeProfiles.initial = listOf(
                 Profile(1, "Pai", 0, avatar = "coroa", accent = "CIANO"),
                 Profile(2, "Ana", 0, avatar = "gato", accent = "CORAL"),
+            )
+        }
+
+        @JvmStatic @AfterClass
+        fun after() {
+            TestStartup.options = TESTS
+            FakeProfiles.initial = FakeProfiles.DEFAULT
+        }
+    }
+}
+
+/** Perfil adulto com PIN: cadeado no cartão e o PIN pedido antes de entrar. */
+@HiltAndroidTest
+@RunWith(AndroidJUnit4::class)
+@Config(application = HiltTestApplication::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class StartupPinTest : StartupTestBase() {
+
+    @get:Rule(order = 0)
+    val hiltRule = HiltAndroidRule(this)
+
+    @get:Rule(order = 1)
+    override val compose = createAndroidComposeRule<MainActivity>()
+
+    @Inject lateinit var profiles: ProfileRepository
+
+    @Before
+    fun setUp() = hiltRule.inject()
+
+    @Test
+    fun perfil_com_pin_pede_o_pin_antes_de_entrar() {
+        waitFor("screen_profiles")
+        node("profile_lock_2").assertExists()
+        press(Key.DirectionRight)
+        node("profile_2").assertIsFocused()
+        press(Key.DirectionCenter)
+        waitFor("pin_dialog")
+        node("pin_hint").assertExists()
+        screenshot("05_perfil_com_pin")
+        // PIN errado: continua aqui.
+        press(Key.DirectionCenter, 4)
+        node("pin_error").assertExists()
+        assertEquals(1L, runBlocking { profiles.activeId() })
+        // 2 2 2 2: entra.
+        press(Key.DirectionRight)
+        press(Key.DirectionCenter, 4)
+        waitFor("screen_home")
+        compose.waitUntil(5_000) { runBlocking { profiles.activeId() } == 2L }
+    }
+
+    companion object {
+        @JvmStatic @BeforeClass
+        fun before() {
+            TestStartup.options = FULL
+            FakeProfiles.initial = listOf(
+                Profile(1, "Pai", 0, avatar = "coroa", accent = "CIANO"),
+                Profile(2, "Mãe", 0, avatar = "gato", accent = "CORAL", pinHash = com.retroplay.domain.profile.PinHash.create("2222")),
             )
         }
 

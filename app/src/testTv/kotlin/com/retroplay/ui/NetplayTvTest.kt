@@ -94,8 +94,8 @@ class NetplayTvTest {
         compose.waitUntil(5_000) { compose.onAllNodes(isFocused()).fetchSemanticsNodes().isNotEmpty() }
         repeat(5) { if (!focused("nav_home")) back() }
         node("nav_home").assertIsFocused()
-        // "Jogar com amigos" vem logo abaixo da Início.
-        press(Key.DirectionDown)
+        // "Jogar com amigos" abre o segundo bloco, depois de Início, Biblioteca e Revista.
+        press(Key.DirectionDown, 3)
         node("nav_netplay").assertIsFocused()
         press(Key.DirectionCenter)
         waitFor("screen_netplay")

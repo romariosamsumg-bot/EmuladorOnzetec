@@ -33,8 +33,11 @@ class GLRetroViewData(context: Context) {
     var rumbleEventsEnabled: Boolean = true
     var preferLowLatencyAudio: Boolean = true
     var skipDuplicateFrames: Boolean = false
+    var pacePs2: Boolean = false
     var enableMicrophone: Boolean = false
     var immersiveMode: ImmersiveMode? = null
+    /** Onzetec Games: aceita núcleos que pedem Vulkan (o app decide se o aparelho aguenta). */
+    var vulkan: Boolean = false
 }
 
 enum class ViewportAlignment(val value: Int) {

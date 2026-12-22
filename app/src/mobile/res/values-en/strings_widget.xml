@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget "Continuar" da tela inicial do celular. -->
+<resources>
+    <string name="widget_continue_name">Keep playing</string>
+    <string name="widget_continue_desc">Your last game, with a picture of where you stopped</string>
+    <string name="widget_continue_title">Continue %1$s</string>
+    <string name="widget_continue_play">Continue</string>
+    <string name="widget_continue_empty">Onzetec Games</string>
+    <string name="widget_continue_empty_desc">Play something and it shows up here</string>
+    <string name="widget_ago_now">Stopped just now</string>
+    <plurals name="widget_ago_minutes">
+        <item quantity="one">Stopped %d minute ago</item>
+        <item quantity="other">Stopped %d minutes ago</item>
+    </plurals>
+    <plurals name="widget_ago_hours">
+        <item quantity="one">Stopped %d hour ago</item>
+        <item quantity="other">Stopped %d hours ago</item>
+    </plurals>
+    <plurals name="widget_ago_days">
+        <item quantity="one">Stopped %d day ago</item>
+        <item quantity="other">Stopped %d days ago</item>
+    </plurals>
+</resources>

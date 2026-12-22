@@ -55,4 +55,25 @@ class ArchiveReaderTest {
         val expected = MessageDigest.getInstance("MD5").digest(body)
         assertTrue(expected.contentEquals(ArchiveReader.md5(withHeader.inputStream(), 512)))
     }
+
+    @Test
+    fun `le so o comeco da rom dentro do zip e do 7z`() {
+        val rom = ByteArray(200_000) { (it % 251).toByte() }
+        val zip = File(tmp.root, "h.zip")
+        ZipOutputStream(zip.outputStream()).use { z ->
+            z.putNextEntry(ZipEntry("leiame.txt")); z.write("oi".toByteArray()); z.closeEntry()
+            z.putNextEntry(ZipEntry("jogo.z64")); z.write(rom); z.closeEntry()
+        }
+        val fromZip = FileInputStream(zip).channel.use { ArchiveReader.entryHead(it, "zip", "jogo.z64", 1000) }
+        assertTrue(rom.copyOf(1000).contentEquals(fromZip))
+
+        val seven = File(tmp.root, "h.7z")
+        SevenZOutputFile(seven).use { out ->
+            val e = out.createArchiveEntry(File(tmp.root, "rom").apply { writeBytes(rom) }, "jogo.z64")
+            out.putArchiveEntry(e); out.write(rom); out.closeArchiveEntry()
+        }
+        val from7z = FileInputStream(seven).channel.use { ArchiveReader.entryHead(it, "7z", "jogo.z64", 1000) }
+        assertTrue(rom.copyOf(1000).contentEquals(from7z))
+        assertEquals(null, FileInputStream(zip).channel.use { ArchiveReader.entryHead(it, "zip", "nao.z64", 10) })
+    }
 }

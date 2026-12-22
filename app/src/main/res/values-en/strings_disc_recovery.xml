@@ -1,0 +1,13 @@
+<resources>
+    <string name="disc_help">Game frozen?</string>
+    <string name="disc_check">Checking the game file…</string>
+    <string name="disc_equal">The file matches the store copy. Compatibility is not guaranteed.</string>
+    <string name="disc_different">The file differs from the store copy. It may be another edition or an incomplete download.</string>
+    <string name="disc_unknown">No matching checksum is available. This can happen with discs extracted from ZIP files.</string>
+    <string name="disc_read_error">Unable to read the file. Check that it is available.</string>
+    <string name="disc_explain">Compatibility mode starts from the beginning with temporary settings. It may run slower. Auto-save is paused for this session. Save manually to keep your progress.</string>
+    <string name="disc_start">Start in compatibility mode</string>
+    <string name="disc_short">The disc reports a larger size than the file. The ISO may be incomplete.</string>
+    <string name="disc_boot">The disc boot record was recognized. The rest of the ISO could not be verified.</string>
+    <string name="disc_bios_hint">No PS1 BIOS detected in the library. Some games may stall during startup without it.</string>
+</resources>

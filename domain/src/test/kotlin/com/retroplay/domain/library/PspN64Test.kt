@@ -24,7 +24,12 @@ class PspN64Test {
         override fun byCrc(crc: Long, systems: Collection<SystemId>) =
             if (crc == marioCrc && n64 in systems) listOf(mario to DatRom("Super Mario 64 (USA).z64", 4096, crc, false)) else emptyList()
         override fun romset(system: SystemId, setName: String): Pair<DatGame, List<DatRom>>? = null
-        override fun byTitle(system: SystemId, normalizedTitle: String): DatGame? = null
+        override fun byTitle(system: SystemId, normalizedTitle: String): DatGame? = when {
+            system == psp && normalizedTitle == "grandtheftautolibertycitystories" -> gta
+            system == psp && normalizedTitle == "ridgeracer" -> DatGame(3, psp, "Ridge Racer (USA)", "Ridge Racer", "USA", null, null, null, null, 1, null)
+            system == psx && normalizedTitle == "ridgeracer" -> DatGame(4, psx, "Ridge Racer (USA)", "Ridge Racer", "USA", null, null, null, null, 1, null)
+            else -> null
+        }
         override fun bySerial(system: SystemId, serial: String) = if (system == psp && serial == "ULUS-10041") listOf(gta) else emptyList()
     }
     private val identifier = RomIdentifier(SystemRegistry, dat)
@@ -39,6 +44,18 @@ class PspN64Test {
         override fun md5(skipBytes: Long) = ByteArray(0)
         override fun read(offset: Long, length: Int): ByteArray =
             bytes.copyOfRange(offset.toInt().coerceAtMost(bytes.size), (offset + length).toInt().coerceAtMost(bytes.size))
+    }
+
+    /** .zip/.7z em memória: só a lista do que tem dentro (o app não descompacta para identificar). */
+    private fun archive(name: String, entries: List<String>, parent: String = "Outros") = object : ScanTarget {
+        override val fileName = name
+        override val size = 1000L
+        override val parentNames = listOf(parent)
+        override val siblingNames = emptySet<String>()
+        override fun archiveEntries() = entries.map { ArchiveEntry(it, 500_000_000L, null) }
+        override fun crc32(skipBytes: Long) = 0L
+        override fun md5(skipBytes: Long) = ByteArray(0)
+        override fun read(offset: Long, length: Int) = ByteArray(0)
     }
 
     private fun result(o: IdentifyOutcome) = (o as IdentifyOutcome.GameResult).identification
@@ -174,5 +191,30 @@ class PspN64Test {
     fun netplay_no_n64_e_nao_no_psp() {
         assertTrue(com.retroplay.domain.netplay.Netplay.supports(n64))
         assertFalse(com.retroplay.domain.netplay.Netplay.supports(psp))
+    }
+
+    // ------------------------------------------------------------ PSP compactado
+
+    @Test
+    fun zip_com_iso_de_psp_baixado_vira_psp() {
+        val id = result(identifier.identify(archive("GTA LCS.zip", listOf("Grand Theft Auto - Liberty City Stories (USA).iso"))))
+        assertEquals(psp, id.system)
+        assertEquals("Grand Theft Auto - Liberty City Stories", id.dat?.title)
+        assertEquals(psp, result(identifier.identify(archive("Jogo.7z", listOf("Jogo.cso")))).system)
+        assertEquals(psp, result(identifier.identify(archive("Jogo.zip", listOf("Jogo.iso"), parent = "PSP"))).system)
+    }
+
+    @Test
+    fun zip_de_ps1_continua_ps1_e_na_duvida_tambem() {
+        assertEquals(psx, result(identifier.identify(archive("FF7.zip", listOf("FF7.cue", "FF7.bin")))).system)
+        assertEquals(psx, result(identifier.identify(archive("Desconhecido.zip", listOf("Desconhecido.iso")))).system)
+        // Mesmo nome nos dois bancos: PS1 (o app corrige ao abrir, se o disco for de PSP).
+        assertEquals(psx, result(identifier.identify(archive("Ridge Racer.zip", listOf("Ridge Racer (USA).iso")))).system)
+    }
+
+    @Test
+    fun cso_e_o_disco_principal_depois_de_extrair() {
+        assertEquals("Jogo.cso", DiscImages.mainDiscEntry(listOf("leia-me.txt", "Jogo.cso")))
+        assertEquals("Jogo.iso", DiscImages.mainDiscEntry(listOf("Jogo.cso", "Jogo.iso")))
     }
 }

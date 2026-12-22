@@ -23,13 +23,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.onFocusChanged
 import com.retroplay.ui.feel.springFocusScale
 import androidx.compose.ui.platform.testTag
@@ -88,13 +91,19 @@ fun GameCard(
     focusLabel: Boolean = true,
     testTag: String? = null,
 ) {
+    if (!focusLabel && !mixedGrid && !fillWidth) {
+        // O tamanho da fileira é decidido antes do download. GameCover usa Fit.
+        GameCardBody(system, game, title, onClick, modifier, cardModifier, width, false,
+            system.coverAspect, {}, testTag, label = false)
+        return
+    }
     if (uniform) {
         GameCardBody(system, game, title, onClick, modifier, cardModifier, width, true, uniformRatio, {}, testTag, alwaysTitle = true)
         return
     }
     // Proporção da capa: a típica do console até a imagem chegar; depois, a da imagem encontrada
     // (guardada em memória, então ao rolar de volta o card já nasce no tamanho certo).
-    val url = game?.let { CoverUrls.url(system, it) }
+    val url = game?.let { CoverLibrary.first(system,it) }
     var ratio by remember(url) { mutableStateOf(url?.let(CoverAspects::get) ?: system.coverAspect) }
     val onAspect: (Float) -> Unit = { r ->
         val clamped = CoverAspects.clamp(r)
@@ -135,7 +144,7 @@ private fun GameCardBody(
     val scale = LocalRetroUiPrefs.current.cardScale
     var focused by remember { mutableStateOf(false) }
     var showTitle by remember { mutableStateOf(false) }
-    LaunchedEffect(focused) {
+    if (label) LaunchedEffect(focused) {
         showTitle = false
         if (focused) {
             if (animations != AnimationLevel.DESLIGADAS) delay(200)
@@ -145,14 +154,34 @@ private fun GameCardBody(
     // Altura comum das fileiras: a de um card em pé de [width] de largura (3:4) × 0,9.
     val rowHeight = width * scale * 1.2f
     val outer = if (fillWidth) modifier.fillMaxWidth() else modifier.width(rowHeight * ratio)
+    // Onde o card está na tela (para a capa "voar" até os detalhes); guardado sem estado do Compose.
+    val place = remember { CardPlace() }
+    // Brilho do foco: o progresso só é lido no desenho; o modificador da capa nunca muda (a capa
+    // não se recompõe por causa dele).
+    val shine = remember { mutableFloatStateOf(-1f) }
+    if (focused && animations == AnimationLevel.COMPLETAS) LaunchedEffect(Unit) {
+        try {
+            delay(SHINE_DELAY_MS)
+            androidx.compose.animation.core.animate(0f, 1f, animationSpec = tween(SHINE_MS, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) { v, _ ->
+                shine.floatValue = v
+            }
+        } finally {
+            shine.floatValue = -1f
+        }
+    }
+    val coverModifier = remember(shine) { Modifier.fillMaxSize().cardShine { shine.floatValue } }
     Column(outer, horizontalAlignment = Alignment.CenterHorizontally) {
         Card(
-            onClick = onClick,
+            onClick = {
+                if (game != null && animations != AnimationLevel.DESLIGADAS) FlyingCover.mark(game.id, place.bounds())
+                onClick()
+            },
             modifier = cardModifier
                 .let { if (fillWidth) it.fillMaxWidth().aspectRatio(ratio) else it.size(rowHeight * ratio, rowHeight) }
                 .onFocusChanged { focused = it.isFocused }
-                // Cresce com mola (salta e assenta) em vez da animação linear padrão.
-                .springFocusScale(focused)
+                .let { if (label) it.springFocusScale(focused) else it.homeFocusZoom(focused, animations) }
+                // Depois do zoom de foco: a posição guardada é a do card como aparece (crescido).
+                .trackPlace(place)
                 .let { if (testTag != null) it.testTag(testTag) else it },
             shape = CardDefaults.shape(CardShape),
             scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 0.95f),
@@ -161,16 +190,19 @@ private fun GameCardBody(
             ),
             colors = CardDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
         ) {
-            GameCover(system, game, title, Modifier.fillMaxSize(), onAspect = onAspect)
+            GameCover(system, game, title, coverModifier, onAspect = onAspect)
         }
         // Espaço fixo (o card crescido não cobre a etiqueta) e etiqueta só com foco.
         if (label) Box(Modifier.fillMaxWidth().height(58.dp).padding(top = 16.dp), contentAlignment = Alignment.TopCenter) {
-            val alpha by animateFloatAsState(
+            val alphaState = animateFloatAsState(
                 targetValue = if (showTitle) 1f else 0f,
                 animationSpec = tween(if (animations == AnimationLevel.COMPLETAS) 150 else 0),
                 label = "title",
             )
-            if (alwaysTitle && !showTitle && alpha == 0f) {
+            // A transparência só é lida no desenho; a composição só olha "visível ou não", então o
+            // card não se recompõe a cada quadro do fade.
+            val visible by remember { derivedStateOf { alphaState.value > 0f } }
+            if (alwaysTitle && !showTitle && !visible) {
                 Text(
                     title,
                     style = MaterialTheme.typography.bodyMedium,
@@ -181,7 +213,7 @@ private fun GameCardBody(
                     modifier = Modifier.fillMaxWidth().let { if (testTag != null) it.testTag("${testTag}_name") else it },
                 )
             }
-            if (showTitle || alpha > 0f) {
+            if (showTitle || visible) {
                 Text(
                     title,
                     style = MaterialTheme.typography.titleSmall,
@@ -193,7 +225,7 @@ private fun GameCardBody(
                     // Transparência aplicada no desenho: o fade não recompõe o texto a cada quadro.
                     modifier = Modifier
                         .widthIn(min = 96.dp)
-                        .graphicsLayer { this.alpha = alpha }
+                        .graphicsLayer { this.alpha = alphaState.value }
                         .clip(RoundedCornerShape(8.dp))
                         .background(MaterialTheme.colorScheme.primary)
                         .padding(horizontal = 10.dp, vertical = 4.dp)
@@ -204,5 +236,46 @@ private fun GameCardBody(
     }
 }
 
+/**
+ * Brilho leve que atravessa a capa uma vez quando o card recebe foco (como na Apple TV).
+ * Só no desenho (não recompõe) e só depois de um instante parado: passar rápido pela fileira não
+ * dispara nada.
+ */
+private fun Modifier.cardShine(progress: () -> Float): Modifier = drawWithContent {
+    drawContent()
+    val p = progress()
+    if (p < 0f || p >= 1f) return@drawWithContent
+    val band = size.width * 0.5f
+    val x = -band + (size.width + band * 2) * p
+    drawRect(
+        androidx.compose.ui.graphics.Brush.linearGradient(
+            0f to androidx.compose.ui.graphics.Color.Transparent,
+            0.5f to androidx.compose.ui.graphics.Color.White.copy(alpha = 0.2f),
+            1f to androidx.compose.ui.graphics.Color.Transparent,
+            start = androidx.compose.ui.geometry.Offset(x - band, 0f),
+            end = androidx.compose.ui.geometry.Offset(x + band, size.height * 0.5f),
+        ),
+    )
+}
+
+private const val SHINE_DELAY_MS = 280L
+private const val SHINE_MS = 750
+
 /** Proporção única das capas na busca (a capa inteira cabe dentro, com sobras escuras). */
 private const val UNIFORM_RATIO = 3f / 4f
+
+// Mantém o zoom da Início sem ultrapassar o tamanho de destino nem remedir a fileira.
+@Composable
+private fun Modifier.homeFocusZoom(focused: Boolean, animations: AnimationLevel): Modifier {
+    if (animations == AnimationLevel.DESLIGADAS) return this
+    val zoom = animateFloatAsState(
+        targetValue = if (focused) 1.1f else 1f,
+        animationSpec = tween(if (animations == AnimationLevel.COMPLETAS) 175 else 100,
+            easing = androidx.compose.animation.core.LinearOutSlowInEasing),
+        label = "homeFocusZoom",
+    )
+    return graphicsLayer {
+        scaleX = zoom.value
+        scaleY = zoom.value
+    }
+}

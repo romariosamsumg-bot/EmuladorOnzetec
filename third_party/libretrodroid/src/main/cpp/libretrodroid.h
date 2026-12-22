@@ -28,6 +28,7 @@
 #include <mutex>
 #include <memory>
 #include <optional>
+#include <atomic>
 
 #include "log.h"
 #include "core.h"
@@ -100,7 +101,7 @@ public:
     using NetplayHook = std::function<bool(int32_t* local, int32_t* all)>;
     static constexpr int NETPLAY_PORTS = 4;
     static constexpr int NETPLAY_INTS = 3;
-    void step(const NetplayHook& netplayHook = nullptr);
+    long long step(const NetplayHook& netplayHook = nullptr, bool pacePs2 = false);
     // Só para uso dentro do gancho (o coreLock já está com a thread do jogo).
     std::pair<int8_t*, size_t> serializeStateInsideStep();
     bool unserializeStateInsideStep(int8_t *data, size_t size);
@@ -122,6 +123,22 @@ public:
     void refreshAspectRatio();
     void setAspectOverride(int mode, float value);
     float getAspectRatio();
+
+    // Onzetec Games: quadros que o núcleo rodou (retro_run) e quadros por segundo do jogo,
+    // para medir se o jogo está na velocidade certa.
+    uint64_t getFramesRun() const { return framesRun.load(std::memory_order_relaxed); }
+    double getContentFps() const { return contentFps.load(std::memory_order_relaxed); }
+
+    // Onzetec Games: a tela mudou de frequência (ex.: celular de 120 Hz que passou para 60 Hz
+    // durante o jogo). Vale no próximo quadro, na linha do jogo.
+    void setScreenRefreshRate(float rate) { pendingScreenRefreshRate.store(rate, std::memory_order_relaxed); }
+
+    // Onzetec Games: Resposta instantânea (run-ahead). A cada quadro o jogo roda alguns quadros
+    // "adiantados" com o botão de agora, mostra o último e volta ao quadro real (estado salvo na
+    // memória). O jogo responde 1 ou 2 quadros mais cedo. 0 = desligada.
+    void setRunAhead(unsigned frames);
+    // 0 desligada, 1 ligada, -1 desligou sozinha (aparelho sem folga), -2 o núcleo não salva estado.
+    int getRunAheadStatus() const { return runAheadStatus.load(std::memory_order_relaxed); }
 
     bool requiresVideoRefresh() const;
     void clearRequiresVideoRefresh();
@@ -152,6 +169,8 @@ public:
 
     // Handle callbacks
     void handleVideoRefresh(const void *data, unsigned width, unsigned height, size_t pitch);
+    void applyTiming(double fps, double sampleRate, bool running);
+    static size_t trimmedStateSize(const int8_t* data, size_t size);
     size_t handleAudioCallback(const int16_t* data, size_t frames);
     int16_t handleSetInputState(unsigned port, unsigned device, unsigned index, unsigned id);
     uintptr_t handleGetCurrentFrameBuffer();
@@ -171,6 +190,27 @@ protected:
 
 private:
     unsigned int frameSpeed = 1;
+    std::atomic<uint64_t> framesRun { 0 };
+    std::atomic<double> contentFps { 0.0 };
+    std::atomic<float> pendingScreenRefreshRate { 0.0F };
+
+    // Resposta instantânea (só na linha do jogo, exceto os atômicos).
+    enum RunAheadPhase { RUN_AHEAD_NONE, RUN_AHEAD_REAL, RUN_AHEAD_HIDDEN, RUN_AHEAD_SHOWN };
+    static constexpr unsigned RUN_AHEAD_MAX_FRAMES = 2;
+    static constexpr size_t RUN_AHEAD_MAX_STATE = 16u * 1024u * 1024u;
+    static constexpr unsigned RUN_AHEAD_WARMUP = 120;
+    static constexpr unsigned RUN_AHEAD_WINDOW = 120;
+    std::atomic<unsigned> runAheadFrames { 0 };
+    std::atomic<int> runAheadStatus { 0 };
+    RunAheadPhase runAheadPhase = RUN_AHEAD_NONE;
+    std::vector<uint8_t> runAheadState;
+    unsigned runAheadLast = 0;
+    unsigned runAheadSampled = 0;
+    unsigned runAheadSlow = 0;
+    void runFrameAhead(unsigned ahead);
+    void giveUpRunAhead(int status);
+    void resetRunAhead();
+    double contentSampleRate = 0.0;
     bool audioEnabled = true;
     bool preferLowLatencyAudio = false;
     bool rumbleEnabled = false;

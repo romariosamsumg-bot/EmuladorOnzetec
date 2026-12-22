@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_magazine">Revista</string>
+    <string name="magazine_title">Revista Onzetec</string>
+    <string name="magazine_edition">Edición %1$d · %2$s</string>
+    <string name="magazine_note">Por ahora, los artículos están en portugués.</string>
+    <string name="magazine_all">Todo</string>
+    <string name="magazine_section_reportagem">Reportajes</string>
+    <string name="magazine_section_curiosidade">Curiosidades</string>
+    <string name="magazine_section_numeros">Números</string>
+    <string name="magazine_section_noticia">Fue noticia</string>
+    <string name="magazine_kicker_reportagem">Reportaje</string>
+    <string name="magazine_kicker_curiosidade">Curiosidad</string>
+    <string name="magazine_kicker_numeros">Números</string>
+    <string name="magazine_kicker_noticia">Fue noticia</string>
+    <string name="magazine_minutes">%1$d min de lectura</string>
+    <string name="magazine_owned">En tu biblioteca</string>
+    <string name="magazine_play">Jugar %1$s</string>
+    <string name="magazine_also">También en el artículo: %1$s</string>
+    <string name="magazine_sources">Fuentes</string>
+    <string name="magazine_empty">La Revista aún no tiene artículos.</string>
+    <string name="magazine_years">Por año</string>
+    <plurals name="magazine_year_items">
+        <item quantity="one">%d destacado</item>
+        <item quantity="other">%d destacados</item>
+    </plurals>
+    <string name="magazine_did_you_know">¿Sabías que?</string>
+    <string name="magazine_read_more">Leer en la Revista</string>
+</resources>

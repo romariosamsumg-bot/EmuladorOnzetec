@@ -43,6 +43,62 @@ class GamesFolderManager(private val context: Context, private val catalog: Syst
         return root.isDirectory
     }
 
+    @Synchronized
+    fun installBundledBios(sharedAvailable: Boolean): Boolean {
+        val privateFolder = File(appDir, BIOS_FOLDER)
+        val primary = if (sharedAvailable) File(gamesDir, BIOS_FOLDER) else privateFolder
+        val legacy = File(appDir, "neogeo")
+        val folders = linkedSetOf(primary)
+        for (folder in listOf(privateFolder, legacy)) {
+            if (File(folder, "neogeo.zip").isFile) folders.add(folder)
+        }
+        val updatedAt = context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
+        val checked = context.getSharedPreferences("bundled_bios_updates", Context.MODE_PRIVATE)
+        var changed = false
+        fun update(folder: File): Boolean {
+            val target = File(folder, "neogeo.zip")
+            if (target.isFile && checked.getLong(target.path, -1L) == updatedAt) return true
+            return try {
+                if (!folder.isDirectory && !folder.mkdirs()) return false
+                if (!target.isFile || !hasBundledContent(target)) {
+                    val temp = File.createTempFile(".neogeo-", ".tmp", folder)
+                    try {
+                        context.assets.open("BIOS/neogeo.zip").use { input ->
+                            temp.outputStream().use { output -> input.copyTo(output) }
+                        }
+                        if (!temp.renameTo(target)) return false
+                        changed = true
+                    } finally {
+                        temp.delete()
+                    }
+                }
+                checked.edit().putLong(target.path, updatedAt).apply()
+                true
+            } catch (error: java.io.IOException) {
+                android.util.Log.w("GamesFolderManager", "Falha ao atualizar a BIOS do Neo Geo", error)
+                false
+            }
+        }
+        for (folder in folders) {
+            if (!update(folder) && folder == primary && primary != privateFolder) update(privateFolder)
+        }
+        return changed
+    }
+
+    private fun hasBundledContent(target: File): Boolean {
+        fun digest(input: java.io.InputStream): ByteArray = input.use {
+            val hash = java.security.MessageDigest.getInstance("SHA-256")
+            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+            var count = it.read(buffer)
+            while (count != -1) {
+                hash.update(buffer, 0, count)
+                count = it.read(buffer)
+            }
+            hash.digest()
+        }
+        return digest(target.inputStream()).contentEquals(digest(context.assets.open("BIOS/neogeo.zip")))
+    }
+
     private fun readmeText() = buildString {
         appendLine("Onzetec Games — pasta de jogos")
         appendLine()
@@ -55,7 +111,7 @@ class GamesFolderManager(private val context: Context, private val catalog: Syst
         appendLine("discos: crie um .m3u com o nome de cada disco, um por linha; só ele aparece na biblioteca.")
         appendLine("Depois de copiar, abra o Onzetec Games: os jogos novos aparecem sozinhos.")
         appendLine()
-        appendLine("O Onzetec Games não inclui jogos nem BIOS. Use apenas cópias que você possui legalmente.")
+        appendLine("A BIOS do Neo Geo é instalada automaticamente. Use apenas cópias que você possui legalmente.")
     }
 
     companion object {

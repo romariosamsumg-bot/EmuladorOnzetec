@@ -3,8 +3,12 @@ package com.retroplay.domain.settings
 import com.retroplay.domain.system.SystemId
 import kotlinx.coroutines.flow.Flow
 
-/** Nível de uma configuração: o jogo sobrescreve o console, que sobrescreve o global. */
-enum class Scope { GLOBAL, SYSTEM, GAME }
+/**
+ * Nível de uma configuração: o jogo sobrescreve o console, que sobrescreve o global.
+ * PROFILE guarda as preferências pessoais ([PersonalSettings]) de cada perfil: para elas, o
+ * "global" lido e gravado é o do perfil ativo.
+ */
+enum class Scope { GLOBAL, SYSTEM, GAME, PROFILE }
 
 /** Onde um valor está gravado. */
 data class ScopeRef(val scope: Scope, val id: String? = null) {
@@ -13,19 +17,46 @@ data class ScopeRef(val scope: Scope, val id: String? = null) {
         Scope.GLOBAL -> "g|"
         Scope.SYSTEM -> "s|$id|"
         Scope.GAME -> "j|$id|"
+        Scope.PROFILE -> "p|$id|"
     }
 
     companion object {
         val Global = ScopeRef(Scope.GLOBAL)
         fun system(id: SystemId) = ScopeRef(Scope.SYSTEM, id.value)
         fun game(key: String) = ScopeRef(Scope.GAME, key)
+        fun profile(id: Long) = ScopeRef(Scope.PROFILE, id.toString())
     }
+}
+
+/**
+ * Preferências pessoais: cada perfil tem as suas (controles, layout de toque, animações, sons,
+ * música, tamanho dos cartões, tema). Ficam em "p|<perfil>|chave"; o nível global delas passa a
+ * ser o do perfil ativo, e o console e o jogo continuam valendo por cima (jogo > console > perfil > padrão).
+ */
+object PersonalSettings {
+    private val SHARED_CONTROLS = setOf("controls.ports", "controls.phone_pad", "controls.remote")
+    private val UI = setOf(
+        "ui.animations", "ui.hero_animated", "ui.sounds", "ui.sounds_volume", "ui.music",
+        "ui.music_volume", "ui.haptics", "ui.card_size", "ui.theme",
+    )
+
+    fun isPersonal(key: String): Boolean =
+        (key.startsWith("controls.") && key !in SHARED_CONTROLS) || key in UI
+
+    /** Chave gravada para [key] no nível [scope], com o perfil ativo [activeProfile]. */
+    fun storedKey(scope: ScopeRef, key: String, activeProfile: String?): String =
+        if (scope.scope == Scope.GLOBAL && activeProfile != null && isPersonal(key)) "p|$activeProfile|$key" else scope.prefix + key
+
+    /** Perfil ativo gravado nas configurações (as mesmas usadas pelo processo do jogo). */
+    fun activeProfile(raw: Map<String, String>): String = raw["g|profile.active"]?.takeIf { it.isNotBlank() } ?: "1"
 }
 
 /** Identificador estável de um jogo para configurações e saves: "snes/Super Mario World (USA)". */
 object GameKey {
+    private val FORBIDDEN = Regex("[\\\\/:*?\"<>|]")
+
     fun of(system: SystemId, fileName: String): String =
-        system.value + "/" + fileName.substringAfterLast('/').substringBeforeLast('.').replace(Regex("[\\\\/:*?\"<>|]"), "_")
+        system.value + "/" + fileName.substringAfterLast('/').substringBeforeLast('.').replace(FORBIDDEN, "_")
 }
 
 /** Definição de uma configuração (tipo, padrão e se aceita console/jogo). */
@@ -61,22 +92,54 @@ data class Resolved<T>(val value: T, val source: Scope?) {
 data class SettingsSnapshot(val raw: Map<String, String> = emptyMap()) {
 
     fun <T : Any> resolve(def: SettingDef<T>, system: SystemId? = null, gameKey: String? = null): Resolved<T> {
+        stored(def, system, gameKey)?.let { return it }
+        // Os dois padrões originais só se aplicam juntos quando ainda não há preferência.
+        // Se um dos seletores foi ajustado, não anule a escolha pelo padrão do outro.
+        if (system != null && (def === AppSettings.GRAPHICS || def.key.endsWith("_quality"))) {
+            val mode = ConsoleSettings.quality(system)
+            if (mode != null) {
+                val followGraphics = def === mode &&
+                    stored(AppSettings.GRAPHICS, system, gameKey)?.value?.let { it != "original" } == true
+                val followMode = def === AppSettings.GRAPHICS && stored(mode, system, gameKey)?.value == "auto"
+                if (followGraphics || followMode) def.decode("auto")?.let { return Resolved(it, null) }
+            }
+        }
+        return Resolved(def.default, null)
+    }
+
+    private fun <T : Any> stored(def: SettingDef<T>, system: SystemId?, gameKey: String?): Resolved<T>? {
         if (def.scoped) {
             gameKey?.let { get(def, ScopeRef.game(it)) }?.let { return Resolved(it, Scope.GAME) }
             system?.let { get(def, ScopeRef.system(it)) }?.let { return Resolved(it, Scope.SYSTEM) }
         }
         get(def, ScopeRef.Global)?.let { return Resolved(it, Scope.GLOBAL) }
-        return Resolved(def.default, null)
+        return null
     }
 
     fun <T : Any> value(def: SettingDef<T>, system: SystemId? = null, gameKey: String? = null): T = resolve(def, system, gameKey).value
 
-    /** Valor gravado exatamente neste nível (sem herança). */
-    fun <T : Any> get(def: SettingDef<T>, scope: ScopeRef): T? = raw[scope.prefix + def.key]?.let(def::decode)
+    /** Perfil ativo (para as preferências pessoais). */
+    val activeProfile: String get() = PersonalSettings.activeProfile(raw)
+
+    /**
+     * Valor gravado exatamente neste nível (sem herança). No global, uma preferência pessoal é a
+     * do perfil ativo (e, sem ela, a global antiga, de antes dos perfis terem as suas).
+     */
+    fun <T : Any> get(def: SettingDef<T>, scope: ScopeRef): T? = rawValue(scope, def.key)?.let(def::decode)
+
+    private fun rawValue(scope: ScopeRef, key: String): String? {
+        if (scope == ScopeRef.Global && PersonalSettings.isPersonal(key)) raw["p|$activeProfile|$key"]?.let { return it }
+        return raw[scope.prefix + key]
+    }
 
     /** Chaves (sem prefixo) gravadas num nível, ex.: opções de núcleo personalizadas. */
-    fun keysIn(scope: ScopeRef, keyPrefix: String = ""): Map<String, String> =
-        raw.filterKeys { it.startsWith(scope.prefix + keyPrefix) }.mapKeys { it.key.removePrefix(scope.prefix) }
+    fun keysIn(scope: ScopeRef, keyPrefix: String = ""): Map<String, String> {
+        val own = raw.filterKeys { it.startsWith(scope.prefix + keyPrefix) }.mapKeys { it.key.removePrefix(scope.prefix) }
+        if (scope != ScopeRef.Global) return own
+        val mine = "p|$activeProfile|"
+        val personal = raw.filterKeys { it.startsWith(mine + keyPrefix) }.mapKeys { it.key.removePrefix(mine) }.filterKeys(PersonalSettings::isPersonal)
+        return own + personal
+    }
 }
 
 interface SettingsRepository {
@@ -110,6 +173,7 @@ object SettingsKeys {
             parts.size == 2 && parts[0] == "g" && parts[1].isNotEmpty() -> ScopeRef.Global to parts[1]
             parts.size == 3 && parts[0] == "s" && parts[1].isNotEmpty() -> ScopeRef(Scope.SYSTEM, parts[1]) to parts[2]
             parts.size == 3 && parts[0] == "j" && parts[1].isNotEmpty() -> ScopeRef(Scope.GAME, parts[1]) to parts[2]
+            parts.size == 3 && parts[0] == "p" && parts[1].isNotEmpty() -> ScopeRef(Scope.PROFILE, parts[1]) to parts[2]
             else -> null
         }
     }

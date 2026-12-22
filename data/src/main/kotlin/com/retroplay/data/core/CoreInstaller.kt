@@ -28,6 +28,8 @@ class CoreInstaller(
     private val freeSpace: (File) -> Long = { it.usableSpace },
     private val urlFor: (coreId: String, abi: String) -> String = CoreUrls::download,
     private val clock: () -> Long = System::currentTimeMillis,
+    /** Lista de núcleos aprovados (impressão digital); [ApprovedCores.NONE] = não verifica. */
+    private val trust: () -> ApprovedCores = { ApprovedCores.NONE },
 ) {
 
     suspend fun install(
@@ -42,9 +44,34 @@ class CoreInstaller(
         val zipFile = File(tmpDir, "$coreId-$abi.zip")
         val soTmp = File(tmpDir, "$coreId-$abi.so")
         try {
-            val version = download(urlFor(coreId, abi), zipFile, onProgress)
+            val approved = trust()
             val entryName = "${coreId}_libretro_android.so"
-            val (sha, size) = extract(zipFile, entryName, soTmp)
+            // Versão fixa (testada por nós, guardada no site): baixa ela e exige a mesma impressão digital.
+            // Site fora do ar ou arquivo ainda não publicado: cai para o buildbot, com as regras de sempre.
+            val pin = approved.pinned(coreId, abi)
+            val fromPin = pin?.let { p ->
+                runCatching {
+                    download(p.url, zipFile, onProgress)
+                    val (sha, size) = extract(zipFile, entryName, soTmp)
+                    if (sha != p.sha256) throw CoreInstallException(CoreError.CORRUPTED, "Núcleo fixo $coreId com impressão digital diferente")
+                    Triple(pinVersion(p), sha, size)
+                }.onFailure { e ->
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                    if (e is CoreInstallException && e.error == CoreError.NO_SPACE) throw e
+                }.getOrNull()
+            }
+            val (version, sha, size) = fromPin ?: run {
+                val v = download(urlFor(coreId, abi), zipFile, onProgress)
+                val (h, n) = extract(zipFile, entryName, soTmp)
+                Triple(v, h, n)
+            }
+            // Impressão digital: confere com a lista aprovada antes de mexer no núcleo em uso.
+            val updating = storage.read(coreId, abi) != null
+            val verdict = approved.verdict(coreId, abi, sha, updating)
+            if (verdict == ApprovedCores.Verdict.REJECTED) {
+                storage.markRejected(coreId, abi, version)
+                throw CoreInstallException(CoreError.UNTRUSTED, "Núcleo $coreId ($abi) fora da lista aprovada: $sha")
+            }
             val target = storage.libraryFile(coreId, abi)
             target.parentFile?.mkdirs()
             // Mantém a versão em uso como "anterior" (Configurações → Núcleos → voltar versão).
@@ -53,7 +80,7 @@ class CoreInstaller(
                 target.delete()
                 if (!soTmp.renameTo(target)) throw CoreInstallException(CoreError.UNKNOWN, "Falha ao mover o núcleo")
             }
-            val installed = InstalledCore(coreId, abi, target.absolutePath, version, sha, size, clock())
+            val installed = InstalledCore(coreId, abi, target.absolutePath, version, sha, size, clock(), verdict == ApprovedCores.Verdict.VERIFIED)
             storage.write(installed)
             return installed
         } finally {
@@ -62,8 +89,11 @@ class CoreInstaller(
         }
     }
 
-    /** Versão publicada no buildbot (ETag/Last-Modified), sem baixar o arquivo. */
-    fun remoteVersion(coreId: String, abi: String): String? = runCatching {
+    /**
+     * Versão disponível, sem baixar o arquivo: a fixa do site (se houver) ou a do buildbot
+     * (ETag/Last-Modified).
+     */
+    fun remoteVersion(coreId: String, abi: String): String? = trust().pinned(coreId, abi)?.let(::pinVersion) ?: runCatching {
         client.newCall(Request.Builder().url(urlFor(coreId, abi)).head().build()).execute().use { resp ->
             if (!resp.isSuccessful) null else resp.header("ETag")?.trim('"') ?: resp.header("Last-Modified")
         }
@@ -155,6 +185,8 @@ class CoreInstaller(
             throw CoreInstallException(CoreError.CORRUPTED, "Falha ao extrair o núcleo", e)
         }
     }
+
+    private fun pinVersion(p: ApprovedCores.Pin) = "fixa-" + p.sha256.take(12)
 
     private fun isElf(file: File): Boolean = file.inputStream().use { input ->
         val magic = ByteArray(4)

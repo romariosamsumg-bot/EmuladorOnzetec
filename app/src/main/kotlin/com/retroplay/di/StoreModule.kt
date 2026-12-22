@@ -23,5 +23,5 @@ object StoreConfigModule {
 @InstallIn(SingletonComponent::class)
 abstract class StoreModule {
     @Binds
-    abstract fun gameStore(impl: HttpGameStore): GameStore
+    abstract fun gameStore(impl: com.retroplay.feature.store.BackgroundGameStore): GameStore
 }

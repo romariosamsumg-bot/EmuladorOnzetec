@@ -4,10 +4,17 @@ import androidx.compose.ui.graphics.Color
 import com.retroplay.domain.system.SystemId
 import com.retroplay.domain.system.SystemRegistry
 
-/** Estilo do controle na tela: inspirado no controle original do console, ou simples (translúcido). */
-enum class PadStyle { CLASSIC, MINIMAL;
+/**
+ * Estilo do controle na tela: inspirado no controle original do console, o visual do Onzetec
+ * (azul-marinho, laranja e creme, com brilho) ou simples (translúcido).
+ */
+enum class PadStyle { CLASSIC, ONZETEC, MINIMAL;
     companion object {
-        fun of(value: String) = if (value == "minimal") MINIMAL else CLASSIC
+        fun of(value: String) = when (value) {
+            "minimal" -> MINIMAL
+            "onzetec" -> ONZETEC
+            else -> CLASSIC
+        }
     }
 }
 
@@ -30,10 +37,59 @@ data class PadSkin(
     val shoulderText: Color = pillText,
     val stick: Boolean = false,
     val stickBall: Color = Color(0xFFE53935),
+    /** Visual Onzetec: contornos com brilho azul, botões com volume e brilho laranja ao apertar. */
+    val neon: Boolean = false,
 )
 
 object PadSkins {
     private val dark = Color(0xFF202026)
+
+    /** Pele do estilo escolhido para o console (null = simples). */
+    fun of(style: PadStyle, id: SystemId): PadSkin? = when (style) {
+        PadStyle.CLASSIC -> forSystem(id)
+        PadStyle.ONZETEC -> onzetec(id)
+        PadStyle.MINIMAL -> null
+    }
+
+    /** Cores do visual Onzetec. */
+    object Onzetec {
+        val background = Color(0xFF01020E)
+        val glowCenter = Color(0xFF0A2A7A)
+        val navy = Color(0xFF0B1E4A)
+        val navyDeep = Color(0xFF06112E)
+        val blue = Color(0xFF2F86FF)
+        val cream = Color(0xFFFFF1CC)
+        val orange = Color(0xFFFF6A13)
+        val orangeLight = Color(0xFFF8A65E)
+        val rust = Color(0xFFC2410C)
+        val creamButton = Color(0xFFF6E7C6)
+        val yellow = Color(0xFFFFC21A)
+        val ink = Color(0xFF0B1638)
+    }
+
+    /**
+     * Visual Onzetec para cada console: os mesmos botões, com as cores do app. Botões claros
+     * (creme, laranja-claro) têm letra escura; os laranja, letra creme.
+     */
+    fun onzetec(id: SystemId): PadSkin {
+        val o = Onzetec
+        val face: Map<String, Color> = when (id) {
+            SystemRegistry.Ids.SNES -> mapOf("X" to o.orangeLight, "A" to o.orange, "B" to o.rust, "Y" to o.creamButton)
+            SystemRegistry.Ids.MEGA_DRIVE -> mapOf("X" to o.orangeLight, "Y" to o.orangeLight, "Z" to o.orangeLight)
+            SystemRegistry.Ids.ARCADE -> mapOf("D" to o.creamButton, "E" to o.creamButton, "F" to o.creamButton)
+            else -> emptyMap()
+        }
+        val dark = face.filterValues { it == o.orangeLight || it == o.creamButton }.mapValues { o.ink }
+        return PadSkin(
+            face = face, faceDefault = o.orange,
+            faceText = dark, faceTextDefault = o.cream,
+            dpad = o.navy, dpadLine = o.blue,
+            pill = o.navy, pillText = o.cream,
+            shoulder = o.navy, shoulderText = o.cream,
+            stick = forSystem(id)?.stick == true, stickBall = o.orange,
+            neon = true,
+        )
+    }
 
     /** Controle clássico do console (null = usa o estilo simples). */
     fun forSystem(id: SystemId): PadSkin? = when (id) {
@@ -69,7 +125,7 @@ object PadSkins {
             pill = Color(0xFF3A3A42), stick = true,
         )
         // PlayStation: botões cinza-escuro com símbolos coloridos, gatilhos cinza.
-        SystemRegistry.Ids.PLAYSTATION, SystemRegistry.Ids.PSP -> PadSkin(
+        SystemRegistry.Ids.PLAYSTATION, SystemRegistry.Ids.PLAYSTATION_2, SystemRegistry.Ids.PSP -> PadSkin(
             face = emptyMap(), faceDefault = Color(0xFF2A2B30),
             faceText = mapOf("△" to Color(0xFF3CC3A0), "○" to Color(0xFFE5484D), "✕" to Color(0xFF7B96F2), "□" to Color(0xFFE77DB5)),
             dpad = Color(0xFF3A3B42), dpadLine = Color(0xFF62636C),

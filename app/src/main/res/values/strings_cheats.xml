@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_cheats">Trapaças</string>
+    <plurals name="cheats_on">
+        <item quantity="one">%d ligada</item>
+        <item quantity="other">%d ligadas</item>
+    </plurals>
+    <string name="cheats_intro">Códigos prontos para este jogo, como vidas infinitas e todas as fases. A lista vem do banco aberto do libretro e é baixada só agora, uma vez.</string>
+    <string name="cheats_download">Baixar códigos deste jogo</string>
+    <string name="cheats_loading">Procurando códigos…</string>
+    <string name="cheats_none">Não encontramos códigos para este jogo.</string>
+    <string name="cheats_offline">Sem internet agora. Conecte e tente de novo.</string>
+    <string name="cheats_retry">Procurar de novo</string>
+    <string name="cheats_note">Liga e desliga na hora. Se o jogo travar ou ficar estranho, desligue a trapaça e carregue um save.</string>
+    <string name="cheats_all_off">Desligar todas</string>
+    <string name="cheats_update">Atualizar a lista</string>
+</resources>

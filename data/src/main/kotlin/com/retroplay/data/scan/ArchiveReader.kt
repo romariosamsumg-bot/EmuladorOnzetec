@@ -36,6 +36,30 @@ object ArchiveReader {
             crc32(sz.getInputStream(entry), 0)
         }
 
+    /** Primeiros [length] bytes de uma entrada (descompacta só até ali). */
+    fun entryHead(channel: SeekableByteChannel, extension: String, entryName: String, length: Int): ByteArray? = when (extension.lowercase()) {
+        "zip" -> ZipFile(channel).use { zip ->
+            val entry = zip.getEntry(entryName) ?: return null
+            zip.getInputStream(entry).use { readUpTo(it, length) }
+        }
+        "7z" -> SevenZFile(channel).use { sz ->
+            val entry = sz.entries.firstOrNull { it.name == entryName } ?: return null
+            sz.getInputStream(entry).use { readUpTo(it, length) }
+        }
+        else -> null
+    }
+
+    private fun readUpTo(input: InputStream, length: Int): ByteArray {
+        val out = ByteArray(length)
+        var n = 0
+        while (n < length) {
+            val r = input.read(out, n, length - n)
+            if (r < 0) break
+            n += r
+        }
+        return out.copyOf(n)
+    }
+
     fun crc32(input: InputStream, skip: Long): Long {
         val crc = CRC32()
         input.use { stream ->

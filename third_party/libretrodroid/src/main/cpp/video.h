@@ -19,6 +19,7 @@
 #define LIBRETRODROID_VIDEO_H
 
 #include <GLES2/gl2.h>
+#include <memory>
 #include <optional>
 #include <array>
 
@@ -41,6 +42,7 @@ public:
         bool useStencil;
         int openglESVersion;
         int pixelFormat;
+        bool shared = false;
     };
 
     struct ShaderChainEntry {
@@ -50,6 +52,8 @@ public:
         GLint gTextureHandle = 0;
         GLint gPreviousPassTextureHandle = 0;
         GLint gScreenDensityHandle = 0;
+        int sourceWidth = -1, sourceHeight = -1;
+        int viewWidth = -1, viewHeight = -1;
         GLint gTextureSizeHandle = 0;
     };
 
@@ -75,7 +79,7 @@ public:
     void updateRotation(float rotation);
     void updateShaderType(ShaderManager::Config shaderConfig);
 
-    void renderFrame();
+    void renderFrame(GLuint sharedTexture = 0);
 
     void onNewFrame(const void *data, unsigned width, unsigned height, size_t pitch);
 
@@ -111,7 +115,10 @@ private:
     ImmersiveMode immersiveMode;
     VideoLayout videoLayout;
 
-    Renderer* renderer;
+    bool shared = false;
+    bool linear = true;
+    GLuint nearestSampler = 0;
+    std::unique_ptr<Renderer> renderer;
 };
 
 }

@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -47,22 +48,27 @@ fun GameCover(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
     /** Recebe a proporção (largura/altura) da capa carregada. */
+    screenshot: String? = null,
     onAspect: ((Float) -> Unit)? = null,
 ) {
-    val url = game?.let { CoverUrls.url(system, it) }
+    val found = game?.let { CoverLibrary.list(system,it) }.orEmpty()
+    val candidates = remember(found, screenshot) { if (screenshot == null) found else found + screenshot }
+    var position by remember(candidates,CoverLibrary.retry){ mutableStateOf(0) }
+    val url=candidates.getOrNull(position)
     val context = LocalPlatformContext.current
     val loader = SingletonImageLoader.get(context)
     // Tamanho fixo de decodificação: a chave do cache não muda com o tamanho do card (que muda com
     // o foco, o formato da capa e a tela), então voltar a uma tela mostra a capa na hora, da memória.
-    val request = remember(url) {
+    val request = remember(url,CoverLibrary.retry) {
         url?.let { ImageRequest.Builder(context).data(it).size(COVER_DECODE_PX).memoryCacheKey(it).placeholderMemoryCacheKey(it).build() }
     }
     // Já está na memória? Então nem desenha o card provisório (evita o "pisca" a cada visita).
-    var loaded by remember(url) { mutableStateOf(url != null && loader.memoryCache?.get(MemoryCache.Key(url)) != null) }
+    var loaded by remember(url,CoverLibrary.retry) { mutableStateOf(url != null && loader.memoryCache?.get(MemoryCache.Key(url)) != null) }
     Box(modifier.background(Color(0xFF0E0E14))) {
         if (!loaded) GeneratedCover(system, title, compact, Modifier.fillMaxSize())
         if (request != null) {
-            AsyncImage(
+            androidx.compose.runtime.key(url,CoverLibrary.retry) { AsyncImage(
+                onError={ if(candidates.getOrNull(position)==url)position++ },
                 model = request,
                 contentDescription = null,
                 // Inteira, sem cortar: o card já tem a proporção do console; sobras ficam escuras.
@@ -73,7 +79,7 @@ fun GameCover(
                     if (onAspect != null && size.width > 0f && size.height > 0f) onAspect(size.width / size.height)
                 },
                 modifier = Modifier.fillMaxSize(),
-            )
+            ) }
         }
     }
 }
@@ -85,23 +91,18 @@ fun GeneratedCover(system: GameSystem, title: String, compact: Boolean, modifier
         modifier = modifier.background(Brush.verticalGradient(listOf(accent, Color(0xFF15151C)))),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            painterResource(SystemIcons.forKey(system.iconKey)),
-            contentDescription = null,
-            tint = Color.White,
-            modifier = Modifier.size(if (compact) 28.dp else 56.dp).alpha(0.35f).align(Alignment.TopCenter).padding(top = 8.dp),
-        )
-        if (!compact) {
-            Text(
-                title,
-                color = Color.White,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
-                textAlign = TextAlign.Center,
-                maxLines = 4,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(10.dp),
-            )
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+            val label = system.shortName.uppercase()
+            Text(label, color=Color.White.copy(.88f), fontWeight=FontWeight.Bold,
+                fontSize=(maxWidth.value*.085f).coerceIn(8f,13f).sp,
+                maxLines=1,modifier=Modifier.align(Alignment.TopCenter).padding(top=7.dp))
+            val longest=title.split(' ').maxOfOrNull {it.length}?.coerceAtLeast(6) ?: 8
+            val size=minOf(maxWidth.value*1.22f/longest,maxHeight.value*.115f,18f).coerceAtLeast(7f)
+            if(!compact && maxHeight.value>66) Text(title,color=Color.White,fontWeight=FontWeight.SemiBold,
+                fontSize=size.sp,lineHeight=(size*1.17f).sp,textAlign=TextAlign.Center,
+                maxLines=4,overflow=TextOverflow.Ellipsis,modifier=Modifier.align(Alignment.Center).padding(horizontal=5.dp))
+            Text("ONZETEC",color=Color(0xFFFF9944),fontSize=9.sp,fontWeight=FontWeight.Bold,
+                modifier=Modifier.align(Alignment.BottomCenter).padding(bottom=6.dp))
         }
     }
 }

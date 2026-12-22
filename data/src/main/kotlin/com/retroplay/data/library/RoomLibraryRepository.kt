@@ -41,6 +41,7 @@ class RoomLibraryRepository(
     private val files: FileAccess,
     private val clock: () -> Long = System::currentTimeMillis,
     /** Perfil ativo: favoritos e histórico são dele. */
+    private val supportsPs2: Boolean = false,
     private val activeProfile: Flow<Long> = flowOf(Profile.DEFAULT_ID),
 ) : LibraryRepository {
 
@@ -49,17 +50,17 @@ class RoomLibraryRepository(
 
     private fun <T> withProfile(query: (Long) -> Flow<T>): Flow<T> = profile.flatMapLatest(query)
 
-    override fun observeGames(system: SystemId): Flow<List<Game>> = withProfile { p -> db.games().observeBySystem(system.value, p) }.map { it.map(::toGame) }
-    override fun observeAll(): Flow<List<Game>> = withProfile { p -> db.games().observeAll(p) }.map { it.map(::toGame) }
+    override fun observeGames(system: SystemId): Flow<List<Game>> = withProfile { p -> db.games().observeBySystem(system.value, p, supportsPs2) }.map { it.map(::toGame) }
+    override fun observeAll(): Flow<List<Game>> = withProfile { p -> db.games().observeAll(p, supportsPs2) }.map { it.map(::toGame) }
     override fun observeNeedsSystem(): Flow<List<Game>> = withProfile { p -> db.games().observeNeedsSystem(p) }.map { it.map(::toGame) }
-    override fun observeCount(): Flow<Int> = db.games().observeCount()
+    override fun observeCount(): Flow<Int> = db.games().observeCount(supportsPs2)
 
-    override fun observeFolders(): Flow<List<GameFolder>> = db.folders().observe().map { list ->
+    override fun observeFolders(): Flow<List<GameFolder>> = db.folders().observe(supportsPs2).map { list ->
         list.map { GameFolder(it.id, it.uri, GameSource.valueOf(it.source), it.displayName, it.isDefault, it.lastScanAt, it.gameCount) }
     }
 
     override fun observeScan(): Flow<ScanState> =
-        combine(workManager.getWorkInfosForUniqueWorkFlow(LibraryScanWorker.UNIQUE_NAME), db.folders().observe()) { infos, folders ->
+        combine(workManager.getWorkInfosForUniqueWorkFlow(LibraryScanWorker.UNIQUE_NAME), db.folders().observe(supportsPs2)) { infos, folders ->
             val running = infos.firstOrNull { it.state == WorkInfo.State.RUNNING }
             when {
                 running != null -> ScanState.Scanning(
@@ -73,10 +74,11 @@ class RoomLibraryRepository(
             }
         }.distinctUntilChanged()
 
-    override suspend fun game(id: Long): Game? = db.games().byIdWithStats(id, profileId())?.let(::toGame)
-    override fun observeGame(id: Long): Flow<Game?> = withProfile { p -> db.games().observeById(id, p) }.map { it?.let(::toGame) }
+    override suspend fun game(id: Long): Game? = db.games().byIdWithStats(id, profileId(), supportsPs2)?.let(::toGame)
+    override fun observeGame(id: Long): Flow<Game?> = withProfile { p -> db.games().observeById(id, p, supportsPs2) }.map { it?.let(::toGame) }
 
     override suspend fun setFavorite(id: Long, favorite: Boolean) = db.stats().setFavorite(profileId(), id, favorite)
+    override suspend fun setCompleted(id: Long, atMillis: Long?) = db.stats().setCompleted(profileId(), id, atMillis)
     override suspend fun setCover(id: Long, cover: CoverType?) = db.games().setCover(id, cover?.name)
     override suspend fun recordPlayStarted(id: Long, atMillis: Long) = db.stats().recordPlayStarted(profileId(), id, atMillis)
     override suspend fun addPlayTime(id: Long, millis: Long) {
@@ -84,7 +86,7 @@ class RoomLibraryRepository(
     }
 
     override suspend fun rename(id: Long, title: String?) = db.games().rename(id, title?.trim()?.takeIf { it.isNotEmpty() })
-    override fun observeDuplicates(): Flow<List<Game>> = withProfile { p -> db.games().observeDuplicates(p) }.map { it.map(::toGame) }
+    override fun observeDuplicates(): Flow<List<Game>> = withProfile { p -> db.games().observeDuplicates(p, supportsPs2) }.map { it.map(::toGame) }
     override fun observeBios(): Flow<List<BiosStatus>> = db.bios().observe().map { list ->
         list.map { BiosStatus(SystemId(it.system), it.setName, it.uri, it.complete, parseCoreStatus(it.coreStatus)) }
     }
@@ -160,11 +162,26 @@ class RoomLibraryRepository(
         scanNow()
     }
 
+    override suspend fun setMatch(gameId: Long, match: com.retroplay.domain.library.DatGame?) {
+        if (match == null) {
+            db.games().clearMatch(gameId)
+            scanNow()
+        } else {
+            db.games().setMatch(gameId, match.name, match.title, match.region, match.year, match.developer, match.genre, match.players, match.thumbs, match.thumbName)
+        }
+    }
+
+    override suspend fun fillFacts(gameId: Long, facts: com.retroplay.domain.library.GameFacts) =
+        db.games().fillFacts(gameId, facts.year, facts.developer, facts.genre)
+
     /** Registra as pastas padrão: a pasta privada do app e, com permissão, a pasta Jogos. */
     override suspend fun ensureDefaultFolders(): DefaultFolders = withContext(Dispatchers.IO) {
-        addFolder(gamesFolder.appDir.absolutePath, GameSource.FILE, APP_FOLDER_LABEL, isDefault = true)
         val ok = gamesFolder.hasAllFilesAccess() && gamesFolder.ensureCreated()
+        val installed = gamesFolder.installBundledBios(ok)
+        addFolder(gamesFolder.appDir.absolutePath, GameSource.FILE, APP_FOLDER_LABEL, isDefault = true)
         if (ok) addFolder(gamesFolder.gamesDir.absolutePath, GameSource.FILE, GamesFolderManager.FOLDER_NAME, isDefault = true)
+        if (installed) scanNow()
+        runCatching { com.retroplay.data.info.FichasWorker.scheduleWeekly(workManager) }
         DefaultFolders(gamesFolder.gamesDir.absolutePath, ok, gamesFolder.appDir.absolutePath)
     }
 
@@ -182,6 +199,8 @@ class RoomLibraryRepository(
             playCount = w.playCount ?: 0,
             lastPlayedAt = w.lastPlayedAt,
             playTimeMs = w.playTimeMs ?: 0,
+            completedAt = w.completedAt,
+            firstPlayedAt = w.firstPlayedAt,
         )
 
         fun toGame(e: GameEntity) = Game(
@@ -211,6 +230,7 @@ class RoomLibraryRepository(
             addedAt = e.addedAt,
             playTimeMs = 0,
             coreHint = e.coreHint,
+            basedOn = e.basedOn,
         )
     }
 }

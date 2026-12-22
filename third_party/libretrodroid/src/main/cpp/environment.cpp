@@ -30,6 +30,7 @@
 #include "environment.h"
 #include "vfs/vfs.h"
 #include "microphone/microphoneinterface.h"
+#include "vulkanbridge.h"
 
 void Environment::initialize(
     const std::string &requiredSystemDirectory,
@@ -42,11 +43,13 @@ void Environment::initialize(
 }
 
 void Environment::deinitialize() {
+    audioBufferStatus = nullptr;
     callback_get_current_framebuffer = nullptr;
     hw_context_reset = nullptr;
     hw_context_destroy = nullptr;
 
     retro_disk_control_callback = nullptr;
+    timingUpdated = false;
 
     savesDirectory = std::string();
     systemDirectory = std::string();
@@ -65,6 +68,7 @@ void Environment::deinitialize() {
     gameGeometryAspectRatio = -1.0f;
 
     rumbleStates.fill(libretrodroid::RumbleState {});
+    memoryMaps.clear();
 }
 
 void Environment::updateVariable(const std::string& key, const std::string& value) {
@@ -146,6 +150,25 @@ bool Environment::environment_handle_set_controller_info(const struct retro_cont
 }
 
 bool Environment::environment_handle_set_hw_render(struct retro_hw_render_callback* hw_render_callback) {
+    // Onzetec Games: Vulkan só quando o app liberou e o aparelho aguenta; senão recusa (antes
+    // aceitava qualquer tipo e entregava OpenGL, o que travava núcleos em Vulkan).
+    if (hw_render_callback->context_type == RETRO_HW_CONTEXT_VULKAN) {
+        auto& vulkan = libretrodroid::VulkanBridge::get();
+        if (!vulkan.isEnabled() || !libretrodroid::VulkanBridge::probe()) {
+            LOGI("Núcleo pediu Vulkan, mas está desligado ou indisponível");
+            return false;
+        }
+        vulkan.setRequested(true);
+        useHWAcceleration = true;
+        useDepth = false;
+        useStencil = false;
+        // A ponte já entrega a imagem com a origem embaixo, como um núcleo OpenGL.
+        bottomLeftOrigin = true;
+        hw_context_destroy = hw_render_callback->context_destroy;
+        hw_context_reset = hw_render_callback->context_reset;
+        return true;
+    }
+
     useHWAcceleration = true;
     useDepth = hw_render_callback->depth;
     useStencil = hw_render_callback->stencil;
@@ -257,7 +280,31 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
 
         case RETRO_ENVIRONMENT_GET_PREFERRED_HW_RENDER: {
             LOGD("Called RETRO_ENVIRONMENT_GET_PREFERRED_HW_RENDER");
-            *((unsigned*) data) = retro_hw_context_type::RETRO_HW_CONTEXT_OPENGLES3;
+            bool vulkan = libretrodroid::VulkanBridge::get().isEnabled() && libretrodroid::VulkanBridge::probe();
+            *((unsigned*) data) = vulkan ? retro_hw_context_type::RETRO_HW_CONTEXT_VULKAN : retro_hw_context_type::RETRO_HW_CONTEXT_OPENGLES3;
+            return true;
+        }
+
+        case RETRO_ENVIRONMENT_GET_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE_SUPPORT: {
+            auto* query = static_cast<struct retro_hw_render_context_negotiation_interface*>(data);
+            bool vulkan = query->interface_type == RETRO_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE_VULKAN
+                && libretrodroid::VulkanBridge::get().isEnabled();
+            query->interface_version = vulkan ? RETRO_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE_VULKAN_VERSION : 0;
+            return true;
+        }
+
+        case RETRO_ENVIRONMENT_SET_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE: {
+            auto* negotiation = static_cast<const struct retro_hw_render_context_negotiation_interface_vulkan*>(data);
+            if (negotiation == nullptr || negotiation->interface_type != RETRO_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE_VULKAN) return false;
+            libretrodroid::VulkanBridge::get().setNegotiation(negotiation);
+            return true;
+        }
+
+        case RETRO_ENVIRONMENT_GET_HW_RENDER_INTERFACE: {
+            auto& vulkan = libretrodroid::VulkanBridge::get();
+            if (!vulkan.isRequested() || !vulkan.isReady()) return false;
+            *static_cast<const struct retro_hw_render_interface**>(data) =
+                reinterpret_cast<const struct retro_hw_render_interface*>(vulkan.renderInterface());
             return true;
         }
 
@@ -294,8 +341,16 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
         }
 
         case RETRO_ENVIRONMENT_SET_DISK_CONTROL_INTERFACE: {
-            LOGD("Called RETRO_ENVIRONMENT_SET_ROTATION");
+            LOGD("Called RETRO_ENVIRONMENT_SET_DISK_CONTROL_INTERFACE");
             retro_disk_control_callback = static_cast<struct retro_disk_control_callback*>(data);
+            return true;
+        }
+
+        // A interface estendida começa com os mesmos campos da simples, na mesma ordem.
+        // O núcleo do PS2 só registra esta.
+        case RETRO_ENVIRONMENT_SET_DISK_CONTROL_EXT_INTERFACE: {
+            LOGD("Called RETRO_ENVIRONMENT_SET_DISK_CONTROL_EXT_INTERFACE");
+            retro_disk_control_callback = reinterpret_cast<struct retro_disk_control_callback*>(data);
             return true;
         }
 
@@ -303,8 +358,21 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
             LOGD("Called RETRO_ENVIRONMENT_GET_PERF_INTERFACE");
             return false;
 
-            // TODO... RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO can also change frame-rate
-        case RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO:
+        case RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO: {
+            // Além da geometria, a temporização: o PS2 avisa aqui quando o jogo é PAL (50 Hz).
+            auto *av = static_cast<struct retro_system_av_info *>(data);
+            if (av->timing.fps > 1.0 && av->timing.sample_rate > 1.0) {
+                timingFps = av->timing.fps;
+                timingSampleRate = av->timing.sample_rate;
+                timingUpdated = true;
+            }
+            gameGeometryHeight = av->geometry.base_height;
+            gameGeometryWidth = av->geometry.base_width;
+            gameGeometryAspectRatio = av->geometry.aspect_ratio;
+            gameGeometryUpdated = true;
+            return true;
+        }
+
         case RETRO_ENVIRONMENT_SET_GEOMETRY: {
             struct retro_game_geometry *geometry = static_cast<struct retro_game_geometry *>(data);
             gameGeometryHeight = geometry->base_height;
@@ -318,6 +386,9 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
             LOGD("Called RETRO_ENVIRONMENT_SET_CONTROLLER_INFO");
             return environment_handle_set_controller_info(static_cast<const struct retro_controller_info*>(data));
 
+        case RETRO_ENVIRONMENT_SET_AUDIO_BUFFER_STATUS_CALLBACK:
+            audioBufferStatus = data ? static_cast<const struct retro_audio_buffer_status_callback *>(data)->callback : nullptr;
+            return true;
         case RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE:
             LOGD("Called RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE");
             return false;
@@ -334,6 +405,11 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
         case RETRO_ENVIRONMENT_GET_MICROPHONE_INTERFACE:
             LOGD("Called RETRO_ENVIRONMENT_GET_MICROPHONE_INTERFACE");
             return environment_handle_get_microphone_interface(static_cast<struct retro_microphone_interface*>(data));
+
+        case RETRO_ENVIRONMENT_SET_MEMORY_MAPS:
+            // Onzetec Games: só guarda uma cópia (as conquistas leem a memória por ela).
+            memoryMaps.set(static_cast<const struct retro_memory_map*>(data));
+            return true;
 
         default:
             LOGD("callback environment has been called: %u", cmd);
@@ -401,6 +477,14 @@ bool Environment::isBottomLeftOrigin() const {
 
 float Environment::getScreenRotation() const {
     return screenRotation;
+}
+
+bool Environment::takeTimingUpdate(double& fps, double& sampleRate) {
+    if (!timingUpdated) return false;
+    timingUpdated = false;
+    fps = timingFps;
+    sampleRate = timingSampleRate;
+    return true;
 }
 
 bool Environment::isGameGeometryUpdated() const {

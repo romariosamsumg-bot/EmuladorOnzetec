@@ -31,7 +31,7 @@
     <string name="media_share">Compartilhar</string>
     <string name="mobile_profiles_hint">Toque no seu perfil para entrar</string>
     <string name="mobile_profiles_manage_hint">Toque num perfil para mudar o nome, o avatar ou a cor</string>
-    <string name="mobile_import_short">Downloads, Drive ou cartão de memória. Arquivos .zip também valem.</string>
+    <string name="mobile_import_short">Selecione jogos ou pacotes ZIP, 7Z, RAR, TAR e GZ. O app extrai os jogos e mantém os conjuntos de Arcade compactados.</string>
     <string name="mobile_store_row">Jogos gratuitos liberados para baixar</string>
     <string name="mobile_folder_row_ready">Copie jogos para %1$s e eles aparecem sozinhos</string>
     <string name="mobile_folder_row_locked">Toque para permitir que o app leia essa pasta</string>

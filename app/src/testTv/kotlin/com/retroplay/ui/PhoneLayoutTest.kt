@@ -8,6 +8,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.retroplay.MainActivity
@@ -81,6 +83,12 @@ class PhoneLayoutTest {
         tap("nav_settings")
         tap("cat_CONTROLS")
         shot("03_settings")
+        // Na TV, os ajustes do controle na tela ficam em "Mais opções do controle".
+        tap("advanced_controller")
+        compose.waitForIdle()
+        // A linha fica mais abaixo na lista: rola até ela.
+        compose.onAllNodes(androidx.compose.ui.test.hasScrollToNodeAction() and androidx.compose.ui.test.hasAnyDescendant(androidx.compose.ui.test.hasTestTag("advanced_controller")))
+            .onFirst().performScrollToNode(androidx.compose.ui.test.hasTestTag("set_controls.touch_pad"))
         assertEquals(1, compose.onAllNodesWithTag("set_controls.touch_pad").fetchSemanticsNodes().size)
     }
 

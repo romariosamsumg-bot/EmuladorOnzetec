@@ -42,7 +42,8 @@ object DataModule {
 
     @Provides
     @Singleton
-    fun coreInstaller(client: OkHttpClient, storage: CoreStorage): CoreInstaller = CoreInstaller(client, storage)
+    fun coreInstaller(client: OkHttpClient, storage: CoreStorage, trust: com.retroplay.data.core.CoreTrust): CoreInstaller =
+        CoreInstaller(client, storage, trust = trust::load)
 
     @Provides
     @Singleton

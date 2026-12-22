@@ -1,0 +1,24 @@
+<resources>
+  <string name="ficha_continue">Continue</string>
+  <string name="ficha_friends">Friends</string>
+  <string name="ficha_favorite">Favorite</string>
+  <string name="ficha_saved">Favorited</string>
+  <string name="ficha_won">Beat it</string>
+  <string name="ficha_options">Options</string>
+  <string name="ficha_today">today</string>
+  <string name="ficha_yesterday">yesterday</string>
+  <string name="ficha_progress">Your progress</string>
+  <string name="ficha_preview">Saved game preview</string>
+  <string name="ficha_about">About the game</string>
+  <string name="ficha_technical">Technical information</string>
+  <string name="ficha_last">Last played · %1$s</string>
+  <string name="ficha_time">Play time · %1$s</string>
+  <string name="ficha_help">Help and recovery</string>
+  <string name="ficha_trailer">Find trailer</string>
+  <string name="ficha_scene">Enlarge screenshot</string>
+  <string name="ficha_close">Close</string>
+  <string name="ficha_auto">Autosave · %1$s</string>
+  <string name="ficha_manual">Save %2$d · %1$s</string>
+  <string name="ficha_less">Under 1 min</string>
+  <string name="ficha_core">Core · %1$s</string>
+</resources>

@@ -1,5 +1,6 @@
 package com.retroplay.mobile
 
+import androidx.navigation.toRoute
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -52,12 +53,15 @@ import com.retroplay.navigation.TransferRoute
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
-/** Abas da barra inferior (Transferir vira "Adicionar jogos", aberto pela Início e pelos Ajustes). */
+/**
+ * Abas da barra inferior (Transferir vira "Adicionar jogos", aberto pela Início e pelos Ajustes).
+ * A Revista ocupa o lugar de Favoritos, que seguem na fileira da Início e no filtro da Biblioteca.
+ */
 private val TABS = listOf(
     TopLevelDestination.HOME,
     TopLevelDestination.SEARCH,
     TopLevelDestination.LIBRARY,
-    TopLevelDestination.FAVORITES,
+    TopLevelDestination.MAGAZINE,
     TopLevelDestination.SETTINGS,
 )
 
@@ -68,10 +72,20 @@ private val TABS = listOf(
 @Composable
 fun MobileShell(
     navController: NavHostController = rememberNavController(),
+    openDownload: kotlinx.coroutines.flow.Flow<Long> = kotlinx.coroutines.flow.emptyFlow(),
     goHomeRequests: Flow<Unit> = emptyFlow(),
     profile: Profile? = null,
     onSwitchProfile: (() -> Unit)? = null,
 ) {
+    androidx.compose.runtime.LaunchedEffect(navController, openDownload) {
+        openDownload.collect { id ->
+            when {
+                id >= 0 -> navController.navigate(GameDetailsRoute(id)) { launchSingleTop = true }
+                id == -2L -> navController.navigate(com.retroplay.navigation.LibraryRoute) { launchSingleTop = true }
+                else -> navController.navigate(com.retroplay.navigation.StoreRoute) { launchSingleTop = true }
+            }
+        }
+    }
     LaunchedEffect(navController, goHomeRequests) {
         goHomeRequests.collect { MobileNav(navController).home() }
     }
@@ -153,8 +167,17 @@ fun MobileShell(
             composable<ConsoleDetailRoute> { MobileConsolePage(nav) }
             composable<GameDetailsRoute> { MobileDetails(nav) }
             composable<FavoritesRoute> { MobileFavorites(nav) }
+            composable<com.retroplay.navigation.MagazineRoute> { MobileMagazine(nav) }
+            composable<com.retroplay.navigation.ArticleRoute> { e -> MobileArticle(nav, e.toRoute<com.retroplay.navigation.ArticleRoute>().id) }
             composable<TransferRoute> { MobileLibrary(nav) }
             composable<com.retroplay.navigation.MediaRoute> { MobileMedia(nav) }
+            composable<com.retroplay.navigation.MyProfileRoute> { MobileMyProfile(nav, onSwitchProfile) }
+            composable<com.retroplay.navigation.FeaturedStoreRoute> { entry ->
+                val target = entry.toRoute<com.retroplay.navigation.FeaturedStoreRoute>()
+                val vm: com.retroplay.feature.store.StoreViewModel = androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel()
+                androidx.compose.runtime.LaunchedEffect(target) { vm.selectRecommendation(target.system, target.title) }
+                MobileStore(nav, vm)
+            }
             composable<com.retroplay.navigation.StoreRoute> { MobileStore(nav) }
             composable<com.retroplay.navigation.NetplayRoute> { MobileNetplay(nav) }
             composable<SettingsRoute> { MobileSettings(nav, profile, onSwitchProfile, onExit = { confirmExit = true }) }
@@ -199,9 +222,12 @@ class MobileNav(private val controller: NavHostController) {
     fun console(systemId: String) = controller.navigate(ConsoleDetailRoute(systemId))
     fun library() = controller.navigate(TransferRoute) { launchSingleTop = true }
     fun media() = controller.navigate(com.retroplay.navigation.MediaRoute) { launchSingleTop = true }
+    fun myProfile() = controller.navigate(com.retroplay.navigation.MyProfileRoute) { launchSingleTop = true }
+    fun featuredStore(system: String, title: String) = controller.navigate(com.retroplay.navigation.FeaturedStoreRoute(system,title))
     fun store() = controller.navigate(com.retroplay.navigation.StoreRoute) { launchSingleTop = true }
     fun netplay(gameId: Long = -1) = controller.navigate(com.retroplay.navigation.NetplayRoute(gameId)) { launchSingleTop = true }
     fun gameSettings(id: Long) = controller.navigate(GameSettingsRoute(id))
+    fun article(id: String) = controller.navigate(com.retroplay.navigation.ArticleRoute(id))
     fun back() = controller.popBackStack()
 }
 

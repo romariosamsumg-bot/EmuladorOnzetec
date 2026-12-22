@@ -10,12 +10,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
-internal class OfflineGameInfo(private val context: Context, private val online: GameInfoSource) : GameInfoSource {
+internal class OfflineGameInfo(
+    private val context: Context,
+    private val online: GameInfoSource,
+    private val wikidata: com.retroplay.data.info.WikidataGameFacts? = null,
+) : GameInfoSource {
     private val catalogs = mutableMapOf<String, JSONObject>()
     override suspend fun summary(game: Game, systemName: String): GameSummary? =
-        lookup(listOfNotNull(game.datName, game.title, game.fileName.substringBeforeLast('.')).distinct(), game.title, systemName)
+        lookup(listOfNotNull(game.datName, game.basedOn, game.title, game.fileName.substringBeforeLast('.')).distinct(), game.basedOn ?: game.title, systemName)
 
     override suspend fun summary(title: String, systemName: String): GameSummary? = lookup(listOf(title), title, systemName)
+
+    override suspend fun facts(title: String, system: com.retroplay.domain.system.SystemId): com.retroplay.domain.library.GameFacts? =
+        wikidata?.facts(title, system)
 
     private suspend fun lookup(names: List<String>, title: String, systemName: String): GameSummary? {
         if (systemName in setOf("Atari 2600", "PlayStation")) {
@@ -32,7 +39,10 @@ internal class OfflineGameInfo(private val context: Context, private val online:
                 data.optString(key).takeIf { it.isNotBlank() }
                 }
             }
-            if (text != null) return GameSummary(text, "Ficha do jogo", null)
+            if (text != null) {
+                if (systemName == "PlayStation" && " · " in text) online.summary(title, systemName)?.let { return it }
+                return GameSummary(text, "Ficha do jogo", null)
+            }
         }
         return online.summary(title, systemName)
     }

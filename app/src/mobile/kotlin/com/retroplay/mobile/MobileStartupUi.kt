@@ -71,8 +71,8 @@ import com.retroplay.feature.profiles.accentOf
 /** "Quem vai jogar?" e o editor de perfil em versão de toque, em pé. */
 object MobileStartupUi : StartupUi {
     @Composable
-    override fun Picker(profiles: List<Profile>, activeId: Long, onPick: (Profile) -> Unit, onAdd: () -> Unit, onEdit: (Profile) -> Unit) =
-        MobileProfilePicker(profiles, onPick, onAdd, onEdit)
+    override fun Picker(profiles: List<Profile>, activeId: Long, onPick: (Profile) -> Unit, onAdd: () -> Unit, onEdit: (Profile) -> Unit, onGuest: () -> Unit) =
+        MobileProfilePicker(profiles, onPick, onAdd, onEdit, onGuest)
 
     @Composable
     override fun Editor(
@@ -96,7 +96,7 @@ private fun Modifier.profileBackground(): Modifier {
 }
 
 @Composable
-fun MobileProfilePicker(profiles: List<Profile>, onPick: (Profile) -> Unit, onAdd: () -> Unit, onEdit: (Profile) -> Unit) {
+fun MobileProfilePicker(profiles: List<Profile>, onPick: (Profile) -> Unit, onAdd: () -> Unit, onEdit: (Profile) -> Unit, onGuest: (() -> Unit)? = null) {
     var managing by rememberSaveable { mutableStateOf(false) }
     Column(
         Modifier.fillMaxSize().profileBackground()
@@ -137,19 +137,25 @@ fun MobileProfilePicker(profiles: List<Profile>, onPick: (Profile) -> Unit, onAd
                 ProfileTile(
                     label = p.name,
                     tag = "profile_${p.id}",
-                    wiggle = managing,
-                    onClick = { if (managing) onEdit(p) else onPick(p) },
+                    wiggle = managing && !p.isGuest,
+                    onClick = { if (managing) { if (!p.isGuest) onEdit(p) } else onPick(p) },
                 ) {
                     Box {
                         Box(
                             Modifier.border(3.dp, accentOf(p.accent).color.copy(alpha = 0.9f), CircleShape).padding(5.dp),
                         ) { ProfileAvatar(p, 100.dp) }
-                        if (managing) {
+                        if (managing && !p.isGuest) {
                             Box(
                                 Modifier.align(Alignment.BottomEnd).size(34.dp).clip(CircleShape)
                                     .background(MaterialTheme.colorScheme.onBackground),
                                 contentAlignment = Alignment.Center,
                             ) { androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_gm_edit), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.background) }
+                        } else if (p.hasPin) {
+                            Box(
+                                Modifier.align(Alignment.BottomEnd).size(34.dp).clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.onBackground).testTag("profile_lock_${p.id}"),
+                                contentAlignment = Alignment.Center,
+                            ) { androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_ui_lock), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.background) }
                         }
                     }
                 }
@@ -163,6 +169,16 @@ fun MobileProfilePicker(profiles: List<Profile>, onPick: (Profile) -> Unit, onAd
                                 .border(2.dp, MaterialTheme.colorScheme.outline, CircleShape),
                             contentAlignment = Alignment.Center,
                         ) { Text("+", fontSize = 48.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    }
+                }
+            }
+            // Convidado: joga sem criar perfil; ao sair, histórico, saves e ajustes dele são apagados.
+            if (!managing && onGuest != null && profiles.none { it.isGuest }) {
+                item(key = "guest") {
+                    ProfileTile(stringResource(R.string.family_kind_guest), "profile_guest", wiggle = false, onClick = onGuest) {
+                        Box(Modifier.padding(5.dp)) {
+                            com.retroplay.feature.profiles.AvatarBadge(com.retroplay.feature.profiles.GUEST_AVATAR, com.retroplay.feature.profiles.GUEST_ACCENT, "?", 100.dp)
+                        }
                     }
                 }
             }

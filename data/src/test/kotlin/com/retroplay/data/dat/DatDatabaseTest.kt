@@ -59,4 +59,14 @@ class DatDatabaseTest {
         assertEquals(null, dat.romset(SystemRegistry.Ids.ARCADE, "sf2")!!.first.bios)
         assertEquals("mslug2", dat.romsets(SystemRegistry.Ids.ARCADE, "mslug2").first().first.romset)
     }
+
+    @Test
+    fun `titulos do n64 para casar hacks e a busca por nome`() {
+        val n64 = SystemRegistry.Ids.NINTENDO_64
+        val titles = dat.titles(n64)
+        val oot = titles.filter { it.title == "The Legend of Zelda - Ocarina of Time" }
+        assertEquals(1, oot.size) // um por título, sem repetir regiões
+        assertEquals("1998", oot.single().year)
+        assertEquals(oot.single().name, dat.byName(n64, oot.single().name)?.name)
+    }
 }

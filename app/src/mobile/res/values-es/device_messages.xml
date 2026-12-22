@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="np_tv_your_address">Dirección de este teléfono: %1$s</string>
+  <string name="np_tv_problem_no_game">Este juego no está en este teléfono. Agrega el mismo archivo a la biblioteca e inténtalo de nuevo.</string>
+  <string name="set_rewind_mb_desc">Más memoria guarda más segundos. Este teléfono tiene %1$s de RAM.</string>
+  <string name="rewind_ram_warning">Atención: más de 32 MB puede volver lenta un teléfono de 2 GB.</string>
+  <string name="smb_note">La contraseña se queda solo en este teléfono, fuera de la copia. Los juegos se copian al teléfono al jugar.</string>
+  <string name="neogeo_parent_missing">Este juego es una versión alternativa y necesita el romset principal %1$s. Cópialo al teléfono, en la misma carpeta o en otra carpeta de la biblioteca.</string>
+  <string name="core_error_no_network">Sin internet. Revisa el Wi-Fi del teléfono y vuelve a intentarlo.</string>
+  <string name="error_no_space">No hay espacio suficiente en el teléfono. Libera espacio (borra juegos o apps) y vuelve a intentarlo.</string>
+  <string name="no_picker">Este teléfono no tiene selector de archivos. Copia las ROMs a la carpeta indicada abajo.</string>
+  <string name="game_error_gl">Este teléfono no admite los gráficos necesarios (OpenGL ES 2.0).</string>
+  <string name="folders_body">Elige otras carpetas del teléfono o una memoria USB. Los juegos se leen directamente desde allí.</string>
+  <string name="no_folder_picker">Este teléfono no tiene selector de carpetas. Usa la carpeta Jogos (permite el acceso a los archivos).</string>
+  <plurals name="folder_info_file">
+    <item quantity="one">%1$d juego · almacenamiento del teléfono</item>
+    <item quantity="many">%1$d juegos · almacenamiento del teléfono</item>
+    <item quantity="other">%1$d juegos · almacenamiento del teléfono</item>
+  </plurals>
+  <string name="copy_to_tv">Copiar al teléfono</string>
+  <plurals name="copy_done">
+    <item quantity="one">%1$d juego copiado al teléfono. Ya puedes retirar la memoria USB.</item>
+    <item quantity="many">%1$d juegos copiados al teléfono. Ya puedes retirar la memoria USB.</item>
+    <item quantity="other">%1$d juegos copiados al teléfono. Ya puedes retirar la memoria USB.</item>
+  </plurals>
+  <plurals name="copy_failed_space">
+    <item quantity="one">La copia se detuvo: no hay espacio en el teléfono (%1$d juego copiado).</item>
+    <item quantity="many">La copia se detuvo: no hay espacio en el teléfono (%1$d juegos copiados).</item>
+    <item quantity="other">La copia se detuvo: no hay espacio en el teléfono (%1$d juegos copiados).</item>
+  </plurals>
+  <string name="home_step_1">Abre “Transferir juegos” y permite el acceso a los archivos: Onzetec Games crea la carpeta Jogos en el teléfono.</string>
+  <string name="delete_body">El archivo %1$s se borrará del teléfono. No se puede deshacer.</string>
+  <string name="search_no_voice">La búsqueda por voz no está disponible en este teléfono.</string>
+  <string name="all_files_steps">En Onzetec Games, entra en Permisos → Archivos y multimedia y elige \"Permitir todo\" (administrar todos los archivos). \"Solo multimedia\" no basta para leer los juegos. Luego vuelve con Atrás: la carpeta Jogos se crea al momento.\n\nRuta manual en los Ajustes del teléfono: Aplicaciones → Onzetec Games → Permisos → Archivos y multimedia → Permitir todo. En otros teléfonos: Aplicaciones → Acceso especial de apps → Acceso a todos los archivos → Onzetec Games.</string>
+  <string name="all_files_open_settings">Abrir los Ajustes del teléfono</string>
+</resources>

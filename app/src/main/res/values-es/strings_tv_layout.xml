@@ -1,0 +1,9 @@
+<resources>
+    <string name="tv_common">Uso habitual</string>
+    <string name="tv_advanced">Configuración avanzada</string>
+    <string name="tv_pad_more">Ajustes avanzados del mando</string>
+    <string name="tv_pad_detail">Asignación, turbo, zona muerta y atajos</string>
+    <string name="tv_scan_hint">Escanea con tu móvil en la misma red Wi-Fi.</string>
+    <string name="tv_incoming">Transferencias</string>
+    <string name="tv_finish">Finalizar partida</string>
+</resources>

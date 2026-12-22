@@ -33,6 +33,8 @@ object SystemRegistry : SystemCatalog {
         val ATARI_2600 = SystemId("atari2600")
         val NINTENDO_64 = SystemId("n64")
         val PSP = SystemId("psp")
+        /** Só no app de celular, em aparelhos de 64 bits (ver [SystemRegistry.withExperimental]). */
+        val PLAYSTATION_2 = SystemId("ps2")
     }
 
     private val genesisPlusGx = CoreDescriptor(
@@ -174,6 +176,8 @@ object SystemRegistry : SystemCatalog {
                 ConsoleButton("L1", L), ConsoleButton("R1", R),
                 ConsoleButton("L2", RetroPadButton.L2), ConsoleButton("R2", RetroPadButton.R2),
                 ConsoleButton("Select", SELECT), ConsoleButton("Start", START),
+                // DualShock: apertar os analógicos.
+                ConsoleButton("L3", RetroPadButton.L3), ConsoleButton("R3", RetroPadButton.R3),
             ),
         ),
         accentColor = 0xFF3E64B8,
@@ -298,7 +302,8 @@ object SystemRegistry : SystemCatalog {
         releaseYear = 2004,
         // .iso/.chd também são de PlayStation: o app lê o disco para separar (PSP tem a pasta PSP_GAME).
         // .pbp também pode ser um jogo de PS1 da PSN: o PARAM.SFO desempata.
-        extensions = setOf("iso", "cso", "pbp", "chd"),
+        // .zip/.7z: jogo baixado compactado; o app extrai ao abrir (como no PlayStation).
+        extensions = setOf("iso", "cso", "pbp", "chd", "zip", "7z"),
         cores = listOf(
             CoreDescriptor("ppsspp", "PPSSPP", "O emulador de PSP de referência. Recomendado."),
         ),
@@ -319,6 +324,57 @@ object SystemRegistry : SystemCatalog {
         folderAliases = setOf("psp", "playstationportable", "sonypsp", "sonyplaystationportable"),
     )
 
+    /**
+     * PlayStation 2: pesado, só para celulares de 64 bits. Dois núcleos:
+     * - ARMSX2 (do PCSX2, feito para ARM): o mais compatível; precisa da BIOS do PS2 (`<system>/pcsx2/bios`).
+     * - Play!: roda sem BIOS (imita o sistema do console), mas menos jogos funcionam.
+     * Com a BIOS na biblioteca, o app usa o ARMSX2; sem ela, o Play! (a não ser que o usuário escolha outro).
+     * As opções de cada núcleo saem da configuração automática pelo aparelho ([com.retroplay.domain.settings.Ps2Tuning]).
+     */
+    val PLAYSTATION_2 = GameSystem(
+        id = Ids.PLAYSTATION_2,
+        displayName = "PlayStation 2",
+        shortName = "PS2",
+        releaseYear = 2000,
+        // Sem .zip/.7z: os discos têm de 1 a 4 GB (extrair a cada partida não é viável). CHD é o recomendado.
+        extensions = setOf("iso", "chd", "cso", "zso"),
+        cores = listOf(
+            CoreDescriptor("armsx2", "ARMSX2", "O mais compatível (baseado no PCSX2). Precisa da BIOS do PS2. Recomendado."),
+            CoreDescriptor("play", "Play!", "Roda sem BIOS; menos jogos funcionam."),
+        ),
+        identification = IdentificationStrategy.DISC_SERIAL,
+        controllerLayout = ControllerLayout(
+            listOf(
+                ConsoleButton("✕", B), ConsoleButton("○", A),
+                ConsoleButton("□", Y), ConsoleButton("△", X),
+                ConsoleButton("L1", L), ConsoleButton("R1", R),
+                ConsoleButton("L2", RetroPadButton.L2), ConsoleButton("R2", RetroPadButton.R2),
+                ConsoleButton("L3", RetroPadButton.L3), ConsoleButton("R3", RetroPadButton.R3),
+                ConsoleButton("Select", SELECT), ConsoleButton("Start", START),
+            ),
+        ),
+        accentColor = 0xFF2B4FA3,
+        iconKey = "pad_dual_grip",
+        // Caixas de DVD são em pé.
+        coverAspect = 0.71f,
+        libretroDatabaseName = "Sony - PlayStation 2",
+        folderAliases = setOf("playstation2", "ps2", "sonyplaystation2", "pstwo"),
+    )
+
     override val all: List<GameSystem> =
         listOf(SNES, MEGA_DRIVE, MASTER_SYSTEM, ARCADE, PLAYSTATION, NES, GBA, ATARI_2600, NINTENDO_64, PSP)
+
+    /** Consoles só de alguns aparelhos (fora de [all]): o PS2, no celular de 64 bits. */
+    val experimental: List<GameSystem> = listOf(PLAYSTATION_2)
+
+    /** Acha também os experimentais (jogos de PS2 já na biblioteca continuam com nome e capa). */
+    override fun byId(id: SystemId): GameSystem? = all.firstOrNull { it.id == id } ?: experimental.firstOrNull { it.id == id }
+
+    /** Catálogo com os experimentais (app de celular em aparelhos de 64 bits). */
+    val withExperimental: SystemCatalog = object : SystemCatalog {
+        override val all: List<GameSystem> = SystemRegistry.all + experimental
+    }
+
+    /** Tamanho das BIOS do PS2 (4 MB). */
+    const val PS2_BIOS_SIZE = 4L * 1024 * 1024
 }

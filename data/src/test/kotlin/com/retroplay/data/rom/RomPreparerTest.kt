@@ -131,6 +131,14 @@ class RomPreparerTest {
     // ------------------------------------------------------------ PlayStation em .zip/.7z
 
     @Test
+    fun disco_em_zip_com_trilha_renomeada_aponta_para_o_bin_extraido() {
+        val archive = zip("jogo.zip", "jogo.cue" to "FILE \"jogo (dublado).bin\" BINARY\n".toByteArray(),
+            "jogo.bin" to byteArrayOf(1, 2))
+        val cue = RomPreparer(tmp.newFolder("disc-cache")).prepareDiscArchive(archive.absolutePath, archive.name, archive.length())
+        assertEquals("FILE \"jogo.bin\" BINARY\n", cue.readText())
+    }
+
+    @Test
     fun disco_em_zip_extrai_uma_vez_e_reaproveita() {
         val z = zip("Crash Bandicoot (USA).zip", "Crash Bandicoot (USA).cue" to "FILE \"Crash Bandicoot (USA).bin\" BINARY\n".toByteArray(),
             "Crash Bandicoot (USA).bin" to ByteArray(300_000) { (it % 251).toByte() })
@@ -182,5 +190,128 @@ class RomPreparerTest {
         assertEquals(5_000L, iso.length())
         val docs = zip("Leia.zip", "leia-me.txt" to "oi".toByteArray())
         expect(RomPrepareException.Reason.NO_ROM_INSIDE) { RomPreparer(tmp.newFolder("c4")).prepareDiscArchive(docs.absolutePath, docs.name, docs.length()) }
+    }
+
+    @Test
+    fun arquivo_com_duas_imagens_cruas_do_ps1_gera_lista_de_discos() {
+        val track = ByteArray(17 * 1024 * 1024)
+        val archive = zip("Chrono.zip", "Chrono CD2.img" to track, "Chrono CD1.img" to track)
+        val playlist = RomPreparer(tmp.newFolder("raw")).prepareDiscArchive(archive.path, archive.name, archive.length())
+        assertEquals(listOf("Chrono CD1.img", "Chrono CD2.img"), playlist.readLines())
+    }
+
+    private fun res(name: String) = javaClass.getResourceAsStream("/patch/$name")!!.use { it.readBytes() }
+
+    @Test
+    fun `patch ao lado do jogo e aplicado numa copia e o original fica igual`() {
+        val games = tmp.newFolder("Jogos")
+        val rom = File(games, "Jogo (USA).sfc").apply { writeBytes(res("source.bin")) }
+        // Padrão do xdelta3: partes compactadas em LZMA.
+        File(games, "Jogo (USA).xdelta").writeBytes(res("game-default.xdelta"))
+        val preparer = RomPreparer(tmp.newFolder("cache"))
+        val patch = preparer.findPatch(rom.absolutePath, rom.name)!!
+        assertEquals("Jogo (USA).xdelta", patch.fileName)
+        val out = preparer.applyPatch(preparer.prepare(rom, snesExt), patch)
+        assertEquals("Jogo (USA).sfc", out.name)
+        assertTrue(out.readBytes().contentEquals(res("target.bin")))
+        assertTrue(rom.readBytes().contentEquals(res("source.bin")))
+        // .bps tem preferência; sem patch, nada.
+        File(games, "Jogo (USA).BPS").writeBytes(res("game.bps"))
+        assertEquals("Jogo (USA).BPS", preparer.findPatch(rom.absolutePath, rom.name)!!.fileName)
+        assertEquals(null, preparer.findPatch(File(games, "Outro.sfc").absolutePath, "Outro.sfc"))
+    }
+
+    @Test
+    fun `patch de outra versao do jogo e recusado`() {
+        val games = tmp.newFolder("Jogos")
+        val rom = File(games, "Jogo.sfc").apply { writeBytes(res("other.bin")) }
+        File(games, "Jogo.bps").writeBytes(res("game.bps"))
+        val preparer = RomPreparer(tmp.newFolder("cache"))
+        val e = runCatching { preparer.applyPatch(rom, preparer.findPatch(rom.absolutePath, rom.name)!!) }.exceptionOrNull()
+        assertEquals(com.retroplay.domain.patch.PatchException.Reason.WRONG_GAME, (e as com.retroplay.domain.patch.PatchException).reason)
+    }
+
+    @Test
+    fun `texturas em zip sao extraidas uma vez sem a pasta do topo e sem escapar`() {
+        val games = tmp.newFolder("N64")
+        val rom = File(games, "Zelda.z64").apply { writeBytes(byteArrayOf(1)) }
+        val zipFile = zip("Zelda.texturas.zip",
+            "THE LEGEND OF ZELDA/a.png" to byteArrayOf(1, 2),
+            "THE LEGEND OF ZELDA/sub/b.png" to byteArrayOf(3),
+            "../../fora.png" to byteArrayOf(9))
+        zipFile.renameTo(File(games, zipFile.name))
+        val preparer = RomPreparer(tmp.newFolder("cache"))
+        val pack = preparer.findTexturePack(rom.absolutePath, rom.name, com.retroplay.domain.system.SystemRegistry.Ids.NINTENDO_64)!!
+        assertEquals("Zelda.texturas.zip", pack.fileName)
+        val dest = File(tmp.root, "hires/THE LEGEND OF ZELDA")
+        val size = File(pack.uri).length()
+        var progress = 0f
+        preparer.stageTexturePack(pack, size, dest) { progress = it }
+        assertTrue(File(dest, "a.png").readBytes().contentEquals(byteArrayOf(1, 2)))
+        assertTrue(File(dest, "sub/b.png").isFile)
+        assertTrue(!File(tmp.root, "fora.png").exists() && !File(tmp.root, "hires/fora.png").exists())
+        assertTrue(progress > 0f)
+        // Mesmo pacote: não extrai de novo.
+        File(dest, "a.png").delete()
+        preparer.stageTexturePack(pack, size, dest)
+        assertTrue(!File(dest, "a.png").exists())
+        assertEquals(null, preparer.findTexturePack(rom.absolutePath, rom.name, com.retroplay.domain.system.SystemRegistry.Ids.SNES))
+    }
+
+    @Test
+    fun `pasta do topo com algo de mesmo nome dentro e cache hts do n64`() {
+        val preparer = RomPreparer(tmp.newFolder("cache"))
+        val z = zip("p.zip", "ULUS10041/ULUS10041/x.png" to byteArrayOf(5), "ULUS10041/textures.ini" to byteArrayOf(6))
+        val dest = File(tmp.root, "PSP/TEXTURES/ULUS10041")
+        preparer.stageTexturePack(RomCompanion(z.absolutePath, z.name), z.length(), dest)
+        assertTrue(File(dest, "ULUS10041/x.png").isFile && File(dest, "textures.ini").isFile)
+        assertEquals("ULUS10041", preparer.texturePackRoot(RomCompanion(z.absolutePath, z.name)))
+
+        val hts = File(tmp.root, "Mario.hts").apply { writeBytes(byteArrayOf(7, 7)) }
+        val out = File(tmp.root, "Mupen64plus/cache/SUPER MARIO 64_HIRESTEXTURES.hts")
+        preparer.stageTexturePack(RomCompanion(hts.absolutePath, hts.name), hts.length(), out)
+        assertTrue(out.readBytes().contentEquals(byteArrayOf(7, 7)))
+    }
+
+    @Test
+    fun cache_recupera_trilha_faltando_ou_truncada() {
+        val zip = zip("PS1.zip", "a.cue" to "FILE \"a.bin\" BINARY".toByteArray(), "a.bin" to ByteArray(64))
+        val prep = RomPreparer(tmp.newFolder("tracks"))
+        fun openDisc() = prep.prepareDiscArchive(zip.path,zip.name,zip.length())
+        val bin = File(openDisc().parentFile,"a.bin")
+        bin.delete()
+        openDisc()
+        assertEquals(64L,bin.length())
+        bin.writeBytes(byteArrayOf(1))
+        openDisc()
+        assertEquals(64L,bin.length())
+        bin.writeBytes(ByteArray(64){9})
+        prep.prepareDiscArchive(zip.path,zip.name,zip.length(), refresh = true)
+        assertEquals(0,bin.readBytes().first().toInt())
+    }
+
+    @Test
+    fun arquivos_de_mesmo_nome_nao_sobrescrevem_discos() {
+        val z = zip("2CD.zip","1/disco.iso" to byteArrayOf(1),"2/disco.iso" to byteArrayOf(2))
+        expect(RomPrepareException.Reason.CORRUPTED) {
+            RomPreparer(tmp.newFolder("dups")).prepareDiscArchive(z.path,z.name,z.length())
+        }
+    }
+
+    @Test
+    fun normaliza_pastas_e_maiusculas_sem_perder_trilhas() {
+        val cue = "FILE \"folder/DATA.BIN\" BINARY\nFILE \"sound.bin\" BINARY\n"
+        val z = zip("tracks.zip", "disc.cue" to cue.toByteArray(),"folder/data.bin" to byteArrayOf(1),"Sound.bin" to byteArrayOf(2))
+        val out = RomPreparer(tmp.newFolder("cue")).prepareDiscArchive(z.path,z.name,z.length())
+        assertEquals("FILE \"data.bin\" BINARY\nFILE \"Sound.bin\" BINARY\n", out.readText())
+    }
+
+    @Test
+    fun trilha_ausente_recusa_o_disco() {
+        val cue = "FILE \"data.bin\" BINARY\nFILE \"sound.bin\" BINARY\n"
+        val z = zip("missing.zip", "disc.cue" to cue.toByteArray(),"data.bin" to byteArrayOf(1))
+        expect(RomPrepareException.Reason.CORRUPTED) {
+            RomPreparer(tmp.newFolder("cue")).prepareDiscArchive(z.path,z.name,z.length())
+        }
     }
 }

@@ -1,0 +1,136 @@
+edicao: 3
+mes: Especial Fliperama
+manchete: ultima-ficha
+
+=== ultima-ficha
+secao: reportagem
+titulo: A última ficha
+linha: Uma crônica sobre a tarde em que a melhor jogada foi sair da frente da máquina.
+consoles: arcade
+jogos: arcade|Street Fighter II: The World Warrior; arcade|1942; arcade|Double Dragon
+
+Eu tinha dinheiro para o ônibus e uma ficha no bolso. O ponto ficava em frente ao bar. Dava para ouvir o motor do ônibus da porta, desde que ninguém estivesse jogando.
+
+Naquele sábado, todo mundo estava.
+
+## O dono da fila
+
+No canto, entre o freezer de picolé e a parede, um rapaz de uniforme azul ganhava de quem aparecesse. A cada luta, uma ficha descia pela canaleta. O garoto só mudava de posição para deixar o próximo entrar.
+
+Pus a minha na beirada do vidro. Aquilo era a fila. Tinha uma moeda torta, uma ficha de outra cor e, por último, a minha. O tempo de espera era o tempo de três derrotas.
+
+> A gente aprendia a jogar olhando por cima do ombro de quem ainda tinha crédito.
+
+O primeiro pulou e levou um soco no ar. O segundo fez o mesmo. Quando chegou a minha vez, eu já sabia o que fazer. Escolhi o lutador, ouvi o sinal e, por puro nervoso, pulei.
+
+## A revanche
+
+O ônibus arrancou. A luta acabou antes de ele dobrar a esquina. Fiquei olhando para o meu reflexo no vidro escuro e ouvi uma voz atrás de mim.
+
+“Você entrega o pulo. Olha o pé dele.”
+
+Era a menina que trocava as fichas no balcão. Ela pegou o controle na rodada seguinte. Deu dois passos curtos, parou e esperou o soco passar no vazio. De repente, eu conseguia ver o que ela tinha visto.
+
+Naquela tarde, perdi uma ficha e dois ônibus. No sábado seguinte, cheguei cedo. Deixei a ficha no bolso e fiquei assistindo.
+
+## Para repetir em casa
+
+Passe o celular para alguém. Durante uma partida inteira, repare em um único hábito de quem joga. Na troca de vez, dê só uma dica. Depois ouça a que volta.
+
+=== seis-em-um
+secao: curiosidade
+titulo: Seis jogos, uma máquina
+linha: No Neo Geo, a primeira escolha podia acontecer antes mesmo da tela de personagens.
+ano: 1990
+consoles: arcade
+jogos: arcade|Metal Slug; arcade|The King of Fighters '95
+fontes: SNK — NEOGEO Museum, What’s NEOGEO?; https://neogeomuseum.snk-corp.co.jp/english/whats/index.php
+
+Imagine que você tem espaço para uma única máquina. O pessoal da tarde quer luta. Quem chega à noite prefere tiro. Qual jogo você compra?
+
+Em 1990, a SNK e a Alpha Denshi apresentaram o Neo Geo. A versão para fliperamas recebeu o nome de Multi Video System, ou MVS. Em alguns modelos, a placa aceitava até seis cartuchos ao mesmo tempo. Quem jogava podia escolher entre eles.
+
+## Olhe para cima
+
+Na foto do gabinete, repare nas pequenas vitrines acima do monitor. Cada uma anuncia um jogo. Quase todo o espaço da máquina continua reservado à mesma tela e aos mesmos controles. É o pequeno mostruário no alto que entrega o segredo.
+
+> Para renovar parte do salão, o operador podia trocar um cartucho e manter o gabinete.
+
+## Da rua para a sala
+
+O parente doméstico ficou conhecido como AES. A ideia de ter em casa uma experiência tão próxima à da máquina ajuda a entender o fascínio daqueles cartuchos enormes. Compare as duas fotos desta matéria. No controle de mesa, a distância entre a alavanca e os quatro botões ainda lembra o painel de um fliperama.
+
+=== tempo-do-golpe
+secao: reportagem
+titulo: O golpe que não esperou a vez
+linha: Em Street Fighter II, uma animação interrompida abriu espaço para outra. Tente enxergar a emenda.
+ano: 1991
+consoles: arcade, snes
+jogos: arcade|Street Fighter II: The World Warrior; snes|Street Fighter II - The World Warrior
+fontes: Game Developer — entrevista comentada com Akira Nishitani sobre o cancelamento de golpes; https://www.gamedeveloper.com/business/-i-street-fighter-ii-i-designer-opens-up-about-the-cancelling-bug-
+
+Dê um soco no ar. Agora repare no caminho de volta. Até a mão chegar à guarda, o personagem ainda está ocupado. E se você pudesse aproveitar um pedaço dessa volta para começar outro golpe?
+
+Esse é o princípio do cancelamento. Em determinadas condições, o jogo aceita o comando seguinte antes de terminar a animação anterior. Quando os ataques acertam em sequência sem dar tempo de defesa, temos um combo.
+
+## Foi sem querer?
+
+A história costuma caber numa palavra, “bug”. O relato do designer Akira Nishitani traz uma segunda decisão. A equipe percebeu a possibilidade de interromper certos golpes, avaliou o resultado e resolveu preservar o comportamento. A descoberta virou parte da linguagem dos jogos de luta.
+
+## Teste em câmera lenta com os olhos
+
+- Escolha Ryu e fique perto do adversário. Faça um chute médio agachado e observe a perna voltar.
+- Agora tente soltar uma bola de fogo assim que o chute encostar. Complete o movimento e aperte o soco enquanto o impacto ainda aparece.
+- Alterne as duas tentativas. Se a volta da perna encurtar e o especial sair em seguida, você viu o cancelamento.
+
+> O segredo está no instante em que o segundo comando entra. Apertar os botões com mais força não encurta a animação.
+
+=== ceu-1942
+secao: curiosidade
+titulo: Em 1942, olhe para o mar
+linha: Um exercício de três tentativas para sobreviver à primeira onda sem perseguir todos os aviões.
+ano: 1984
+consoles: arcade
+jogos: arcade|1942
+fontes: Arcade History — 1942, Capcom; https://www.arcade-history.com/game/6
+
+O avião inimigo cruza a tela, você acompanha a curva e, quando percebe, bateu em outro que vinha por baixo. Experimente uma partida olhando para o espaço azul que sobrou.
+
+## Primeira tentativa
+
+Escolha um ponto no mar logo à frente do seu avião. Tente manter esse espaço livre. Se uma formação escapar pelo canto, deixe passar. Seu objetivo é chegar vivo à próxima onda.
+
+## Segunda tentativa
+
+Encoste de propósito perto de uma lateral por um instante. Conte quantas direções de fuga desapareceram. Volte para o meio com toques curtos. O movimento que parecia seguro junto à borda pode deixar você sem saída.
+
+## Terceira tentativa
+
+O avião de 1942 pode fazer uma manobra de evasão que o protege por alguns instantes. O número de manobras é limitado. Guarde uma para quando duas trajetórias fecharem o caminho e observe onde vai terminar a volta.
+
+> Faça a mesma fase mais uma vez. Desta vez, conte quantas vezes precisou escapar em vez de contar quantos aviões acertou.
+
+=== desafio-ficha
+secao: numeros
+titulo: O campeonato de uma ficha só
+linha: Três rodadas para jogar no sofá com um único celular. Papel e caneta resolvem o placar.
+consoles: arcade
+jogos: arcade|1942; arcade|Double Dragon; arcade|Metal Slug
+
+Para começar, combinem um jogo que os dois conheçam pouco. Usem a mesma dificuldade e alternem quem joga primeiro. Cada pessoa tem um crédito por rodada. Se aparecer a contagem para continuar, deixem o tempo acabar.
+
+## 01   Sobrevivência
+
+Em 1942, marquem o tempo até perder o primeiro avião. Quem durar mais leva um ponto. Se os dois chegarem ao fim da fase sem perder nenhuma vida, cada um ganha um ponto.
+
+## 02   Memória
+
+No primeiro trecho de Double Dragon, quem está assistindo escolhe uma referência do cenário. Ao terminar a vez, o jogador precisa dizer o que apareceu logo depois dela. Vale um ponto por acerto. Combinem a pergunta antes da partida para evitar discussão.
+
+## 03   Sangue-frio
+
+Em Metal Slug, comparem as pontuações ao fim do primeiro crédito. A maior marca leva um ponto. Vale comemorar, mas quem está de fora fica proibido de avisar de onde vem o próximo inimigo.
+
+## Desempate
+
+Voltem à primeira rodada e invertam a ordem. O perdedor escolhe o jogo da próxima edição do campeonato.

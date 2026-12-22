@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lista de compatibilidade: selo do jogo e "Como rodou?". -->
+<resources>
+    <string name="compat_title">¿Cómo funcionó?</string>
+    <string name="compat_perfect">Perfecto</string>
+    <string name="compat_playable">Jugable</string>
+    <string name="compat_issues">Con problemas</string>
+    <string name="compat_badge_mine">%1$s (según tu reporte)</string>
+    <string name="compat_badge_list">%1$s (lista de compatibilidad)</string>
+    <string name="compat_switched">La próxima vez, el juego se abre con el núcleo %1$s.</string>
+</resources>

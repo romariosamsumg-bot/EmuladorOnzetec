@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -72,7 +73,7 @@ class HomeStreamingTest {
     fun setUp() {
         hiltRule.inject()
         library.games.value = listOf(
-            game(1, snes, "Super Mario World", lastPlayedAt = 5_000, playCount = 4, thumbs = 7),
+            game(1, snes, "Super Mario World", lastPlayedAt = 5_000, playCount = 4, thumbs = 7).copy(firstPlayedAt = 864_000_000),
             game(2, snes, "Donkey Kong Country", genre = "Platform"),
             game(3, md, "Sonic The Hedgehog", "sonic.md", favorite = true),
             game(4, md, "Streets of Rage 2", "sor2.md", genre = "Fighting"),
@@ -112,6 +113,29 @@ class HomeStreamingTest {
     }
 
     @Test
+    fun continuar_de_onde_parei_volta_para_o_save() {
+        cores.complete()
+        waitFor("hero_play")
+        compose.onNodeWithTag("hero_play").assertTextContains("Jogar") // ainda sem save
+        // Ao sair do jogo (outro processo) fica o save automático; a Início relê ao aparecer.
+        saves.write(snes, "Super Mario World.sfc", 0, byteArrayOf(1, 2, 3))
+        compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.STARTED)
+        compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("hero_resume"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("hero_play").assertTextContains("Continuar")
+        screenshot("31_continuar_de_onde_parei")
+        node("hero_play").performClick()
+        repeat(200) {
+            if (org.robolectric.Shadows.shadowOf(compose.activity).peekNextStartedActivity() != null) return@repeat
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            Thread.sleep(20)
+        }
+        val intent = org.robolectric.Shadows.shadowOf(compose.activity).nextStartedActivity
+        assertEquals(com.retroplay.feature.game.GameActivity::class.java.name, intent.component!!.className)
+        assertEquals(0, intent.getIntExtra(com.retroplay.feature.game.GameLauncher.EXTRA_LOAD_SLOT, -1))
+    }
+
+    @Test
     fun fileiras_por_dpad_nome_no_foco_e_foco_restaurado_ao_voltar() {
         waitFor("hero_play")
         press(Key.DirectionDown)
@@ -121,7 +145,13 @@ class HomeStreamingTest {
         node("card_favorites/3").assertIsFocused()
         press(Key.DirectionDown) // Mais populares: começa pelo console do dia (SNES ou Mega Drive)
         node("card_popular/$popularFirst").assertIsFocused()
-        press(Key.DirectionDown) // Recentes: o mais novo primeiro (id 6)
+        // Top 10 (os mais jogados) logo depois de Populares; depois as fileiras editoriais.
+        press(Key.DirectionDown)
+        fun focusedTags() = compose.onAllNodes(androidx.compose.ui.test.isFocused(), useUnmergedTree = true).fetchSemanticsNodes()
+            .mapNotNull { it.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.TestTag) { null } }
+        check(focusedTags().any { it.startsWith("card_most_played/") }) { "foco: ${focusedTags()}" }
+        repeat(6) { if (focusedTags().none { it.startsWith("card_recent/") }) press(Key.DirectionDown) }
+        // Recentes: o mais novo primeiro (id 6)
         node("card_recent/6").assertIsFocused()
         press(Key.DirectionRight)
         node("card_recent/5").assertIsFocused()
@@ -168,6 +198,11 @@ class HomeStreamingTest {
         waitFor("details_play")
         screenshot("32_detalhes")
         compose.onNodeWithTag("details_played").assertTextContains("tempo total", substring = true)
+        // Ficha com memória: a primeira vez e quantas vezes jogou.
+        compose.onNodeWithTag("details_first_played").assertTextContains("Você jogou pela primeira vez em", substring = true)
+        compose.onNodeWithTag("details_first_played").assertTextContains("1970", substring = true)
+        compose.onNodeWithTag("details_first_played").assertTextContains("4 vezes", substring = true)
+        screenshot("71_ficha_com_memoria")
         press(Key.DirectionRight)
         node("details_favorite").assertIsFocused()
         press(Key.DirectionCenter)
@@ -183,6 +218,8 @@ class HomeStreamingTest {
         node("options_settings").assertIsFocused()
         press(Key.DirectionDown)
         node("options_friends").assertIsFocused()
+        press(Key.DirectionDown)
+        node("options_match").assertIsFocused()
         press(Key.DirectionDown)
         node("cover_AUTO").assertIsFocused()
         press(Key.DirectionDown)
@@ -227,7 +264,7 @@ class HomeStreamingTest {
         // Menu → Buscar
         waitFor("hero_play")
         press(Key.DirectionLeft)
-        repeat(2) { press(Key.DirectionDown) }
+        press(Key.DirectionUp) // Buscar fica logo acima da Início
         node("nav_search").assertIsFocused()
         press(Key.DirectionCenter)
         waitFor("key_a")
@@ -288,10 +325,13 @@ class HomeStreamingTest {
     @Test
     fun favoritos_em_grade() {
         waitFor("hero_play")
+        // Favoritos agora é uma aba da Biblioteca.
         press(Key.DirectionLeft)
-        repeat(4) { press(Key.DirectionDown) }
-        node("nav_favorites").assertIsFocused()
+        press(Key.DirectionDown)
+        node("nav_library").assertIsFocused()
         press(Key.DirectionCenter)
+        waitFor("lib_tab_favorites")
+        compose.onNodeWithTag("lib_tab_favorites", useUnmergedTree = true).performClick()
         waitFor("fav_3")
         node("fav_3").assertIsFocused()
     }

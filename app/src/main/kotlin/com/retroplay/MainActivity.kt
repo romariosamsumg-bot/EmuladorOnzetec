@@ -1,5 +1,8 @@
 package com.retroplay
 
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.filterNotNull
 import android.annotation.SuppressLint
 import android.content.Context
 import android.media.AudioManager
@@ -49,11 +52,14 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
+    @Inject lateinit var artStore: dagger.Lazy<com.retroplay.feature.store.HttpGameStore>
     @Inject lateinit var library: LibraryRepository
     @Inject lateinit var settings: SettingsRepository
     @Inject lateinit var settingsCache: SettingsCache
     @Inject lateinit var coreUpdater: CoreAutoUpdater
     @Inject lateinit var profiles: ProfileRepository
+    /** Modo família: confere o PIN do responsável e dos perfis em todas as telas. */
+    @Inject lateinit var family: com.retroplay.feature.family.FamilyGate
 
     @Inject lateinit var startupOptions: StartupOptions
     @Inject lateinit var appUpdates: com.retroplay.feature.update.UpdateManager
@@ -64,6 +70,7 @@ class MainActivity : ComponentActivity() {
         override suspend fun create(name: String, avatar: String, accent: String) = profiles.create(name, avatar, accent)
         override suspend fun update(id: Long, name: String, avatar: String, accent: String) = profiles.update(id, name, avatar, accent)
         override suspend fun delete(id: Long) { profiles.delete(id) }
+        override suspend fun guest(name: String) = profiles.guest(name)
     }
 
     @Volatile private var settingsReady = false
@@ -71,9 +78,38 @@ class MainActivity : ComponentActivity() {
     /** Pedidos para voltar à tela Início (ex.: "Sair" no menu do jogo). */
     private val goHome = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
+    private val downloadRoutes = kotlinx.coroutines.channels.Channel<Long>(kotlinx.coroutines.channels.Channel.CONFLATED)
+    private val openDownload = downloadRoutes.receiveAsFlow()
+    private fun handleDownload(intent: android.content.Intent) {
+        if (intent.action != "com.retroplay.OPEN_DOWNLOAD") return
+        val path = intent.getStringExtra("installedPath")
+        lifecycleScope.launch {
+            val game = if (path == null) null else kotlinx.coroutines.withTimeoutOrNull(8000) {
+                library.observeAll().map { games -> games.firstOrNull { it.uri == path || it.uri == android.net.Uri.fromFile(java.io.File(path)).toString() } }.filterNotNull().first()
+            }
+            downloadRoutes.send(game?.id ?: if (path == null) -1L else -2L)
+        }
+    }
+
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
+        handleDownload(intent)
         if (intent.getBooleanExtra(EXTRA_GO_HOME, false)) goHome.tryEmit(Unit)
+        if (intent.getBooleanExtra(EXTRA_START_UPDATE, false)) appUpdates.startLatest()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        com.retroplay.ui.components.CoverLibrary.init(applicationContext)
+        val engine=artStore.get()
+        com.retroplay.ui.components.CoverLibrary.refresh=engine::refreshCovers
+        engine.refresh()
+        appUpdates.onAppResumed(this)
+    }
+
+    override fun onPause() {
+        appUpdates.visible = false
+        super.onPause()
     }
 
     /** Mesmo sinal, observável pela composição. */
@@ -88,6 +124,7 @@ class MainActivity : ComponentActivity() {
         // Mantida até as configurações carregarem, para o tema/cor escolhidos aparecerem já no 1º quadro.
         installSplashScreen().setKeepOnScreenCondition { !settingsReady }
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) handleDownload(intent)
         applyAppWindow()
         UiFeel.init(this)
         setContent {
@@ -104,6 +141,7 @@ class MainActivity : ComponentActivity() {
                 ) {
                     // Interface de cada app (sabores "tv" e "mobile"): mesma trilha de perfis,
                     // telas e navegação próprias.
+                    androidx.compose.runtime.CompositionLocalProvider(com.retroplay.feature.family.LocalFamilyGate provides family) {
                     AppContent(
                         AppContentArgs(
                             options = startupOptions,
@@ -112,9 +150,11 @@ class MainActivity : ComponentActivity() {
                             ask = snap.value(AppSettings.PROFILE_ASK),
                             actions = startupActions,
                             goHome = goHome,
+                            openDownload = openDownload,
                             active = active,
                         ),
                     )
+                    }
                 }
             }
         }
@@ -125,6 +165,13 @@ class MainActivity : ComponentActivity() {
                     settings, listOf(java.io.File(filesDir, "states"), java.io.File(filesDir, "saves")), "neogeo", "arcade",
                 ).run()
             }.onFailure { ErrorLog.record(filesDir, "Migração Neo Geo → Arcade falhou", it) }
+            // 1.2.66: preferências pessoais passam a ser de cada perfil.
+            runCatching {
+                com.retroplay.data.migration.PersonalSettingsMigration(settings).run(profiles.profiles.first().map { it.id })
+            }.onFailure { ErrorLog.record(filesDir, "Migração das preferências por perfil falhou", it) }
+            // Abriu o app de novo: o convidado da vez anterior é apagado (histórico, saves e ajustes).
+            if (savedInstanceState == null) runCatching { profiles.removeGuests() }
+                .onFailure { ErrorLog.record(filesDir, "Limpeza do convidado falhou", it) }
             val snap = settings.current()
             settingsReady = true
             ready = true
@@ -136,11 +183,19 @@ class MainActivity : ComponentActivity() {
             if (AppLocale.store(this@MainActivity, snap.value(AppSettings.LANGUAGE))) recreate()
             library.ensureDefaultFolders()
             // Varredura incremental ao abrir: só arquivos novos/alterados são lidos.
-            if (snap.value(AppSettings.SCAN_ON_START)) library.scanNow()
+            val scanPrefs = getSharedPreferences("library_updates", MODE_PRIVATE)
+            val restorePs2 = !scanPrefs.getBoolean("ps2_364", false) &&
+                com.retroplay.di.AppCatalog.catalog.all.any { it.id.value == "ps2" }
+            if (restorePs2 || snap.value(AppSettings.SCAN_ON_START)) library.scanNow()
+            if (restorePs2) scanPrefs.edit().putBoolean("ps2_364", true).apply()
             runCatching { coreUpdater.runIfDue() }.onFailure { ErrorLog.record(filesDir, "Atualização automática de núcleos falhou", it) }
-            // Versão nova do app (version.json do site): aviso na Início e checagem diária.
+            // Versão nova do app (version.json do site): aviso na Início e checagem de hora em hora.
             runCatching { com.retroplay.feature.update.UpdateWorker.schedule(this@MainActivity) }
-            runCatching { appUpdates.check() }
+            runCatching { com.retroplay.feature.update.UpdateWorker.clearDone(this@MainActivity) }
+            if (savedInstanceState == null) appUpdates.cleanDownloads()
+            // Tocou em "Atualizar" na notificação com o app fechado: já começa a atualizar.
+            if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_START_UPDATE, false)) appUpdates.startLatest()
+            else runCatching { appUpdates.check() }
         }
         // Sons, vibração e música seguem as Configurações na hora.
         lifecycleScope.launch {
@@ -149,7 +204,10 @@ class MainActivity : ComponentActivity() {
                 UiFeel.volume = f.volume
                 UiFeel.hapticsOn = f.haptics
                 MenuMusic.enabled = f.music
+                // A vinheta toca antes das configurações carregarem: lê esta cópia na próxima abertura.
+                com.retroplay.ui.feel.IntroSound.mirror(this@MainActivity, f.intro, f.sounds, f.volume, f.haptics)
                 MenuMusic.volume = f.musicVolume
+                MenuMusic.configured = true
                 if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
                     MenuMusic.update(this@MainActivity, f.music, f.musicVolume)
                 }
@@ -162,19 +220,33 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** TV: celulares podem se conectar como controle (ficam esperando um jogo abrir). */
+    private val remotePresence by lazy {
+        // Teclas do celular entram como as do controle remoto (navegar, OK, Voltar, digitar na busca).
+        com.retroplay.feature.remotepad.RemotePadPresence(this) { event -> if (!isFinishing) dispatchKeyEvent(event) }
+    }
+
     override fun onStart() {
         super.onStart()
         if (settingsReady) MenuMusic.start(this)
+        if (BuildConfig.TV_APP) lifecycleScope.launch {
+            val on = runCatching { settings.current().value(AppSettings.PHONE_PAD) }.getOrDefault(false)
+            if (on && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) remotePresence.start()
+        }
     }
 
     override fun onStop() {
+        if (BuildConfig.TV_APP) remotePresence.stop()
         // Indo para um jogo (ou saindo): a música para na hora e continua do ponto ao voltar.
         MenuMusic.stop(fast = true)
         super.onStop()
     }
 
     override fun onDestroy() {
-        if (isFinishing) MenuMusic.release()
+        if (isFinishing) {
+            MenuMusic.release()
+            com.retroplay.ui.feel.IntroSound.reset()
+        }
         super.onDestroy()
     }
 
@@ -209,6 +281,8 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_GO_HOME = "go_home"
+        /** Toque na notificação de versão nova: baixa e instala sem outro toque. */
+        const val EXTRA_START_UPDATE = "start_update"
         private const val BUMP_DELAY_MS = 140L
 
         fun uiPrefs(snap: SettingsSnapshot, profileAccent: String? = null) = RetroUiPrefs(

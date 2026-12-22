@@ -6,6 +6,9 @@ package com.retroplay.domain.library
  * Só lê alguns setores do começo do disco: nunca a imagem inteira.
  */
 object DiscImages {
+    private val CUE_FILE = Regex("^\\s*FILE\\s+(?:\"([^\"]+)\"|(\\S+))", setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE))
+    private val DISC_NUMBER = Regex("\\(Dis[ck]o?\\s*(\\d+)", RegexOption.IGNORE_CASE)
+
 
     /** Lê [length] bytes a partir de [offset] (pode devolver menos no fim do arquivo). */
     fun interface Reader {
@@ -16,35 +19,38 @@ object DiscImages {
 
     /** Arquivos citados no .cue (FILE "x.bin" BINARY), na ordem. */
     fun cueFiles(text: String): List<String> =
-        Regex("^\\s*FILE\\s+(?:\"([^\"]+)\"|(\\S+))", setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE))
+        CUE_FILE
             .findAll(text).map { (it.groupValues[1].ifEmpty { it.groupValues[2] }).let(::baseName) }.toList()
 
     /** Discos listados no .m3u (linhas que não são comentários). */
     fun m3uEntries(text: String): List<String> =
         text.lineSequence().map { it.trim().removePrefix("\uFEFF") }.filter { it.isNotEmpty() && !it.startsWith("#") }.map(::baseName).toList()
 
-    private val DISC_EXT = setOf("m3u", "cue", "chd", "pbp", "iso")
+    private val DISC_EXT = setOf("m3u", "cue", "chd", "pbp", "iso", "cso")
 
     /** Arquivo de disco (as trilhas .bin contam só junto de um .cue). */
     fun isDiscFile(name: String) = name.substringAfterLast('.', "").lowercase() in DISC_EXT
 
     /**
-     * O arquivo que o núcleo deve abrir dentro de um compactado: .m3u; senão .cue; .chd; .pbp; .iso.
+     * O arquivo que o núcleo deve abrir dentro de um compactado: .m3u; senão .cue; .chd; .pbp; .iso; .cso (PSP).
      * Vários discos sem .m3u: o primeiro (o app cria o .m3u ao extrair). null = não é um disco.
      */
-    fun mainDiscEntry(names: List<String>): String? {
+    fun mainDiscEntry(names: List<String>, rawTracks: List<String> = emptyList()): String? {
         val files = names.filter { !it.endsWith("/") }.sortedWith(compareBy({ discNumber(it) ?: 0 }, { it.lowercase() }))
-        for (ext in listOf("m3u", "cue", "chd", "pbp", "iso")) {
+        for (ext in listOf("m3u", "cue", "chd", "pbp", "iso", "cso")) {
             files.firstOrNull { it.lowercase().endsWith(".$ext") }?.let { return it }
         }
-        return null
+        return rawTracks.sorted().firstOrNull()
     }
+
+    fun isRawTrack(name: String, size: Long): Boolean =
+        size > 16L * 1024 * 1024 && name.substringAfterLast('.', "").lowercase() in setOf("img", "bin")
 
     /** Só o nome do arquivo (o app procura os discos na mesma pasta). */
     fun baseName(path: String) = path.substringAfterLast('/').substringAfterLast('\\')
 
     /** Número do disco no nome ("... (Disc 2).cue" → 2). */
-    fun discNumber(name: String): Int? = Regex("\\(Dis[ck]o?\\s*(\\d+)", RegexOption.IGNORE_CASE).find(name)?.groupValues?.get(1)?.toIntOrNull()
+    fun discNumber(name: String): Int? = DISC_NUMBER.find(name)?.groupValues?.get(1)?.toIntOrNull()
 
     // ------------------------------------------------------------------ código do disco
 
@@ -52,6 +58,16 @@ object DiscImages {
     fun normalizeSerial(raw: String): String? {
         val m = Regex("([A-Z]{4})[_\\-. ]?(\\d{3})\\.?(\\d{2})").find(raw.uppercase()) ?: return null
         return "${m.groupValues[1]}-${m.groupValues[2]}${m.groupValues[3]}"
+    }
+
+    /** A ISO pode ter dados adicionais. Só avisa se o volume declarado ultrapassar o arquivo. */
+    fun volumeShort(reader: Reader, fileSize: Long): Boolean {
+        val layout = detectLayout(reader, fileSize) ?: return false
+        val pvd = layout.readSectors(reader, PVD_SECTOR, 1)
+        if (pvd.size < 132 || le16(pvd, 128) != 2048) return false
+        val sectors = le32(pvd, 80)
+        if (sectors <= 0 || sectors != Integer.reverseBytes(le32(pvd, 84))) return false
+        return sectors.toLong() * layout.sectorSize > fileSize
     }
 
     /** Código do disco numa imagem ISO 9660 (crua de 2352 bytes por setor ou de 2048). */
@@ -72,6 +88,18 @@ object DiscImages {
     /** "BOOT = cdrom:\SLUS_005.94;1" → "SLUS-00594". */
     fun bootSerial(systemCnf: String): String? {
         val boot = Regex("BOOT\\s*=\\s*cdrom:?\\\\*([^\\s;]+)", RegexOption.IGNORE_CASE).find(systemCnf)?.groupValues?.get(1) ?: return null
+        return normalizeSerial(boot.substringAfterLast('\\').substringAfterLast('/'))
+    }
+
+    // ------------------------------------------------------------------ PS2
+
+    /** true = disco de PlayStation 2 (o SYSTEM.CNF do PS2 tem "BOOT2 = cdrom0:..."). */
+    fun isPs2SystemCnf(systemCnf: String): Boolean =
+        Regex("^\\s*BOOT2\\s*=", setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE)).containsMatchIn(systemCnf)
+
+    /** "BOOT2 = cdrom0:\SLUS_203.12;1" → "SLUS-20312". */
+    fun ps2BootSerial(systemCnf: String): String? {
+        val boot = Regex("BOOT2\\s*=\\s*cdrom0?:?\\\\*([^\\s;]+)", RegexOption.IGNORE_CASE).find(systemCnf)?.groupValues?.get(1) ?: return null
         return normalizeSerial(boot.substringAfterLast('\\').substringAfterLast('/'))
     }
 

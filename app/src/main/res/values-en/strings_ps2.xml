@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ps2_bios_needed">ARMSX2 needs the PlayStation 2 BIOS. Put your console\'s BIOS (a 4 MB file) in Games/BIOS, or open the game in Play!, which runs without it.</string>
+    <string name="ps2_hot">The device is warm. Graphics quality was reduced.</string>
+    <string name="ps2_cool">The device cooled down. The previous profile is back.</string>
+    <string name="ps2_chd_tip">Tip: PS2 games in CHD take less space and load faster than ISO</string>
+    <string name="set_ps2_quality">Game mode</string>
+    <string name="set_ps2_quality_desc">Original is the default. Compatible changes apply when you resume.</string>
+    <string name="ps2_quality_auto">Automatic</string>
+    <string name="ps2_quality_light">Ultra light</string>
+    <string name="ps2_quality_balanced">Balanced</string>
+    <string name="ps2_quality_beautiful">Prettier</string>
+    <string name="set_ps2_renderer">PS2 video engine</string>
+    <string name="set_ps2_renderer_desc">Vulkan is usually faster. Automatic uses Vulkan when the device can handle it and switches back to OpenGL by itself if something goes wrong.</string>
+    <string name="ps2_renderer_auto">Automatic</string>
+    <string name="ps2_renderer_vulkan">Vulkan</string>
+    <string name="ps2_renderer_opengl">OpenGL</string>
+    <string name="ps2_vulkan_fallback">Vulkan did not work on this device. The game will open with OpenGL.</string>
+    <string name="ps2_vulkan_forced_failed">Vulkan did not work on this device. In the PS2 settings, change the Video engine to Automatic or OpenGL.</string>
+    <string name="ps2_effects_first">First time for this game: the PS2 is building its visual effects and may stutter a little at the start. Next time they come ready from memory.</string>
+    <string name="ps2_learn_down">PS2 graphics were adjusted for this session.</string>
+    <string name="set_ps2_effects">PS2 effects memory</string>
+    <string name="set_ps2_effects_desc">Visual effects already built are kept, even after updating the app. Tap to erase (only if a game shows a wrong image).</string>
+    <string name="ps2_effects_cleared">Effects memory erased. Games build their effects again next time.</string>
+    <string name="set_ps2_learn_reset">Restart automatic tuning</string>
+    <string name="set_ps2_learn_reset_desc">With Quality on Automatic, the app learns each game\'s speed on this device. Tap to forget and measure again.</string>
+    <string name="ps2_learn_forgotten">Learned settings erased. The app measures again while you play.</string>
+    <string name="ps2_no_rewind">Rewind stays off on PS2: each rewind point is the whole console and would slow the game down. Use save states instead.</string>
+    <string name="ps2_original">Original</string>
+    <string name="ps2_enhanced">High graphics</string>
+    <string name="ps2_auto_hint">Uses store profiles and what your device learns as you play.</string>
+    <string name="ps2_original_hint">Native resolution (1×) and standard console timing.</string>
+    <string name="ps2_enhanced_hint">Sharper image at up to 2×. May use more battery and reduce smoothness.</string>
+    <string name="ps2_light_hint">Native resolution without cycle skipping.</string>
+    <string name="ps2_inherit_mode">Use console default (%1$s)</string>
+    <string name="ps2_low_hint">Power saving is on. Resolution is limited to 1×.</string>
+    <string name="ps2_mode_failed">Could not save. Try again.</string>
+    <string name="quality_max">Maximum graphics</string>
+    <string name="quality_max_hint">4× resolution for powerful devices. If the game slows down, choose High graphics.</string>
+    <string name="psp_high_hint">3× resolution for more detail in 3D.</string>
+    <string name="ps1_max_hint">Doubles 3D resolution on supported cores. Use Original if you see glitches.</string>
+    <string name="quality_light_hint">Native resolution without frame skipping.</string>
+    <string name="quality_auto_hint">Uses your graphics settings and device capabilities.</string>
+    <string name="quality_next">Saved. The emulator did not confirm the change during play.</string>
+    <string name="quality_suggestion">For a sharper picture, try\n%1$s  ›  %2$s</string>
+    <string name="quality_slow">Game running slowly. Try %1$s › %2$s.</string>
+</resources>

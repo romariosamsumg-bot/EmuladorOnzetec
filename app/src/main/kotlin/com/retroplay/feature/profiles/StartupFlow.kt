@@ -63,6 +63,9 @@ interface StartupActions {
     suspend fun create(name: String, avatar: String, accent: String): Profile
     suspend fun update(id: Long, name: String, avatar: String, accent: String)
     suspend fun delete(id: Long)
+
+    /** Perfil de convidado (criado na hora; apagado ao sair dele). */
+    suspend fun guest(name: String): Profile
 }
 
 /**
@@ -71,7 +74,7 @@ interface StartupActions {
  */
 interface StartupUi {
     @Composable
-    fun Picker(profiles: List<Profile>, activeId: Long, onPick: (Profile) -> Unit, onAdd: () -> Unit, onEdit: (Profile) -> Unit)
+    fun Picker(profiles: List<Profile>, activeId: Long, onPick: (Profile) -> Unit, onAdd: () -> Unit, onEdit: (Profile) -> Unit, onGuest: () -> Unit)
 
     @Composable
     fun Editor(
@@ -87,8 +90,8 @@ interface StartupUi {
 
 object TvStartupUi : StartupUi {
     @Composable
-    override fun Picker(profiles: List<Profile>, activeId: Long, onPick: (Profile) -> Unit, onAdd: () -> Unit, onEdit: (Profile) -> Unit) =
-        ProfilePickerScreen(profiles, activeId, onPick, onAdd, onEdit)
+    override fun Picker(profiles: List<Profile>, activeId: Long, onPick: (Profile) -> Unit, onAdd: () -> Unit, onEdit: (Profile) -> Unit, onGuest: () -> Unit) =
+        ProfilePickerScreen(profiles, activeId, onPick, onAdd, onEdit, onGuest)
 
     @Composable
     override fun Editor(
@@ -131,6 +134,14 @@ fun StartupFlow(
     var fromApp by rememberSaveable { mutableStateOf(false) }
     var welcomeId by rememberSaveable { mutableStateOf(activeId) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val gate = com.retroplay.feature.family.LocalFamilyGate.current
+    val guestName = androidx.compose.ui.res.stringResource(R.string.family_kind_guest)
+    /** Ação que espera o PIN (perfil com PIN, ou o do responsável para criar/apagar perfis). */
+    var guarded by remember { mutableStateOf<Pair<Profile?, () -> Unit>?>(null) }
+    fun withPin(profile: Profile?, responsible: Boolean, action: () -> Unit) {
+        val needs = (profile?.hasPin == true) || (responsible && gate?.hasPin == true)
+        if (needs) guarded = (if (responsible) null else profile) to action else action()
+    }
 
     fun enter(id: Long) {
         welcomeId = id
@@ -142,12 +153,21 @@ fun StartupFlow(
     if (!decided && introDone && profiles != null) {
         decided = true
         val noneSetUp = profiles.isNotEmpty() && profiles.none { it.isSetUp }
+        // "Entrar direto" não pula o PIN: um perfil com PIN sempre passa pela escolha.
+        val activeLocked = profiles.firstOrNull { it.id == activeId }?.hasPin == true
         stage = when {
             noneSetUp -> { firstRun = true; editing = profiles.first().id; Stage.EDIT }
             ask && (options.alwaysAsk || profiles.size > 1) -> Stage.PICK
+            activeLocked -> Stage.PICK
             options.welcome && options.intro -> { welcomeId = activeId; Stage.WELCOME }
             else -> Stage.APP
         }
+    }
+
+    // Escolheu o perfil (ou entrou direto): a música do menu, que esperava a vinheta, entra.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(stage) {
+        if (stage == Stage.WELCOME || stage == Stage.APP) com.retroplay.ui.feel.IntroSound.releaseMusic(context)
     }
 
     val animations = LocalRetroUiPrefs.current.animations
@@ -165,9 +185,16 @@ fun StartupFlow(
                 BackHandler(enabled = fromApp) { fromApp = false; stage = Stage.APP }
                 ui.Picker(
                     profiles.orEmpty(), activeId,
-                    onPick = { p -> scope.launch { actions.switchTo(p.id) }; enter(p.id) },
-                    onAdd = { editing = NEW_PROFILE; firstRun = false; stage = Stage.EDIT },
-                    onEdit = { p -> editing = p.id; firstRun = false; stage = Stage.EDIT },
+                    onPick = { p -> withPin(p, responsible = false) { scope.launch { actions.switchTo(p.id) }; enter(p.id) } },
+                    onAdd = { withPin(null, responsible = true) { editing = NEW_PROFILE; firstRun = false; stage = Stage.EDIT } },
+                    onEdit = { p -> withPin(p, responsible = false) { editing = p.id; firstRun = false; stage = Stage.EDIT } },
+                    onGuest = {
+                        scope.launch {
+                            val g = actions.guest(guestName)
+                            actions.switchTo(g.id)
+                            enter(g.id)
+                        }
+                    },
                 )
             }
             Stage.EDIT -> {
@@ -201,7 +228,12 @@ fun StartupFlow(
                         }
                     },
                     onCancel = { stage = Stage.PICK },
-                    onDelete = { current?.let { p -> scope.launch { actions.delete(p.id) } }; stage = Stage.PICK },
+                    onDelete = {
+                        current?.let { p ->
+                            // Apagar perfil é decisão do responsável (ou do dono, se não houver PIN do responsável).
+                            withPin(p, responsible = gate?.hasPin == true) { scope.launch { actions.delete(p.id) }; stage = Stage.PICK }
+                        }
+                    },
                 )
             }
             Stage.WELCOME -> {
@@ -215,6 +247,13 @@ fun StartupFlow(
             Stage.APP -> app { fromApp = true; stage = Stage.PICK }
         }
     }
+    guarded?.let { (profile, action) ->
+        com.retroplay.feature.family.FamilyPinDialog(
+            onOk = { guarded = null; action() },
+            onDismiss = { guarded = null },
+            profile = profile,
+        )
+    }
 }
 
 /** Abertura: logo surgindo sobre o azul-marinho da marca. */
@@ -222,9 +261,26 @@ fun StartupFlow(
 fun IntroScreen(fast: Boolean, onDone: () -> Unit) {
     val alpha = remember { Animatable(0f) }
     val scale = remember { Animatable(0.86f) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     LaunchedEffect(Unit) {
+        // Vinheta "liga o console": o logo aparece com o zumbido e salta no estalo.
+        val sound = com.retroplay.ui.feel.IntroSound.play(context)
         if (fast) {
             alpha.snapTo(1f); scale.snapTo(1f); delay(400)
+        } else if (sound) {
+            launch { alpha.animateTo(1f, tween(com.retroplay.ui.feel.IntroSound.HIT_MS)) }
+            scale.animateTo(1f, tween(com.retroplay.ui.feel.IntroSound.HIT_MS, easing = FastOutSlowInEasing))
+            // Segue o som de verdade (o aparelho pode demorar um pouco para começar a tocar).
+            kotlinx.coroutines.withTimeoutOrNull(600) {
+                while ((com.retroplay.ui.feel.IntroSound.positionMs() ?: Int.MAX_VALUE) < com.retroplay.ui.feel.IntroSound.HIT_MS - 20) delay(16)
+            }
+            if (!com.retroplay.BuildConfig.TV_APP && com.retroplay.ui.feel.IntroSound.hapticsOn(context)) {
+                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+            }
+            scale.animateTo(1.08f, tween(70, easing = FastOutSlowInEasing))
+            scale.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 500f))
+            delay(500)
         } else {
             launch { alpha.animateTo(1f, tween(700)) }
             scale.animateTo(1f, tween(900, easing = FastOutSlowInEasing))

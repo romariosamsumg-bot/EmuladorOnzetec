@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="np_tv_your_address">Endereço deste celular: %1$s</string>
+  <string name="np_tv_problem_no_game">Este jogo não está neste celular. Adicione o mesmo arquivo à biblioteca e tente de novo.</string>
+  <string name="set_rewind_mb_desc">Mais memória guarda mais segundos. Este celular tem %1$s de RAM.</string>
+  <string name="rewind_ram_warning">Atenção: acima de 32 MB pode deixar lento um celular com 2 GB.</string>
+  <string name="smb_note">A senha fica só neste celular, fora do backup. Os jogos são copiados para o celular na hora de jogar.</string>
+  <string name="neogeo_parent_missing">Este jogo é uma versão alternativa e precisa do romset principal %1$s. Copie-o para o celular, na mesma pasta ou em outra pasta da biblioteca.</string>
+  <string name="core_error_no_network">Sem internet. Verifique o Wi-Fi do celular e tente de novo.</string>
+  <string name="error_no_space">Espaço insuficiente no celular. Libere espaço (apague jogos ou apps) e tente de novo.</string>
+  <string name="no_picker">Este celular não tem seletor de arquivos. Copie as ROMs para a pasta indicada abaixo.</string>
+  <string name="game_error_gl">Este celular não suporta os gráficos necessários (OpenGL ES 2.0).</string>
+  <string name="folders_body">Escolha outras pastas do celular ou um pendrive/HD USB. Os jogos são lidos direto de lá.</string>
+  <string name="no_folder_picker">Este celular não tem seletor de pastas. Use a pasta Jogos (permita o acesso aos arquivos).</string>
+  <plurals name="folder_info_file">
+    <item quantity="one">%1$d jogo · armazenamento do celular</item>
+    <item quantity="many">%1$d jogos · armazenamento do celular</item>
+    <item quantity="other">%1$d jogos · armazenamento do celular</item>
+  </plurals>
+  <string name="copy_to_tv">Copiar para o celular</string>
+  <plurals name="copy_done">
+    <item quantity="one">%1$d jogo copiado para o celular. Você já pode remover o pendrive.</item>
+    <item quantity="many">%1$d jogos copiados para o celular. Você já pode remover o pendrive.</item>
+    <item quantity="other">%1$d jogos copiados para o celular. Você já pode remover o pendrive.</item>
+  </plurals>
+  <plurals name="copy_failed_space">
+    <item quantity="one">A cópia parou: sem espaço no celular (%1$d jogo copiado).</item>
+    <item quantity="many">A cópia parou: sem espaço no celular (%1$d jogos copiados).</item>
+    <item quantity="other">A cópia parou: sem espaço no celular (%1$d jogos copiados).</item>
+  </plurals>
+  <string name="home_step_1">Abra “Transferir jogos” e permita o acesso aos arquivos: o Onzetec Games cria a pasta Jogos no celular.</string>
+  <string name="delete_body">O arquivo %1$s será apagado do celular. Isso não pode ser desfeito.</string>
+  <string name="search_no_voice">Busca por voz não disponível neste celular.</string>
+  <string name="all_files_steps">No Onzetec Games, entre em Permissões → Arquivos e mídia e escolha \"Permitir tudo\" (gerenciar todos os arquivos). A opção \"apenas mídia\" não basta para ler os jogos. Depois volte com o botão Voltar: a pasta Jogos é criada na hora.\n\nCaminho manual nas Configurações do celular: Apps → Onzetec Games → Permissões → Arquivos e mídia → Permitir tudo. Em outros celulares: Apps → Acesso especial a apps → Acesso a todos os arquivos → Onzetec Games.</string>
+  <string name="all_files_open_settings">Abrir as Configurações do celular</string>
+</resources>

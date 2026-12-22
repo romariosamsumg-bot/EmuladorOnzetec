@@ -14,7 +14,15 @@ data class Profile(
     val avatar: String? = null,
     /** Cor do tema deste perfil (nome de AccentColor: LARANJA, VIOLETA...). */
     val accent: String = DEFAULT_ACCENT,
+    /** Adulto, criança ou convidado (modo família). */
+    val kind: ProfileKind = ProfileKind.ADULT,
+    /** PIN do próprio perfil, protegido ([PinHash]); null = entra sem PIN. */
+    val pinHash: String? = null,
 ) {
+    val isChild: Boolean get() = kind == ProfileKind.CHILD
+    val isGuest: Boolean get() = kind == ProfileKind.GUEST
+    val hasPin: Boolean get() = !pinHash.isNullOrEmpty()
+
     val initial: String get() = name.trim().firstOrNull()?.uppercase() ?: "?"
 
     /** Já passou pela criação de perfil (tem avatar). */
@@ -60,4 +68,19 @@ interface ProfileRepository {
     /** Apaga o perfil, seu histórico e seus saves. Não apaga o último perfil. */
     suspend fun delete(id: Long): Boolean
     suspend fun switchTo(id: Long)
+
+    /**
+     * Perfil de convidado (reaproveita o que já existir). Não entra na conta de perfis da família:
+     * ao sair dele, o perfil é apagado com histórico, saves e preferências.
+     */
+    suspend fun guest(name: String): Profile
+
+    /** Apaga o convidado (ao abrir o app de novo). Trocar de perfil já apaga o convidado. */
+    suspend fun removeGuests()
+
+    /** Muda o tipo do perfil (adulto/criança). Um perfil de criança não tem PIN próprio. */
+    suspend fun setKind(id: Long, kind: ProfileKind)
+
+    /** Grava o PIN do perfil já protegido ([PinHash.create]); null tira o PIN. */
+    suspend fun setPin(id: Long, pinHash: String?)
 }

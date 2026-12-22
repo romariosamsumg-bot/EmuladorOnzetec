@@ -76,6 +76,36 @@ class GameStoreTest {
     }
 
     @Test
+    fun notificationGroupsTwoDownloadsAndCancelsOnlyOne() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val service = org.robolectric.Robolectric.buildService(StoreDownloadService::class.java).get()
+        val engine = store()
+        service.engine = engine
+        val manager = service.getSystemService(android.app.NotificationManager::class.java)
+        manager.createNotificationChannel(android.app.NotificationChannel("store_downloads", "Downloads", android.app.NotificationManager.IMPORTANCE_LOW))
+        val first = entry()
+        val second = first.copy(id = "nes/Segundo.nes", title = "Segundo", fileName = "Segundo.nes")
+        repeat(2) {
+            server.enqueue(MockResponse.Builder().bodyDelay(1, java.util.concurrent.TimeUnit.SECONDS).body(Buffer().write(rom)).build())
+        }
+        fun add(e: StoreEntry) = service.onStartCommand(android.content.Intent(context, StoreDownloadService::class.java).putExtra("entry", e), 0, 1)
+        add(first)
+        add(second)
+        val children = manager.activeNotifications.filter { it.id == 4201 }
+        assertEquals(setOf(first.id, second.id), children.map { it.tag }.toSet())
+        assertTrue(children.all { it.notification.extras.getInt(android.app.Notification.EXTRA_PROGRESS_MAX) == 100 })
+        val cancel = children.first { it.tag == first.id }.notification.actions.single().actionIntent
+        service.onStartCommand(org.robolectric.Shadows.shadowOf(cancel).savedIntent, 0, 2)
+        assertFalse(engine.downloads.value.containsKey(first.id))
+        assertEquals(DownloadState.Done, finished(engine, second.id))
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(2))
+        val completed = manager.activeNotifications.single { it.tag == second.id && it.id == 4202 }
+        val tap = org.robolectric.Shadows.shadowOf(completed.notification.contentIntent).savedIntent
+        assertTrue(tap.getStringExtra("installedPath")!!.endsWith("/Segundo.nes"))
+        assertFalse(manager.activeNotifications.any { it.tag == first.id })
+    }
+
+    @Test
     fun baixa_confere_e_coloca_na_pasta_do_console() {
         server.enqueue(MockResponse.Builder().body(Buffer().write(rom)).build())
         val store = store()
@@ -117,16 +147,19 @@ class GameStoreTest {
 
     @Test
     fun catalogo_vazio_e_catalogo_fora_do_ar() {
-        server.enqueue(MockResponse.Builder().body("""{"jogos":[]}""").build())
-        val store = store()
-        store.refresh()
-        val ready = runBlocking { withTimeout(10_000) { store.catalog.first { it !is StoreCatalogState.Loading } } }
-        assertEquals(StoreCatalogState.Ready(emptyList()), ready)
-
+        // Exercita a falha sem catálogo em cache antes de criar um catálogo válido.
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        android.util.AtomicFile(File(context.cacheDir, "store-catalog.json")).delete()
         server.enqueue(MockResponse.Builder().code(500).build())
         val other = store()
         other.refresh()
         val error = runBlocking { withTimeout(10_000) { other.catalog.first { it !is StoreCatalogState.Loading } } }
         assertEquals(StoreCatalogState.Error, error)
+
+        server.enqueue(MockResponse.Builder().body("""{"jogos":[]}""").build())
+        val store = store()
+        store.refresh()
+        val ready = runBlocking { withTimeout(10_000) { store.catalog.first { it !is StoreCatalogState.Loading } } }
+        assertEquals(StoreCatalogState.Ready(emptyList()), ready)
     }
 }

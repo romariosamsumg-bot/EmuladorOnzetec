@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.13.2)
 # now build app's shared lib
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17 -Wall")
 
-add_definitions("-DVFS_FRONTEND -DHAVE_STRL")
+add_definitions("-DVFS_FRONTEND -DHAVE_STRL -DVK_USE_PLATFORM_ANDROID_KHR")
 
 # Let's include oboe
 set (OBOE_DIR oboe)
@@ -20,6 +20,27 @@ set (LIBRETRO_COMMON
         libretro/libretro-common/file/file_path.c
         libretro/libretro-common/time/rtime.c
 )
+
+# Onzetec Games: conquistas do RetroAchievements (rcheevos v12.5.0, licença MIT; ver rcheevos/ORIGEM.txt).
+set (RCHEEVOS_DIR rcheevos)
+file(GLOB RCHEEVOS_RAPI ${RCHEEVOS_DIR}/src/rapi/*.c)
+file(GLOB RCHEEVOS_RUNTIME ${RCHEEVOS_DIR}/src/rcheevos/*.c)
+set (RCHEEVOS_SOURCES
+        ${RCHEEVOS_DIR}/src/rc_client.c
+        ${RCHEEVOS_DIR}/src/rc_compat.c
+        ${RCHEEVOS_DIR}/src/rc_libretro.c
+        ${RCHEEVOS_DIR}/src/rc_util.c
+        ${RCHEEVOS_DIR}/src/rc_version.c
+        ${RCHEEVOS_RAPI}
+        ${RCHEEVOS_RUNTIME}
+        ${RCHEEVOS_DIR}/src/rhash/hash.c
+        ${RCHEEVOS_DIR}/src/rhash/hash_rom.c
+        ${RCHEEVOS_DIR}/src/rhash/hash_disc.c
+        ${RCHEEVOS_DIR}/src/rhash/hash_zip.c
+        ${RCHEEVOS_DIR}/src/rhash/cdreader.c
+        ${RCHEEVOS_DIR}/src/rhash/md5.c
+)
+set_source_files_properties(${RCHEEVOS_SOURCES} PROPERTIES COMPILE_DEFINITIONS "RC_HASH_NO_ENCRYPTED")
 
 add_library(libretrodroid SHARED
         libretrodroidjni.h
@@ -58,6 +79,8 @@ add_library(libretrodroid SHARED
         fpssync.cpp
         environment.h
         environment.cpp
+        vulkanbridge.h
+        vulkanbridge.cpp
         input.h
         input.cpp
         shadermanager.h
@@ -79,6 +102,7 @@ add_library(libretrodroid SHARED
         errorcodes.h
         errorcodes.cpp
         vfs/vfs.h
+        vfs/discreader.h
         vfs/vfs.cpp
         vfs/vfsfile.h
         vfs/vfsfile.cpp
@@ -88,8 +112,15 @@ add_library(libretrodroid SHARED
         microphone/microphone.cpp
         microphone/microphoneinterface.h
         microphone/microphoneinterface.cpp
+        memorymaps.h
+        cheevos.h
+        cheevos.cpp
+        cheevosjni.cpp
+        ${RCHEEVOS_SOURCES}
         ${LIBRETRO_COMMON}
 )
+
+target_include_directories(libretrodroid PRIVATE ${RCHEEVOS_DIR}/include ${RCHEEVOS_DIR}/src)
 
 # Support 16k pages for Android 15
 target_link_options(libretrodroid PRIVATE "-Wl,-z,max-page-size=16384")
@@ -99,6 +130,7 @@ target_link_libraries(libretrodroid
                       android
                       log 
                       EGL
+                      vulkan
                       oboe
                       GLESv3
 )

@@ -92,6 +92,7 @@ void Audio::start() {
 }
 
 void Audio::stop() {
+    occupancy.store(-1, std::memory_order_relaxed);
     startRequested = false;
     if (stream != nullptr)
         stream->requestStop();
@@ -130,6 +131,7 @@ oboe::DataCallbackResult Audio::onAudioReady(oboe::AudioStream *oboeStream, void
 double Audio::computeDynamicBufferConversionFactor(double dt) {
     double framesCapacityInBuffer = fifoBuffer->getBufferCapacityInFrames();
     double framesAvailableInBuffer = fifoBuffer->getFullFramesAvailable();
+    occupancy.store(framesCapacityInBuffer > 0 ? static_cast<int>(100.0 * framesAvailableInBuffer / framesCapacityInBuffer) : -1, std::memory_order_relaxed);
 
     // Error is represented by normalized distance to half buffer utilization. Range [-1.0, 1.0]
     double errorMeasure = (framesCapacityInBuffer - 2.0f * framesAvailableInBuffer) / framesCapacityInBuffer;

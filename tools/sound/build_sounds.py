@@ -3,8 +3,9 @@
 
 Tudo é sintetizado aqui (numpy) e codificado em Ogg Vorbis com o ffmpeg:
   app/src/main/res/raw/sfx_*.ogg   efeitos curtos (navegar, selecionar, voltar...)
-  app/src/main/res/raw/music_menu.ogg   trilha do menu em loop (16 compassos, 96 BPM)
-Uso: python3 tools/sound/build_sounds.py
+  app/src/main/res/raw/music_menu.ogg   trilha do menu em loop ("arcade feliz", 32 compassos, 112 BPM)
+  app/src/main/res/raw/sfx_intro.ogg    vinheta de abertura ("liga o console", ~2 s)
+Uso: python3 tools/sound/build_sounds.py   (ou "... intro" / "... music" para gerar só a vinheta / só a música)
 """
 import subprocess
 import tempfile
@@ -76,8 +77,10 @@ def seq(parts, gap=0.0):
 
 
 def write(name, sig, peak=0.8, quality=4, mono=True):
+    """peak=None grava o sinal como está (sem normalizar pelo pico)."""
     sig = np.asarray(sig, dtype=np.float64)
-    sig = sig / (np.max(np.abs(sig)) + 1e-9) * peak
+    if peak is not None:
+        sig = sig / (np.max(np.abs(sig)) + 1e-9) * peak
     pcm = (sig * 32767).astype(np.int16)
     with tempfile.TemporaryDirectory() as d:
         w = Path(d) / "a.wav"
@@ -131,55 +134,212 @@ def hz(name):
     return 440.0 * 2 ** ((NOTE[n] + 12 * (o + 1) - 69) / 12)
 
 
+# ------------------------------------------------------------------ música do menu ("arcade feliz")
+
+class Track:
+    """Faixa em tempos (beats); a cauda que passa do fim volta para o início (loop sem emenda)."""
+
+    def __init__(self, bpm, bars):
+        self.beat = 60 / bpm
+        self.total = int(SR * self.beat * 4 * bars)
+        self.mix = np.zeros(self.total + SR * 4)
+
+    def add(self, sig, beat_pos, gain):
+        i = int(beat_pos * self.beat * SR)
+        n = min(len(sig), len(self.mix) - i)
+        if n > 0:
+            self.mix[i:i + n] += sig[:n] * gain
+
+    def loop(self):
+        out = self.mix[:self.total].copy()
+        out[: len(self.mix) - self.total] += self.mix[self.total:]
+        return out
+
+
+def held(freq, dur, kind="tri", duty=0.25, attack=0.01, release=0.08, vib=0.0, curve=1.5):
+    """Nota sustentada (melodia): ataque, leve queda, soltura e vibrato depois de 150 ms."""
+    n = int(SR * dur)
+    x = np.arange(n) / SR
+    f = freq * (1 + vib * np.sin(2 * np.pi * 5.5 * x) * np.clip((x - 0.15) / 0.2, 0, 1))
+    s = tone(f, dur, kind, duty)
+    e = np.clip(x / attack, 0, 1) * np.exp(-curve * x / max(dur, 0.1)) * np.clip((dur - x) / release, 0, 1)
+    return s * e
+
+
+def echo(sig, beat, taps=((0.75, 0.32), (1.5, 0.14))):
+    out = sig.copy()
+    for d, g in taps:
+        k = int(d * beat * SR)
+        out[k:] += sig[:-k] * g
+    return out
+
+
+def pad(tr, start, notes, beats, gain, kind="tri", cutoff=1600):
+    dur = beats * tr.beat
+    s = np.zeros(int(SR * dur))
+    for nm in notes:
+        for det in (-0.1, 0.1):
+            s += tone(hz(nm) * 2 ** (det / 12), dur, kind)
+    x = t(dur)
+    s *= np.clip(x / 0.5, 0, 1) * np.clip((dur - x) / 0.4, 0, 1)
+    tr.add(lowpass(s, cutoff), start, gain)
+
+
+def hat(tr, pos, gain, seed, length=0.03, bright=6000):
+    rng = np.random.default_rng(seed)
+    n = int(SR * length)
+    h = rng.standard_normal(n) * env(n, curve=10)
+    tr.add(h - lowpass(h, bright), pos, gain)
+
+
+def kick(tr, pos, gain):
+    d = 0.22
+    n = int(SR * d)
+    tr.add(tone(np.geomspace(140, 45, n), d, "sine") * env(n, attack=0.002, curve=5), pos, gain)
+
+
+def snare(tr, pos, gain, seed):
+    n = int(SR * 0.14)
+    s = np.random.default_rng(seed).standard_normal(n) * env(n, curve=7)
+    tr.add(lowpass(s, 4500) + 0.4 * tone(190, 0.14, "tri") * env(n, curve=9), pos, gain)
+
+
+def melody(tr, bar0, notes, gain, octave=1, **kw):
+    """notes: (tempo dentro das 8 barras, nota, duração em tempos)."""
+    lead = np.zeros(int(SR * tr.beat * 4 * 8) + SR * 2)
+    for b, nm, d in notes:
+        s = held(hz(nm) * octave, d * tr.beat * 0.95, **kw)
+        i = int(b * tr.beat * SR)
+        lead[i:i + len(s)] += s
+    tr.add(echo(lead, tr.beat), bar0 * 4, gain)
+
+
+# Tema do Onzetec: nasce da vinheta (subida Lá-Ré-Fá# e o acorde de Ré maior).
+THEME_A = [  # D Bm G A | D Bm G A
+    (0, "A4", 1), (1, "D5", 1), (2, "F#5", 2),
+    (4, "E5", 1), (5, "D5", 1), (6, "B4", 2),
+    (8, "D5", 1.5), (9.5, "B4", 0.5), (10, "G4", 1), (11, "A4", 1),
+    (12, "A4", 3),
+    (16, "A4", 1), (17, "D5", 1), (18, "F#5", 1), (19, "A5", 1),
+    (20, "B5", 2), (22, "A5", 1), (23, "F#5", 1),
+    (24, "G5", 1), (25, "F#5", 1), (26, "E5", 1), (27, "D5", 1),
+    (28, "E5", 2), (30, "C#5", 2),
+]
+THEME_B = [  # Em G Bm A | Em G Bm A
+    (0, "G5", 2), (2, "F#5", 2),
+    (4, "D5", 4),
+    (8, "F#5", 2), (10, "E5", 1), (11, "D5", 1),
+    (12, "C#5", 2), (14, "E5", 2),
+    (16, "G5", 1.5), (17.5, "A5", 0.5), (18, "B5", 2),
+    (20, "A5", 2), (22, "F#5", 2),
+    (24, "D5", 1), (25, "E5", 1), (26, "F#5", 2),
+    (28, "E5", 3), (31, "A4", 1),
+]
+CHORDS = {"D": ("D3", ["D4", "F#4", "A4"]), "Bm": ("B2", ["B3", "D4", "F#4"]), "G": ("G2", ["G3", "B3", "D4"]),
+          "A": ("A2", ["A3", "C#4", "E4"]), "Em": ("E3", ["E4", "G4", "B4"])}
+PROG_A = ["D", "Bm", "G", "A"] * 2
+PROG_B = ["Em", "G", "Bm", "A"] * 2
+MUSIC_RMS = 0.1125  # mesmo volume médio da trilha anterior (o volume do app continua valendo igual)
+
+
 def music():
-    bpm = 96
-    beat = 60 / bpm
-    bars = 16
-    total = int(SR * beat * 4 * bars)
-    mix = np.zeros(total + SR * 2)  # cauda extra, somada de volta ao início (loop sem emenda)
+    """"Arcade feliz": Ré maior (o tom da vinheta), 112 BPM, 32 compassos (~69 s) em A / A+tema / B+tema / A+tema
+    uma oitava acima. Bateria leve, baixo em oitavas e arpejo em pulso."""
+    tr = Track(112, 32)
+    plan = [(PROG_A, None), (PROG_A, THEME_A), (PROG_B, THEME_B), (PROG_A, THEME_A)]
+    for sec, (prog, theme) in enumerate(plan):
+        for i, c in enumerate(prog):
+            bar = sec * 8 + i
+            root, notes3 = CHORDS[c]
+            pad(tr, bar * 4, notes3, 4, 0.03)
+            for k in range(8):
+                f = hz(root) * (2 if k % 2 else 1)
+                tr.add(blip(f, tr.beat / 2 * 0.9, "pulse", 0.5, curve=4), bar * 4 + k / 2, 0.14)
+            notes = notes3 + [notes3[1]]
+            for k in range(16):
+                tr.add(blip(hz(notes[(k * 3) % 4]) * 2, tr.beat / 4 * 0.9, "pulse", 0.125, curve=7), bar * 4 + k / 4, 0.03)
+            for b in (0, 2):
+                kick(tr, bar * 4 + b, 0.35)
+            if sec > 0:
+                kick(tr, bar * 4 + 2.5, 0.2)
+            for b in (1, 3):
+                snare(tr, bar * 4 + b, 0.12, bar * 5 + b)
+            for k in range(8):
+                hat(tr, bar * 4 + k / 2, 0.04 if k % 2 else 0.025, bar * 11 + k)
+        if theme:
+            melody(tr, sec * 8, theme, 0.11, octave=2 if sec == 3 else 1, kind="pulse", duty=0.25, vib=0.003, curve=2.5)
+    sig = lowpass(tr.loop(), 8000)
+    sig *= MUSIC_RMS / (np.sqrt(np.mean(sig ** 2)) + 1e-9)
+    over = np.abs(sig) > 0.8  # picos raros: arredonda em vez de cortar
+    sig[over] = np.sign(sig[over]) * (0.8 + 0.15 * np.tanh((np.abs(sig[over]) - 0.8) / 0.15))
+    write("music_menu", sig, peak=None, quality=3)
 
-    def add(sig, start, gain):
+
+# ------------------------------------------------------------------ vinheta de abertura
+
+def place(total, items):
+    """Mistura (início em s, som, ganho) numa faixa de [total] segundos."""
+    mix = np.zeros(int(SR * total))
+    for start, sig, gain in items:
         i = int(start * SR)
-        mix[i:i + len(sig)] += sig * gain
+        n = min(len(sig), len(mix) - i)
+        mix[i:i + n] += sig[:n] * gain
+    return mix
 
-    # Lá menor → Fá → Dó → Sol (2 compassos cada), duas vezes.
-    prog = [("A2", ["A3", "C4", "E4"]), ("F2", ["F3", "A3", "C4"]), ("C3", ["G3", "C4", "E4"]), ("G2", ["G3", "B3", "D4"])]
-    for rep in range(2):
-        for ci, (root, chord) in enumerate(prog):
-            bar0 = (rep * 8 + ci * 2) * 4 * beat
-            # Pad: acorde em triângulo levemente desafinado, ataque lento.
-            dur = 8 * beat
-            pad = np.zeros(int(SR * dur))
-            for n in chord:
-                for det in (-0.12, 0.12):
-                    f = hz(n) * 2 ** (det / 12)
-                    pad += tone(f, dur, "tri")
-            x = t(dur)
-            pad *= np.clip(x / 0.6, 0, 1) * np.clip((dur - x) / 0.5, 0, 1)
-            add(lowpass(pad, 1800), bar0, 0.045)
-            # Baixo: tônica nos tempos 1 e 3 (e uma passagem no 4 da 2ª volta).
-            for b in range(8):
-                if b % 2 == 0 or (rep == 1 and b % 4 == 3):
-                    add(blip(hz(root), beat * 0.9, "tri", curve=3), bar0 + b * beat, 0.32)
-            # Arpejo em semicolcheias (pulso suave), oitava acima na 2ª volta.
-            notes = chord + [chord[1]]
-            for k in range(32):
-                n = notes[k % 4] if rep == 0 else notes[(3 - k) % 4]
-                f = hz(n) * (2 if rep == 1 and k % 8 >= 4 else 1)
-                add(blip(f * 2, beat / 4 * 0.95, "pulse", 0.25, curve=6), bar0 + k * beat / 4, 0.06)
-            # Chimbal leve (ruído curto) nos contratempos.
-            rng = np.random.default_rng(ci + rep * 4)
-            for b in range(8):
-                n = int(SR * 0.03)
-                hat = rng.standard_normal(n) * env(n, curve=10)
-                hat = hat - lowpass(hat, 5000)
-                add(hat, bar0 + b * beat + beat / 2, 0.05)
-    loop = mix[:total].copy()
-    loop[: len(mix) - total] += mix[total:]
-    write("music_menu", lowpass(loop, 7000), peak=0.7, quality=3)
+
+def boom(dur=0.7, f0=150, f1=45):
+    """Impacto grave com a oitava junto (aparece até em alto-falante pequeno de TV)."""
+    n = int(SR * dur)
+    f = np.geomspace(f0, f1, n)
+    s = tone(f, dur, "sine") + 0.35 * tone(f * 2, dur, "sine")
+    click = lowpass(np.random.default_rng(1).standard_normal(int(SR * 0.012)), 2500) * 3
+    return layer(s * env(n, attack=0.002, curve=4.5), click)
+
+
+def chord(notes, dur, kind="tri", curve=3.2, detune=0.1):
+    out = np.zeros(int(SR * dur))
+    for nm in notes:
+        for d in (-detune, detune):
+            out += tone(hz(nm) * 2 ** (d / 12), dur, kind)
+    return out * env(len(out), attack=0.004, curve=curve) / (2 * len(notes))
+
+
+def sparkle(notes, step=0.045, each=0.25):
+    return place(step * len(notes) + each, [(i * step, blip(hz(n), each, "sine", curve=6), 0.9 ** i) for i, n in enumerate(notes)])
+
+
+def intro():
+    """"Liga o console" (~2 s): o zumbido da TV de tubo ligando, um estalo aos 0,5 s e o acorde de Ré maior.
+    O app sincroniza o salto do logo com o estalo (IntroSound.HIT_MS)."""
+    dur = 0.5
+    n = int(SR * dur)
+    noise = np.random.default_rng(7).standard_normal(n)
+    mixw = np.linspace(0, 1, n) ** 2
+    whoosh = (lowpass(noise, 600) * (1 - mixw) + lowpass(noise, 5000) * mixw * 0.5) * np.linspace(0.05, 1, n) ** 1.5
+    rise = tone(np.geomspace(110, 880, n), dur, "pulse", 0.125) * np.linspace(0, 1, n) ** 2
+    hit = dur
+    sig = place(2.1, [
+        (0.00, whoosh, 0.5),
+        (0.00, rise, 0.18),
+        (hit, boom(0.7), 0.9),
+        (hit, chord(["D4", "F#4", "A4", "D5"], 1.5), 1.0),
+        (hit, blip(hz("D6"), 0.4, "pulse", 0.25, curve=5), 0.2),
+        (hit + 0.1, sparkle(["A6", "D7", "F#7"], step=0.06), 0.22),
+    ])
+    fade = int(SR * 0.25)
+    sig[-fade:] *= np.linspace(1, 0, fade)
+    write("sfx_intro", lowpass(sig, 9000), peak=0.85, quality=5)
 
 
 if __name__ == "__main__":
+    import sys
     OUT.mkdir(parents=True, exist_ok=True)
-    sfx()
-    music()
+    # "intro": só a vinheta; "music": só a música do menu (não regravam os outros sons).
+    if sys.argv[1:] == ["intro"]:
+        intro()
+    elif sys.argv[1:] == ["music"]:
+        music()
+    else:
+        sfx()
+        music()
+        intro()

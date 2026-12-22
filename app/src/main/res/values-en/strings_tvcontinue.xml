@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tv_continue_subtitle">%1$s · pick up where you left off</string>
+    <string name="set_tv_continue">Continue playing on the home screen</string>
+    <string name="set_tv_continue_desc">Shows the games you left unfinished in the Play Next row of the TV home screen, with a picture of where you stopped. Off when a family PIN is set.</string>
+</resources>

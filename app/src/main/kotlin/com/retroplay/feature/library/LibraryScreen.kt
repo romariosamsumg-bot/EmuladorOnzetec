@@ -68,7 +68,10 @@ import com.retroplay.ui.components.requestFocusSoon
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 
-/** Biblioteca da TV: aba "Todos os jogos" (com filtros) e aba "Consoles" (a tela de consoles). */
+/**
+ * Biblioteca da TV: aba "Todos os jogos" (com filtros), aba "Consoles" (a tela de consoles) e aba
+ * "Favoritos" (que saiu do menu lateral e mora aqui).
+ */
 @Composable
 fun LibraryEntry(
     onOpenGame: (Game) -> Unit,
@@ -78,6 +81,8 @@ fun LibraryEntry(
     val tab by viewModel.tab.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
     val page by viewModel.page.collectAsStateWithLifecycle()
+    // Aba Favoritos: só da TV (o celular tem a sua própria Biblioteca), por isso fica aqui.
+    var favorites by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().testTag("screen_library")) {
         Row(
             Modifier.padding(start = 48.dp, end = 48.dp, top = 24.dp, bottom = 4.dp),
@@ -85,12 +90,24 @@ fun LibraryEntry(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(stringResource(R.string.nav_library), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(end = 20.dp))
-            Chip(stringResource(R.string.lib_tab_games), "lib_tab_games", active = tab == LibraryTab.GAMES) { viewModel.setTab(LibraryTab.GAMES) }
-            Chip(stringResource(R.string.lib_tab_consoles), "lib_tab_consoles", active = tab == LibraryTab.CONSOLES) { viewModel.setTab(LibraryTab.CONSOLES) }
+            Chip(stringResource(R.string.lib_tab_games), "lib_tab_games", active = !favorites && tab == LibraryTab.GAMES) {
+                favorites = false
+                viewModel.setTab(LibraryTab.GAMES)
+            }
+            Chip(stringResource(R.string.lib_tab_consoles), "lib_tab_consoles", active = !favorites && tab == LibraryTab.CONSOLES) {
+                favorites = false
+                viewModel.setTab(LibraryTab.CONSOLES)
+            }
+            Chip(stringResource(R.string.nav_favorites), "lib_tab_favorites", active = favorites) { favorites = true }
         }
-        when (tab) {
-            LibraryTab.CONSOLES -> ConsolesEntry(onOpenConsole = onOpenConsole, header = false)
-            LibraryTab.GAMES -> page?.let { LibraryGames(it, query, viewModel, onOpenGame) }
+        when {
+            favorites -> com.retroplay.feature.favorites.FavoritesScreen(
+                onOpenGame = onOpenGame,
+                onBrowse = { favorites = false; viewModel.setTab(LibraryTab.GAMES) },
+                header = false,
+            )
+            tab == LibraryTab.CONSOLES -> ConsolesEntry(onOpenConsole = onOpenConsole, header = false)
+            else -> page?.let { LibraryGames(it, query, viewModel, onOpenGame) }
         }
     }
 }

@@ -88,17 +88,20 @@ class DpadNavigationTest {
         node("nav_home").assertIsFocused()
         screenshot("02_drawer_open")
 
+        // Menu em blocos: Buscar fica acima da Início; abaixo, Biblioteca, Revista, Jogar com amigos,
+        // Transferir jogos e Ajustes. Favoritos e Mídia saíram do menu (aba da Biblioteca e Meu perfil).
         val screens = listOf(
-            "nav_netplay" to "screen_netplay",
-            "nav_search" to "screen_search",
-            "nav_library" to "screen_library",
-            "nav_favorites" to "screen_favorites",
-            "nav_media" to "screen_media",
-            "nav_transfer" to "screen_transfer",
-            "nav_settings" to "screen_settings",
+            Key.DirectionUp to ("nav_search" to "screen_search"),
+            Key.DirectionDown to ("nav_home" to "screen_home"),
+            Key.DirectionDown to ("nav_library" to "screen_library"),
+            Key.DirectionDown to ("nav_magazine" to "screen_magazine"),
+            Key.DirectionDown to ("nav_netplay" to "screen_netplay"),
+            Key.DirectionDown to ("nav_transfer" to "screen_transfer"),
+            Key.DirectionDown to ("nav_settings" to "screen_settings"),
         )
-        for ((navTag, screenTag) in screens) {
-            press(Key.DirectionDown)
+        for ((key, pair) in screens) {
+            val (navTag, screenTag) = pair
+            press(key)
             node(navTag).assertIsFocused()
             press(Key.DirectionCenter)
             compose.mainClock.advanceTimeBy(500)
@@ -117,7 +120,7 @@ class DpadNavigationTest {
     fun voltar_no_conteudo_vai_ao_menu_e_depois_ao_inicio() {
         // Vai para Consoles pelo D-pad.
         toMenu()
-        repeat(3) { press(Key.DirectionDown) }
+        press(Key.DirectionDown)
         node("nav_library").assertIsFocused()
         press(Key.DirectionCenter)
         compose.mainClock.advanceTimeBy(500)
@@ -178,6 +181,12 @@ class DpadNavigationTest {
                     .fetchSemanticsNodes().isNotEmpty()
             }
         }
+        if (screenTag == "screen_magazine") {
+            compose.waitUntil(5_000) {
+                compose.onAllNodes(androidx.compose.ui.test.hasTestTag("magazine_cover") and androidx.compose.ui.test.isFocused(), useUnmergedTree = true)
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+        }
         if (screenTag == "screen_media") {
             compose.waitUntil(5_000) {
                 compose.onAllNodes(androidx.compose.ui.test.hasTestTag("media_filter_ALL") and androidx.compose.ui.test.isFocused(), useUnmergedTree = true)
@@ -201,6 +210,8 @@ class DpadNavigationTest {
                 "screen_settings" -> node("cat_VIDEO").assertIsFocused()
                 // Mídia: foco no primeiro filtro (Tudo).
                 "screen_media" -> node("media_filter_ALL").assertIsFocused()
+                // Revista: foco na capa da edição.
+                "screen_magazine" -> node("magazine_cover").assertIsFocused()
                 else -> primary.assertIsFocused()
             }
         }

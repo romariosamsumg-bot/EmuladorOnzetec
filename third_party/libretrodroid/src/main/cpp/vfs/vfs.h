@@ -23,17 +23,20 @@
 #include "libretro.h"
 #include "vfs.h"
 #include "vfsfile.h"
+#include "discreader.h"
 
 #include <vector>
 #include <string>
 #include <memory>
 #include <optional>
+#include <mutex>
+#include <unordered_set>
 
 namespace libretrodroid {
 
 class VFS {
 public:
-    static const int SUPPORTED_VERSION = 2;
+    static const int SUPPORTED_VERSION = 3;
     static VFS& getInstance()
     {
         static VFS instance;
@@ -53,6 +56,17 @@ private:
 
     VFSFile* findVirtualFile(const char* path);
 
+    // Arquivo virtual aberto: lê com pread e guarda a própria posição, então duas threads
+    // do núcleo (o PS2 lê o disco em paralelo) nunca disputam o mesmo cursor.
+    struct VirtualHandle {
+        int fd;
+        int64_t position;
+        int64_t size;
+        std::string path;
+        std::unique_ptr<DiscReader> disc;
+    };
+    static VirtualHandle* asVirtual(struct retro_vfs_file_handle* stream);
+
 public:
 
     static const char* path(struct retro_vfs_file_handle *stream);
@@ -69,8 +83,19 @@ public:
 
     static int64_t truncate(struct retro_vfs_file_handle *stream, int64_t length);
 
+    /* v3: pastas e informações de arquivo */
+    static int stat(const char *path, int32_t *size);
+    static int mkdir(const char *dir);
+    static struct retro_vfs_dir_handle* opendir(const char *dir, bool include_hidden);
+    static bool readdir(struct retro_vfs_dir_handle *dirstream);
+    static const char* direntGetName(struct retro_vfs_dir_handle *dirstream);
+    static bool direntIsDir(struct retro_vfs_dir_handle *dirstream);
+    static int closedir(struct retro_vfs_dir_handle *dirstream);
+
 private:
     std::vector<VFSFile> virtualFiles;
+    std::mutex handlesLock;
+    std::unordered_set<void*> virtualHandles;
 
 };
 

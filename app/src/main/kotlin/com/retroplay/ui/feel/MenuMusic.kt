@@ -19,6 +19,8 @@ object MenuMusic {
 
     @Volatile var enabled = true
     @Volatile var volume = 0.2f
+    /** As configurações (ligada, volume) já foram aplicadas: antes disso não dá para saber se pode tocar. */
+    @Volatile var configured = false
 
     private var player: MediaPlayer? = null
     private var current = 0f
@@ -30,6 +32,8 @@ object MenuMusic {
     /** Tela do app visível: começa (ou volta) com fade-in. */
     fun start(context: Context) {
         if (!enabled || volume <= 0f) return stop()
+        // A vinheta de abertura toca e o jogador escolhe o perfil: a música entra depois.
+        if (IntroSound.holdingMusic) return
         val ctx = context.applicationContext
         if (player == null) {
             player = runCatching {

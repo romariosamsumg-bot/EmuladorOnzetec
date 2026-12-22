@@ -20,6 +20,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.io.IOException
+import com.retroplay.feature.console.GamePackages
 import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -68,10 +69,21 @@ class HttpGameStore @Inject constructor(
     override val catalog: StateFlow<StoreCatalogState> = _catalog.asStateFlow()
     private val _downloads = MutableStateFlow<Map<String, DownloadState>>(emptyMap())
     override val downloads: StateFlow<Map<String, DownloadState>> = _downloads.asStateFlow()
+    internal val installedPaths = java.util.concurrent.ConcurrentHashMap<String, String>()
     private val jobs = HashMap<String, Job>()
     private var loading: Job? = null
 
-    override fun refresh() {
+    private fun indexProfiles(catalog: ParsedStore) {
+        if (systems.all.any { it.id.value == "ps2" }) runCatching {
+            Ps2Profiles.publish(usageContext.filesDir, catalog)
+        }.onFailure { android.util.Log.w("GameStore", "Não foi possível atualizar os perfis de PS2", it) }
+    }
+
+    fun refreshCovers() { lastFetch = -180_000L; refresh() }
+    private var lastFetch = -180_000L
+    @Synchronized override fun refresh() {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (_catalog.value is StoreCatalogState.Ready && now - lastFetch < 180_000L) return
         if (loading?.isActive == true) return
         if (_catalog.value !is StoreCatalogState.Ready) _catalog.value = StoreCatalogState.Loading
         loading = scope.launch {
@@ -80,14 +92,32 @@ class HttpGameStore @Inject constructor(
                     StoreCatalog.parse(it.readText(), config.catalogUrl, systems)
                 }
             }.getOrNull()
-            if (bundled != null) _catalog.value = StoreCatalogState.Ready(bundled.entries)
+            val cache = android.util.AtomicFile(File(usageContext.cacheDir, "store-catalog.json"))
+            if (_catalog.value !is StoreCatalogState.Ready) {
+                val saved = runCatching { StoreCatalog.parse(cache.readFully().toString(Charsets.UTF_8), config.catalogUrl, systems) }.getOrNull()
+                val initial = listOfNotNull(saved, bundled).maxByOrNull { it.revision }
+                if (initial != null) {
+                    com.retroplay.ui.components.CoverLibrary.publish(initial.entries)
+                    if (initial === saved) indexProfiles(initial)
+                    _catalog.value = StoreCatalogState.Ready(initial.entries)
+                }
+            }
+            var payload: String? = null
             val parsed = runCatching {
                 client.newCall(Request.Builder().url(config.catalogUrl).header("Cache-Control", "no-cache").build()).execute().use { r ->
-                    if (!r.isSuccessful) null else StoreCatalog.parse(r.body.string(), config.catalogUrl, systems)
+                    if (!r.isSuccessful) null else r.body.string().let { payload = it; StoreCatalog.parse(it, config.catalogUrl, systems) }
                 }
             }.getOrNull()
             if (parsed != null && (bundled == null || parsed.revision >= bundled.revision)) {
+                lastFetch = android.os.SystemClock.elapsedRealtime()
+                com.retroplay.ui.components.CoverLibrary.publish(parsed.entries)
+                indexProfiles(parsed)
                 _catalog.value = StoreCatalogState.Ready(parsed.entries)
+                runCatching {
+                    val out = cache.startWrite()
+                    try { out.write(payload.orEmpty().toByteArray()); cache.finishWrite(out) }
+                    catch (error: Exception) { cache.failWrite(out); throw error }
+                }
             } else if (bundled == null) {
                 _catalog.value = StoreCatalogState.Error
             }
@@ -95,7 +125,7 @@ class HttpGameStore @Inject constructor(
     }
 
     override fun download(entry: StoreEntry) {
-        if (entry.browserLink || jobs[entry.id]?.isActive == true) return
+        if (entry.referenceOnly || entry.browserLink || jobs[entry.id]?.isActive == true) return
         set(entry.id, DownloadState.Running(0, entry.sizeBytes))
         jobs[entry.id] = scope.launch {
             var temp: File? = null
@@ -126,11 +156,37 @@ class HttpGameStore @Inject constructor(
                         }
                     }
                 }
+                ensureActive()
                 set(entry.id, DownloadState.Verifying)
                 val hash = digest.digest().joinToString("") { "%02x".format(it) }
                 if (file.length() != entry.sizeBytes || hash != (entry.archiveSha1 ?: entry.sha256)) throw CorruptException()
+                // O catálogo de celular inclui PS2. Manter a extração de ISO assinada
+                // já usada para os pacotes específicos de PSP e PS2 e os conjuntos Arcade.
+                if (entry.system.value != "arcade" && systems.all.any { it.id.value == "ps2" } &&
+                    (entry.archiveSha1 == null || entry.system.value == "psx") &&
+                    entry.fileName.substringAfterLast('.').lowercase() in GamePackages.types) {
+                    val installed = try {
+                        GamePackages(systems.all.flatMap { it.extensions }.toSet()).install(
+                            File(library.ensureDefaultFolders().appPath),entry.fileName,{ file.inputStream() },{},
+                            entry.system.value,entry.sizeBytes,file)
+                    } catch (e: CancellationException) { throw e }
+                    catch (e: Exception) {
+                        val reason = if (e.message?.contains("ENOSPC") == true) DownloadState.Reason.NO_SPACE else DownloadState.Reason.CORRUPT
+                        set(entry.id,DownloadState.Failed(reason))
+                        return@launch
+                    }
+                    if (installed.isEmpty()) {
+                        set(entry.id, DownloadState.Failed(DownloadState.Reason.NOT_A_GAME))
+                        return@launch
+                    }
+                    installedPaths[entry.id] = installed.first().absolutePath
+                    library.scanNow()
+                    set(entry.id,DownloadState.Done)
+                    runCatching { com.retroplay.Usage.record(usageContext, usageSettings.current().value(com.retroplay.domain.settings.AppSettings.SHARE_COUNTS), "download", entry.system.value, entry.fileName) }
+                    return@launch
+                }
                 // Mesma regra da transferência pelo celular: vai para Jogos/<console>.
-                val playable = if (entry.archiveSha1 == null) file else {
+                val playable = if (entry.archiveSha1 == null || entry.system.value == "psx") file else {
                     val disc = destination.tempFile(entry.fileName)
                     try {
                         java.util.zip.ZipFile(file, java.nio.charset.Charset.forName("CP437")).use { zip ->
@@ -142,6 +198,7 @@ class HttpGameStore @Inject constructor(
                                 return@launch
                             }
                             zip.getInputStream(iso).use { input -> disc.outputStream().use { out ->
+                                val crc = java.util.zip.CRC32()
                                 val buffer = ByteArray(256 * 1024)
                                 var total = 0L
                                 while (true) {
@@ -150,9 +207,10 @@ class HttpGameStore @Inject constructor(
                                     if (count < 0) break
                                     total += count
                                     if (total > iso.size) throw CorruptException()
+                                    crc.update(buffer, 0, count)
                                     out.write(buffer, 0, count)
                                 }
-                                if (total != iso.size) throw CorruptException()
+                                if (total != iso.size || (iso.crc >= 0 && iso.crc != crc.value)) throw CorruptException()
                             } }
                         }
                         temp = disc
@@ -162,9 +220,11 @@ class HttpGameStore @Inject constructor(
                         file.delete()
                     }
                 }
-                when (destination.accept(playable, entry.fileName, entry.system)) {
+                ensureActive()
+                when (val placement = destination.accept(playable, entry.fileName, entry.system)) {
                     is Placement.Game, is Placement.Bios -> {
                         temp = null
+                        if (placement is Placement.Game) installedPaths[entry.id] = placement.file.absolutePath
                         library.scanNow()
                         set(entry.id, DownloadState.Done)
                         runCatching { com.retroplay.Usage.record(usageContext, usageSettings.current().value(com.retroplay.domain.settings.AppSettings.SHARE_COUNTS), "download", entry.system.value, entry.fileName) }
@@ -172,13 +232,13 @@ class HttpGameStore @Inject constructor(
                     Placement.NotAGame -> { temp = null; set(entry.id, DownloadState.Failed(DownloadState.Reason.NOT_A_GAME)) }
                 }
             } catch (e: CancellationException) {
-                clear(entry.id)
                 throw e
             } catch (e: CorruptException) {
                 // Apaga o pedaço baixado antes de avisar a falha.
                 temp?.delete(); temp = null
                 set(entry.id, DownloadState.Failed(DownloadState.Reason.CORRUPT))
             } catch (e: Exception) {
+                ensureActive()
                 temp?.delete(); temp = null
                 set(entry.id, DownloadState.Failed(DownloadState.Reason.NETWORK))
             } finally {
@@ -223,6 +283,8 @@ class HttpGameStore @Inject constructor(
         jobs.remove(entry.id)?.cancel()
         clear(entry.id)
     }
+
+    internal fun schedulingFailed(id: String) = set(id, DownloadState.Failed(DownloadState.Reason.NETWORK))
 
     private fun set(id: String, state: DownloadState) = _downloads.update { it + (id to state) }
     private fun clear(id: String) = _downloads.update { it - id }

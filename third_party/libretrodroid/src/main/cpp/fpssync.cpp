@@ -21,7 +21,7 @@
 
 namespace libretrodroid {
 
-unsigned FPSSync::advanceFrames() {
+unsigned FPSSync::advanceFrames(bool singleStep) {
     if (useVSync) return 1;
 
     if (lastFrame == MIN_TIME) {
@@ -30,6 +30,12 @@ unsigned FPSSync::advanceFrames() {
 
     auto now = std::chrono::steady_clock::now();
     auto frames = std::max((now - lastFrame) / sampleInterval, (long long) 1);
+    // PS2: uma pausa longa não deve disparar várias emulações no próximo desenho.
+    // Reancora o relógio sem alterar a velocidade do console, o áudio ou os botões.
+    if (singleStep && frames > 1) {
+        lastFrame = now;
+        return 1;
+    }
     lastFrame = lastFrame + sampleInterval * frames;
 
     return frames;
@@ -38,7 +44,7 @@ unsigned FPSSync::advanceFrames() {
 FPSSync::FPSSync(double contentRefreshRate, double screenRefreshRate) {
     this->contentRefreshRate = contentRefreshRate;
     this->screenRefreshRate = screenRefreshRate;
-    this->useVSync = std::abs(contentRefreshRate - screenRefreshRate) < FPS_TOLERANCE;
+    this->useVSync = usesVSync(contentRefreshRate, screenRefreshRate);
     this->sampleInterval = std::chrono::microseconds((long) ((1000000L / contentRefreshRate)));
     reset();
 }
@@ -56,9 +62,17 @@ double FPSSync::getTimeStretchFactor() {
     return useVSync ? contentRefreshRate / screenRefreshRate : 1.0;
 }
 
-void FPSSync::wait() {
-    if (useVSync) return;
+long long FPSSync::wait(bool measure) {
+    if (useVSync) return 0;
+    if (!measure) {
+        std::this_thread::sleep_until(lastFrame);
+        return 0;
+    }
+    const auto start = std::chrono::steady_clock::now();
+    if (start >= lastFrame) return 0;
     std::this_thread::sleep_until(lastFrame);
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(
+        std::chrono::steady_clock::now() - start).count();
 }
 
 } //namespace libretrodroid

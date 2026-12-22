@@ -1,0 +1,30 @@
+<resources>
+    <string name="motion_toggle">Ativar movimento</string>
+    <string name="motion_general">Geral</string>
+    <string name="motion_tab">Movimento</string>
+    <string name="motion_buttons">Botões</string>
+    <string name="motion_zone">Ignorar pequenos movimentos</string>
+    <string name="motion_low">Responde a movimentos sutis.</string>
+    <string name="motion_medium">Equilibra precisão e estabilidade.</string>
+    <string name="motion_high">Ignora tremores maiores. Mova um pouco mais para começar.</string>
+    <string name="motion_center">Segure o celular na posição de dirigir por um instante.</string>
+    <string name="motion_on">Movimento ativado</string>
+    <string name="motion_off">Movimento desativado</string>
+    <string name="motion_error">Não foi possível salvar. Tente outra vez.</string>
+    <string name="motion_unavailable">Este aparelho não tem sensor de inclinação. Use os controles na tela.</string>
+    <string name="motion_drive_help">Para dirigir, escolha inclinar o aparelho. Ao voltar ao jogo, segure o celular na posição central por um instante. Depois, gire como um volante.</string>
+    <string name="motion_no_gyro">Este aparelho não tem giroscópio. Você pode mirar com o dedo.</string>
+    <string name="motion_target_help">Escolha o analógico ou o direcional que move a mira no jogo para liberar o giroscópio.</string>
+    <string name="motion_shoot_help">Deslize na área livre à direita para mirar sem atirar. Escolha quando usar o giroscópio. Em Só movimento, mantenha o celular virado para girar. Pause e retome para centralizar.</string>
+    <string name="motion_preset_help">Incline o celular para mover o personagem. O toque tem prioridade. Toque no centro do controle de movimento para recentralizar.</string>
+    <string name="motion_pedals">Pedais</string>
+    <string name="motion_shoot">Mira e disparo</string>
+    <string name="motion_layout">Posição e atalhos</string>
+    <string name="motion_appearance">Aparência e vibração</string>
+    <string name="gyro_continuous">Só movimento • giro contínuo</string>
+    <string name="gyro_continuous_desc">Segure o celular na posição neutra ao entrar. Gire e mantenha para continuar virando. Volte ao centro para parar. Pause e retome para recalibrar.</string>
+    <string name="sens_fast">Muito alta</string>
+    <string name="sens_extra">Extra</string>
+    <string name="sens_turbo">Turbo</string>
+    <string name="sens_max">Máxima</string>
+</resources>

@@ -131,10 +131,10 @@ private fun StoreCard(item: StoreItem, vm: StoreViewModel, nav: MobileNav) {
                 Text(e.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     listOfNotNull(system?.displayName, e.year, e.genre, stringResource(R.string.store_by, e.developer ?: e.author)).joinToString(" · "),
-                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
                 )
-                e.description?.let { Caption(it) }
-                if (!e.browserLink) Caption(
+                e.description?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                if (!e.browserLink && !e.referenceOnly) Caption(
                     listOfNotNull(
                         Formatter.formatShortFileSize(context, e.sizeBytes),
                         // Licença só quando é um nome curto conhecido (ex.: "MIT", "CC BY 4.0"), não um aviso.
@@ -156,14 +156,19 @@ private fun Action(item: StoreItem, vm: StoreViewModel, nav: MobileNav) {
         Button(onClick = { nav.game(id) }, modifier = Modifier.testTag(tag)) { ButtonIcon(R.drawable.ic_gm_play); Text(stringResource(R.string.store_play)) }
         return
     }
+    if (e.referenceOnly) {
+        TextButton(onClick = { nav.library() }) { Text(stringResource(R.string.store_import_disc)) }
+        return
+    }
     if (e.browserLink) {
+        Text("Extraia o RAR e importe o disco em Adicionar jogos.", style = MaterialTheme.typography.bodySmall)
         val context = LocalContext.current
         Button(onClick = {
             val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(e.fileUrl))
             try { context.startActivity(intent) } catch (_: android.content.ActivityNotFoundException) {
                 android.widget.Toast.makeText(context, "Instale um navegador para abrir o MediaFire.", android.widget.Toast.LENGTH_LONG).show()
             }
-        }, modifier = Modifier.testTag(tag)) { Text("Baixar no MediaFire") }
+        }, modifier = Modifier.testTag(tag)) { Text("Abrir MediaFire") }
         return
     }
     when (val d = item.download) {

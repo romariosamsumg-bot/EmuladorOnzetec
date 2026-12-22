@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tv_continue_subtitle">%1$s · sigue donde lo dejaste</string>
+    <string name="set_tv_continue">Seguir jugando en la pantalla de inicio</string>
+    <string name="set_tv_continue_desc">Muestra los juegos que dejaste a medias en la fila Play Next de la pantalla de inicio de la TV, con la imagen de donde paraste. Desactivado con PIN familiar.</string>
+</resources>

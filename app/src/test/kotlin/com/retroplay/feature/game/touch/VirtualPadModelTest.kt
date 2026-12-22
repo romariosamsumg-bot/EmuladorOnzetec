@@ -36,7 +36,9 @@ class VirtualPadModelTest {
                 val onScreen = m.elements.mapNotNull { it.button }.toSet()
                 val expected = sys.controllerLayout.buttons.map { it.retroPad }.toSet() - VirtualPadSpecs.DIRECTIONS
                 val missing = expected - onScreen
-                assertTrue("${sys.shortName} sem $missing", missing.isEmpty() || (sys.id == SystemRegistry.Ids.MEGA_DRIVE && !six))
+                // L3/R3 do PS1 só existem com o DualShock (teste próprio abaixo).
+                val ps1Sticks = if (sys.id == SystemRegistry.Ids.PLAYSTATION) setOf(RetroPadButton.L3, RetroPadButton.R3) else emptySet()
+                assertTrue("${sys.shortName} sem $missing", (missing - ps1Sticks).isEmpty() || (sys.id == SystemRegistry.Ids.MEGA_DRIVE && !six))
             }
         }
     }
@@ -163,5 +165,31 @@ class VirtualPadModelTest {
         // Z (L2) está na tela; sem L3/R3.
         val buttons = m.elements.mapNotNull { it.button }.toSet()
         assertTrue(RetroPadButton.L2 in buttons && RetroPadButton.L3 !in buttons)
+    }
+
+    @Test
+    fun ps1_dualshock_cabe_sem_sobrepor_em_varias_telas() {
+        val spec = VirtualPadSpecs.forSystem(SystemRegistry.PLAYSTATION, dualShock = true)
+        // Referência, celular deitado inteiro, celular-controle (com a barra de cima) e celular 16:9.
+        listOf(1200f to 540f, 873f to 393f, 873f to 339f, 800f to 360f).forEach { (sw, sh) ->
+            listOf(1f, 0.9f).forEach { scale ->
+                val m = VirtualPadModel(spec, sw, sh, scale)
+                val all = m.elements.filter { it.id != "menu" }
+                all.forEach { e ->
+                    assertTrue("$sw x $sh ${e.id} fora da tela", e.x - e.width / 2 >= 0 && e.x + e.width / 2 <= sw && e.y - e.height / 2 >= 0 && e.y + e.height / 2 <= sh)
+                }
+                for (i in all.indices) for (j in i + 1 until all.size) {
+                    val a = all[i]; val b = all[j]
+                    val apart = if (a.shape == PadShape.CIRCLE && b.shape == PadShape.CIRCLE) {
+                        hypot(a.x - b.x, a.y - b.y) >= a.width / 2 + b.width / 2
+                    } else {
+                        kotlin.math.abs(a.x - b.x) >= (a.width + b.width) / 2 || kotlin.math.abs(a.y - b.y) >= (a.height + b.height) / 2
+                    }
+                    assertTrue("$sw x $sh x $scale: ${a.id} encosta em ${b.id}", apart)
+                }
+                val onScreen = m.elements.mapNotNull { it.button }.toSet()
+                assertTrue(onScreen.containsAll(setOf(RetroPadButton.L3, RetroPadButton.R3, RetroPadButton.START, RetroPadButton.SELECT)))
+            }
+        }
     }
 }
