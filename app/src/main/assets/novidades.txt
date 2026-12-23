@@ -4,6 +4,9 @@
 # Use | resumo no fim do cabeçalho para reunir novidades de versões anteriores. [arm64] é exclusivo do celular ARM64.
 # Escreva para o jogador: curto, sem termos técnicos. Até 3 versões e 8 itens aparecem de uma vez.
 
+## 411 | Beta 1.2.98
+- [tv] Menu lateral alinhado|Todas as opções do menu agora têm o mesmo espaço entre elas. A ordem continua igual.
+
 ## 410 | Beta 1.2.97
 - [celular] Sem aviso repetido|Depois de atualizar o app, a última novidade da loja não aparece mais de novo nas notificações. Você só recebe aviso do que for novo.
 

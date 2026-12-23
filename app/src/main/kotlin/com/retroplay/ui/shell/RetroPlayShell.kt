@@ -84,21 +84,20 @@ import com.retroplay.navigation.TransferRoute
 /** Altura de cada item do menu lateral (mais compacto que o padrão do Compose for TV). */
 private val ItemHeight = 44.dp
 
-/** Espaço entre os blocos do menu (o olho separa os grupos sem precisar de linhas). */
-private val GroupGap = 14.dp
+/** Espaço entre todas as opções do menu: sempre o mesmo. */
+private val ItemGap = 4.dp
+
 /** Quanto a tela anterior espera, no máximo, a do jogo carregar. */
 private const val OpenGameHoldMs = 250
 
 /**
- * Menu lateral da TV em blocos: achar e jogar; jogar com amigos e trazer jogos; ajustes.
+ * Menu lateral da TV, na ordem: achar e jogar; jogar com amigos e trazer jogos; ajustes.
  * Favoritos (aba da Biblioteca) e Mídia ("Meu perfil") continuam existindo, fora do menu.
  */
-private val DrawerGroups = listOf(
-    listOf(TopLevelDestination.SEARCH, TopLevelDestination.HOME, TopLevelDestination.LIBRARY, TopLevelDestination.MAGAZINE),
-    listOf(TopLevelDestination.NETPLAY, TopLevelDestination.TRANSFER),
-    listOf(TopLevelDestination.SETTINGS),
+private val DrawerDestinations = listOf(
+    TopLevelDestination.SEARCH, TopLevelDestination.HOME, TopLevelDestination.LIBRARY, TopLevelDestination.MAGAZINE,
+    TopLevelDestination.NETPLAY, TopLevelDestination.TRANSFER, TopLevelDestination.SETTINGS,
 )
-private val DrawerDestinations = DrawerGroups.flatten()
 
 /** Largura do menu recolhido; o conteúdo começa depois dela. */
 private val CollapsedDrawerWidth = 88.dp
@@ -194,7 +193,7 @@ fun RetroPlayShell(
                     }
                     .focusGroup()
                     .testTag("drawer"),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                verticalArrangement = Arrangement.spacedBy(ItemGap),
             ) {
                 // Marca: o mesmo símbolo nos dois estados (não "pula" ao abrir).
                 Row(
@@ -223,29 +222,24 @@ fun RetroPlayShell(
                         Text(profile.name, fontSize = androidx.tv.material3.LocalTextStyle.current.fontSize * 0.8f, maxLines = 1)
                     }
                 }
-                Spacer(Modifier.height(6.dp))
-                // Três blocos: achar e jogar; jogar com amigos e trazer jogos; ajustes e sair.
-                DrawerGroups.forEachIndexed { g, group ->
-                    if (g > 0) Spacer(Modifier.height(GroupGap))
-                    group.forEach { dest ->
-                        NavigationDrawerItem(
-                            selected = dest == current,
-                            onClick = {
-                                when {
-                                    // Início sempre abre do começo: topo da tela, foco no "Jogar" do destaque.
-                                    dest == TopLevelDestination.HOME -> navController.navigateHomeFresh()
-                                    dest == current && isTopLevelScreen -> contentRequester.requestFocus()
-                                    else -> navController.navigateTopLevel(dest)
-                                }
-                            },
-                            leadingContent = { Icon(painterResource(dest.iconRes), contentDescription = null) },
-                            modifier = Modifier
-                                .height(ItemHeight)
-                                .focusRequester(itemRequesters.getValue(dest))
-                                .testTag(dest.testTag),
-                        ) {
-                            Text(stringResource(dest.labelRes), fontSize = androidx.tv.material3.LocalTextStyle.current.fontSize * 0.8f)
-                        }
+                DrawerDestinations.forEach { dest ->
+                    NavigationDrawerItem(
+                        selected = dest == current,
+                        onClick = {
+                            when {
+                                // Início sempre abre do começo: topo da tela, foco no "Jogar" do destaque.
+                                dest == TopLevelDestination.HOME -> navController.navigateHomeFresh()
+                                dest == current && isTopLevelScreen -> contentRequester.requestFocus()
+                                else -> navController.navigateTopLevel(dest)
+                            }
+                        },
+                        leadingContent = { Icon(painterResource(dest.iconRes), contentDescription = null) },
+                        modifier = Modifier
+                            .height(ItemHeight)
+                            .focusRequester(itemRequesters.getValue(dest))
+                            .testTag(dest.testTag),
+                    ) {
+                        Text(stringResource(dest.labelRes), fontSize = androidx.tv.material3.LocalTextStyle.current.fontSize * 0.8f)
                     }
                 }
                 // Sair: pede confirmação antes de fechar o app.

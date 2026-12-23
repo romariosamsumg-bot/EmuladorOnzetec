@@ -47,8 +47,8 @@ val signing = releaseSigning()?.also { config ->
 }
 
 // Versão: o CI informa (tag v1.2.3 → "1.2.3"; número da execução → versionCode).
-val appVersionName = providers.environmentVariable("RETROPLAY_VERSION_NAME").orNull?.takeIf { it.isNotBlank() } ?: "Beta 1.2.97"
-val appVersionCode = providers.environmentVariable("RETROPLAY_VERSION_CODE").orNull?.toIntOrNull() ?: 410
+val appVersionName = providers.environmentVariable("RETROPLAY_VERSION_NAME").orNull?.takeIf { it.isNotBlank() } ?: "Beta 1.2.98"
+val appVersionCode = providers.environmentVariable("RETROPLAY_VERSION_CODE").orNull?.toIntOrNull() ?: 411
 // Onde o app procura versão nova (version.json do site). Troque pelo seu domínio do Cloudflare.
 val updateUrl = providers.environmentVariable("RETROPLAY_UPDATE_URL").orNull?.takeIf { it.startsWith("https://") }
     ?: "https://onzetecgames.pages.dev/version.json"
