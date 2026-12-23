@@ -1,5 +1,6 @@
 package com.retroplay.feature.store
 
+import androidx.core.content.edit
 import com.retroplay.data.transfer.Placement
 import com.retroplay.data.transfer.TransferDestination
 import com.retroplay.domain.library.LibraryRepository
@@ -45,8 +46,12 @@ sealed interface DownloadState {
     enum class Reason { NO_SPACE, NETWORK, CORRUPT, NOT_A_GAME }
 }
 
+private val NOTHING_INSTALLED = MutableStateFlow<Map<String, String>>(emptyMap())
+
 /** Loja "Baixar jogos": catálogo + downloads (que continuam ao sair da tela). */
 interface GameStore {
+    /** Onde cada jogo baixado foi guardado (id do catálogo → arquivo na biblioteca). */
+    val installed: StateFlow<Map<String, String>> get() = NOTHING_INSTALLED
     val catalog: StateFlow<StoreCatalogState>
     val downloads: StateFlow<Map<String, DownloadState>>
     fun refresh()
@@ -70,6 +75,11 @@ class HttpGameStore @Inject constructor(
     private val _downloads = MutableStateFlow<Map<String, DownloadState>>(emptyMap())
     override val downloads: StateFlow<Map<String, DownloadState>> = _downloads.asStateFlow()
     internal val installedPaths = java.util.concurrent.ConcurrentHashMap<String, String>()
+    // Fica gravado: o pacote baixado (.7z, .zip) vira um arquivo com outro nome, e só por aqui a
+    // loja sabe, também depois de reabrir o app, que o jogo já está na biblioteca.
+    private val places = usageContext.getSharedPreferences("store_installed", android.content.Context.MODE_PRIVATE)
+    private val _installed = MutableStateFlow(places.all.mapNotNull { (id, path) -> (path as? String)?.let { id to it } }.toMap())
+    override val installed: StateFlow<Map<String, String>> = _installed.asStateFlow()
     private val jobs = HashMap<String, Job>()
     private var loading: Job? = null
 
@@ -179,7 +189,7 @@ class HttpGameStore @Inject constructor(
                         set(entry.id, DownloadState.Failed(DownloadState.Reason.NOT_A_GAME))
                         return@launch
                     }
-                    installedPaths[entry.id] = installed.first().absolutePath
+                    placed(entry.id, installed.first())
                     library.scanNow()
                     set(entry.id,DownloadState.Done)
                     runCatching { com.retroplay.Usage.record(usageContext, usageSettings.current().value(com.retroplay.domain.settings.AppSettings.SHARE_COUNTS), "download", entry.system.value, entry.fileName) }
@@ -224,7 +234,7 @@ class HttpGameStore @Inject constructor(
                 when (val placement = destination.accept(playable, entry.fileName, entry.system)) {
                     is Placement.Game, is Placement.Bios -> {
                         temp = null
-                        if (placement is Placement.Game) installedPaths[entry.id] = placement.file.absolutePath
+                        if (placement is Placement.Game) placed(entry.id, placement.file)
                         library.scanNow()
                         set(entry.id, DownloadState.Done)
                         runCatching { com.retroplay.Usage.record(usageContext, usageSettings.current().value(com.retroplay.domain.settings.AppSettings.SHARE_COUNTS), "download", entry.system.value, entry.fileName) }
@@ -285,6 +295,12 @@ class HttpGameStore @Inject constructor(
     }
 
     internal fun schedulingFailed(id: String) = set(id, DownloadState.Failed(DownloadState.Reason.NETWORK))
+
+    private fun placed(id: String, file: File) {
+        installedPaths[id] = file.absolutePath
+        places.edit { putString(id, file.absolutePath) }
+        _installed.update { it + (id to file.absolutePath) }
+    }
 
     private fun set(id: String, state: DownloadState) = _downloads.update { it + (id to state) }
     private fun clear(id: String) = _downloads.update { it - id }

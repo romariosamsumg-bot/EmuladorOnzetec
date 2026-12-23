@@ -161,6 +161,9 @@ fun GameDetailsEntry(
     }
 }
 
+/** Linhas de "Sobre o jogo" com o quadro fechado. */
+private const val AboutLines = 3
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GameDetailsScreen(
@@ -330,18 +333,24 @@ fun GameDetailsScreen(
                         romsetMessage(game)?.let {
                             Text(it, style = type.bodyMedium, color = colors.error, modifier = Modifier.testTag("details_romset"))
                         }
-                        if (fetching) Text(stringResource(R.string.details_fetching), style = type.bodySmall, color = orange, modifier = Modifier.testTag("details_fetching"))
-                        summary?.let { info ->
-                            Surface(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth().testTag("details_read"),
-                                shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
-                                scale = ClickableSurfaceDefaults.scale(focusedScale = 1.01f),
-                                colors = ClickableSurfaceDefaults.colors(containerColor = colors.surface.copy(.42f), focusedContainerColor = colors.surfaceVariant,
-                                    contentColor = colors.onSurface, focusedContentColor = colors.onSurface)) {
-                                Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                                    Text(stringResource(R.string.ficha_about) + if (expanded) "  −" else "  +", style = type.labelLarge, color = orange)
-                                    Text(info.text, style = type.bodyMedium, maxLines = if (expanded) 10 else 3, overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.testTag("details_summary"))
-                                }
+                        // O quadro tem sempre a mesma altura: o texto chega sem empurrar o título e os botões.
+                        val about = aboutText(game, system, summary, fetching)
+                        var hasMore by remember(about.text) { mutableStateOf(false) }
+                        Surface(onClick = { if (hasMore) expanded = !expanded }, modifier = Modifier.fillMaxWidth().testTag("details_read"),
+                            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
+                            scale = ClickableSurfaceDefaults.scale(focusedScale = 1.01f),
+                            colors = ClickableSurfaceDefaults.colors(containerColor = colors.surface.copy(.42f), focusedContainerColor = colors.surfaceVariant,
+                                contentColor = colors.onSurface, focusedContentColor = colors.onSurface)) {
+                            Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                                Text(
+                                    listOfNotNull(stringResource(R.string.ficha_about), about.source).joinToString("  ·  ") +
+                                        if (!hasMore) "" else if (expanded) "  −" else "  +",
+                                    style = type.labelLarge, color = orange, maxLines = 1,
+                                )
+                                Text(about.text, style = type.bodyMedium, minLines = AboutLines, maxLines = if (expanded) 10 else AboutLines,
+                                    overflow = TextOverflow.Ellipsis,
+                                    onTextLayout = { if (!expanded && it.hasVisualOverflow) hasMore = true },
+                                    modifier = Modifier.testTag("details_summary"))
                             }
                         }
                         if (latestSave != null || game.lastPlayedAt != null || game.playTimeMs > 0) {

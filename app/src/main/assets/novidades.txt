@@ -4,6 +4,10 @@
 # Use | resumo no fim do cabeçalho para reunir novidades de versões anteriores. [arm64] é exclusivo do celular ARM64.
 # Escreva para o jogador: curto, sem termos técnicos. Até 3 versões e 8 itens aparecem de uma vez.
 
+## 409 | Beta 1.2.96
+- Sobre o jogo|A tela de cada jogo agora traz um resumo dele, em português quando existe. Sem resumo ou sem internet, o app conta o que já sabe: estilo, ano, quem fez e quantos jogam.
+- Download que não terminava|Alguns jogos baixados ficavam em "Conferindo…" mesmo já guardados. Agora aparece "Preparando o jogo…" e, no fim, o botão Jogar.
+
 ## 408 | Beta 1.2.95
 - [tv] Tela do jogo arrumada|Ao escolher um jogo, a tela abre inteira, com o nome sem cortes, e não sobe nem desce sozinha quando você anda nos botões.
 - [tv] Entrar e voltar sem piscar|A tela não pisca mais em preto ao abrir um jogo, e a Início volta direto no jogo em que você estava.

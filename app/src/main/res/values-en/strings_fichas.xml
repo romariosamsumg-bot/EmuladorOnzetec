@@ -14,4 +14,15 @@
     <string name="details_variant">Hack or translation</string>
     <string name="details_fetching">Looking up information…</string>
     <string name="details_find_match">Choose the game</string>
+    <!-- Frase da ficha quando não há artigo na Wikipédia. -->
+    <string name="about_genre">%1$s game for %2$s</string>
+    <string name="about_plain">Game for %1$s</string>
+    <string name="about_year">%1$s, released in %2$s</string>
+    <string name="about_maker">%1$s, made by %2$s</string>
+    <string name="about_year_maker">%1$s, released in %2$s and made by %3$s</string>
+    <string name="about_none">We haven’t found a summary for this game yet.</string>
+    <plurals name="about_players">
+        <item quantity="one">For %d player.</item>
+        <item quantity="other">For up to %d players.</item>
+    </plurals>
 </resources>

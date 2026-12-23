@@ -403,11 +403,10 @@ private fun DetailsBody(
                     Text(stringResource(R.string.details_find_match))
                 }
             }
-            if (fetching) Caption(stringResource(R.string.details_fetching), Modifier.testTag("details_fetching"), color = MaterialTheme.colorScheme.primary)
-            summary?.let {
-                Text(stringResource(R.string.ficha_about),style=type.titleMedium,modifier=Modifier.padding(top=8.dp))
-                Text(it.text,style=type.bodyMedium,color=colors.onSurfaceVariant,modifier=Modifier.testTag("details_summary"))
-            }
+            // Três linhas reservadas: as cenas, logo abaixo, não descem quando o texto chega.
+            val about = com.retroplay.feature.details.aboutText(game, system, summary, fetching)
+            Text(listOfNotNull(stringResource(R.string.ficha_about), about.source).joinToString(" · "),style=type.titleMedium,modifier=Modifier.padding(top=8.dp))
+            Text(about.text,style=type.bodyMedium,color=colors.onSurfaceVariant,minLines=3,modifier=Modifier.testTag("details_summary"))
             Text(stringResource(R.string.details_scenes),style=type.titleMedium,modifier=Modifier.padding(top=8.dp))
             Row(Modifier.horizontalScroll(rememberScrollState()).testTag("details_scenes"),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.size(182.dp,112.dp).clip(RoundedCornerShape(12.dp)).background(colors.surfaceVariant)

@@ -16,6 +16,7 @@ import javax.inject.Singleton
 class FakeGameStore : GameStore {
     override val catalog = MutableStateFlow<StoreCatalogState>(StoreCatalogState.Ready(emptyList()))
     override val downloads = MutableStateFlow<Map<String, DownloadState>>(emptyMap())
+    override val installed = MutableStateFlow<Map<String, String>>(emptyMap())
     val requested = mutableListOf<String>()
     var refreshes = 0
     override fun refresh() { refreshes++ }

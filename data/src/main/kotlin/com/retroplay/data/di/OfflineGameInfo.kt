@@ -40,7 +40,8 @@ internal class OfflineGameInfo(
                 }
             }
             if (text != null) {
-                if (systemName == "PlayStation" && " · " in text) online.summary(title, systemName)?.let { return it }
+                // "Corrida · Eutechnyx · 2000" não é um resumo: a tela já mostra esses dados numa frase.
+                if (systemName == "PlayStation" && " · " in text) return online.summary(title, systemName)
                 return GameSummary(text, "Ficha do jogo", null)
             }
         }

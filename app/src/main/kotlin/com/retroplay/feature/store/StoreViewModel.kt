@@ -50,7 +50,8 @@ class StoreViewModel @Inject constructor(
     private val filters = combine(system, developer, genre) { s, d, g -> Triple(s,d,g) }
     fun setDeveloper(value: String?) { handle["developer"] = value }
     fun setGenre(value: String?) { handle["genre"] = value }
-    val ui: StateFlow<StoreUi> = combine(store.catalog, store.downloads, library.observeAll(), query, filters) { cat, downloads, games, q, filters ->
+    private val downloads = combine(store.downloads, store.installed) { d, i -> d to i }
+    val ui: StateFlow<StoreUi> = combine(store.catalog, downloads, library.observeAll(), query, filters) { cat, (downloads, places), games, q, filters ->
         val (sys, dev, genre) = filters
         when (cat) {
             StoreCatalogState.Loading -> StoreUi.Loading
@@ -59,6 +60,8 @@ class StoreViewModel @Inject constructor(
                 if (cat.entries.isEmpty()) return@combine StoreUi.Soon
                 // Já baixado: há na biblioteca um jogo do mesmo console com o mesmo arquivo.
                 val installed = games.filter { it.systemId != null }.associateBy { it.systemId!!.value + "/" + it.fileName.lowercase() }
+                // Pacotes (.7z, .zip) são guardados com outro nome: vale o lugar onde a loja guardou.
+                val byPlace = if (places.isEmpty()) emptyMap() else games.associateBy { it.uri }
                 val needle = PopularGames.normalize(q)
                 val order = catalog.all.map { it.id }
                 val systems = cat.entries.map { it.system }.distinct().sortedBy { order.indexOf(it) }
@@ -67,7 +70,14 @@ class StoreViewModel @Inject constructor(
                     .filter { (dev == null || it.developer == dev) && (genre == null || it.genre == genre) }
                     .filter { needle.isEmpty() || PopularGames.normalize(it.title + " " + it.author).contains(needle) }
                     .sortedBy { it.title.lowercase() }
-                    .map { StoreItem(it, downloads[it.id], installed[it.system.value + "/" + it.fileName.lowercase()]?.id) }
+                    .map {
+                        val place = places[it.id]
+                        val game = installed[it.system.value + "/" + it.fileName.lowercase()] ?: place?.let(byPlace::get)
+                        var download = downloads[it.id]
+                        // Baixado e depois apagado da biblioteca: volta a oferecer Baixar.
+                        if (game == null && download == DownloadState.Done && place != null && !java.io.File(place).exists()) download = null
+                        StoreItem(it, download, game?.id)
+                    }
                 StoreUi.List(items, systems, cat.entries.size, cat.entries.mapNotNull { it.developer }.distinct().sorted(), cat.entries.mapNotNull { it.genre }.distinct().sorted(), dev, genre)
             }
         }

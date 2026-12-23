@@ -3,6 +3,7 @@ package com.retroplay.data.info
 import com.retroplay.domain.library.GameFacts
 import com.retroplay.domain.library.TitleMatcher
 import com.retroplay.domain.system.SystemId
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -13,10 +14,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.OkHttpClient
-import okhttp3.Request
 import java.io.File
 import java.security.MessageDigest
 
@@ -27,7 +25,7 @@ import java.security.MessageDigest
  * Só o título do jogo é enviado.
  */
 class WikidataGameFacts(
-    private val client: OkHttpClient,
+    private val gate: WikiGate,
     private val cacheDir: File,
     private val languages: () -> List<String>,
     private val baseUrl: String = "https://www.wikidata.org",
@@ -40,27 +38,31 @@ class WikidataGameFacts(
         val langs = (languages() + "en").distinct()
         val file = File(cacheDir, key(CACHE_VERSION + "|" + langs.joinToString(",") + "|" + system.value + "|" + clean) + ".json")
         readCache(file)?.let { return@withContext it.getOrNull() }
-        val found = runCatching { lookup(clean, system, langs) }
-        if (found.isFailure) return@withContext null // sem internet: tenta de novo depois
-        val facts = found.getOrNull()?.takeIf { !it.isEmpty }
+        val facts = try {
+            lookup(clean, system, langs)?.takeIf { !it.isEmpty }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return@withContext null // sem internet: tenta de novo depois
+        }
         writeCache(file, facts)
         facts
     }
 
-    private fun lookup(title: String, system: SystemId, langs: List<String>): GameFacts? {
+    private suspend fun lookup(title: String, system: SystemId, langs: List<String>): GameFacts? {
         val search = api().addQueryParameter("action", "wbsearchentities").addQueryParameter("search", title)
             .addQueryParameter("language", "en").addQueryParameter("type", "item").addQueryParameter("limit", "7").build()
-        val ids = searchIds(get(search) ?: return null)
+        val ids = searchIds(gate.get(search) ?: return null)
         if (ids.isEmpty()) return null
         val entities = api().addQueryParameter("action", "wbgetentities").addQueryParameter("ids", ids.joinToString("|"))
             .addQueryParameter("props", "claims|labels").addQueryParameter("languages", "en").build()
         val platform = PLATFORMS[system.value]
-        val pick = pickGame(get(entities) ?: return null, title, platform) ?: return null
+        val pick = pickGame(gate.get(entities) ?: return null, title, platform) ?: return null
         val labelIds = listOfNotNull(pick.developer, pick.genre).distinct()
         val labels = if (labelIds.isEmpty()) emptyMap() else {
             val url = api().addQueryParameter("action", "wbgetentities").addQueryParameter("ids", labelIds.joinToString("|"))
                 .addQueryParameter("props", "labels").addQueryParameter("languages", langs.joinToString("|")).build()
-            parseLabels(get(url) ?: "{}", langs)
+            parseLabels(gate.get(url) ?: "{}", langs)
         }
         return GameFacts(
             year = pick.year,
@@ -71,15 +73,6 @@ class WikidataGameFacts(
     }
 
     private fun api() = "${baseUrl.trimEnd('/')}/w/api.php".toHttpUrl().newBuilder().addQueryParameter("format", "json")
-
-    private fun get(url: HttpUrl): String? {
-        val req = Request.Builder().url(url).header("User-Agent", "OnzetecGames/1.0 (Android TV app)").build()
-        client.newCall(req).execute().use { r ->
-            if (r.code == 404) return null
-            if (!r.isSuccessful) throw java.io.IOException("HTTP ${r.code}")
-            return r.body.string()
-        }
-    }
 
     private fun readCache(file: File): Result<GameFacts?>? {
         if (!file.isFile) return null

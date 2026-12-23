@@ -19,7 +19,7 @@ import com.retroplay.domain.library.GameInfoSource
 import com.retroplay.domain.system.SystemCatalog
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 
 /**
@@ -37,7 +37,10 @@ class FichasWorker @AssistedInject constructor(
     private val catalog: SystemCatalog,
 ) : CoroutineWorker(context, params) {
 
-    override suspend fun doWork(): Result {
+    /** Em segundo plano: a busca vai devagar e espera quando há uma ficha aberta ([QuietLookup]). */
+    override suspend fun doWork(): Result = withContext(QuietLookup) { complete() }
+
+    private suspend fun complete(): Result {
         Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
         // Cada jogo é procurado uma vez por semana, no máximo; vai em lotes até acabar (ou o
         // sistema pedir para parar: continua na próxima vez).
@@ -54,7 +57,7 @@ class FichasWorker @AssistedInject constructor(
                     runCatching { db.games().markFactsTried(entity.id, System.currentTimeMillis()) }
                     continue
                 }
-                val facts = runCatching { info.facts(game.basedOn ?: game.title, system.id)?.takeIf { !it.isEmpty } }
+                val facts = lookup { info.facts(game.basedOn ?: game.title, system.id)?.takeIf { !it.isEmpty } }
                 // "Tentei" e a ficha numa gravação só: cada gravação faz as telas abertas (a Início,
                 // enquanto o jogador navega) relerem a biblioteca, então uma por jogo, não duas.
                 // Marca mesmo se a busca falhou, para não repetir o mesmo jogo sem parar.
@@ -66,12 +69,15 @@ class FichasWorker @AssistedInject constructor(
                         }
                     }
                 }
-                if (facts.isSuccess) runCatching { info.summary(game, system.displayName) }
-                delay(PAUSE_MS) // educado com os serviços gratuitos
+                if (facts.isSuccess) lookup { info.summary(game, system.displayName) }
             }
         }
         return Result.success()
     }
+
+    /** Falha de rede não para a lista; o sistema pedindo para parar, sim. */
+    private inline fun <T> lookup(block: () -> T): kotlin.Result<T> =
+        runCatching(block).onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
 
     companion object {
         const val UNIQUE_NOW = "fichas-now"
@@ -79,7 +85,6 @@ class FichasWorker @AssistedInject constructor(
         private const val BATCH = 60
         private const val MAX_ROUNDS = 40
         private const val RETRY_MS = 7L * 24 * 60 * 60 * 1000
-        private const val PAUSE_MS = 400L
 
         /** Logo (depois de uma varredura), quando houver internet. */
         fun runSoon(workManager: WorkManager) {

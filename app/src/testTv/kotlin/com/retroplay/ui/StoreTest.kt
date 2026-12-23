@@ -137,6 +137,32 @@ class StoreTest {
         waitFor("screen_details")
     }
 
+    @Test
+    fun jogo_que_veio_num_pacote_tambem_vira_jogar() {
+        // O .7z baixado vira um .cue com outro nome: antes ficava em "Conferindo…" para sempre.
+        val entry = fakeEntries().first().copy(id = "psx/Exemplo.7z", system = SystemId("psx"), fileName = "Exemplo.7z")
+        store.catalog.value = StoreCatalogState.Ready(listOf(entry))
+        store.downloads.value = mapOf(entry.id to com.retroplay.feature.store.DownloadState.Verifying)
+        openStore()
+        waitFor("store_list")
+        val button = "store_action_${entry.id}"
+        compose.onNodeWithTag(button).assertTextContains("Preparando", substring = true)
+        // Guardado, com a varredura da biblioteca ainda rodando.
+        val file = File.createTempFile("disco", ".cue")
+        store.installed.value = mapOf(entry.id to file.absolutePath)
+        store.downloads.value = mapOf(entry.id to com.retroplay.feature.store.DownloadState.Done)
+        fun shows(text: String) = compose.waitUntil(5_000) {
+            compose.onAllNodes(hasTestTag(button) and androidx.compose.ui.test.hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
+        shows("Pronto")
+        library.games.value = listOf(FakeLibraryRepository.game(9, SystemId("psx"), "Exemplo", "disco.cue").copy(uri = file.absolutePath))
+        shows("Jogar")
+        // Apagado da biblioteca: dá para baixar de novo.
+        file.delete()
+        library.games.value = emptyList()
+        shows("Baixar")
+    }
+
     private fun screenshot(name: String) {
         if (System.getProperty("retroplay.screenshots") != "true") return
         val dir = File("build/screenshots").apply { mkdirs() }

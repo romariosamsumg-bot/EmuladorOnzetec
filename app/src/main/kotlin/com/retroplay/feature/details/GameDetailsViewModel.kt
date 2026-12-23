@@ -3,7 +3,6 @@ package com.retroplay.feature.details
 import com.retroplay.domain.library.DiscImages
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.lifecycle.SavedStateHandle
@@ -145,17 +144,17 @@ class GameDetailsViewModel @Inject constructor(
     val summary: StateFlow<com.retroplay.domain.library.GameSummary?> by lazy {
         state.map { (it as? DetailsState.Ready)?.let { r -> r.game to r.system.displayName } }
             .distinctUntilChanged()
-            .mapLatest { key ->
-                _summaryLoading.value = key != null
-                try {
-                    key?.let { (game, s) -> runCatching { info.summary(game, s) }.getOrNull() }
-                } finally {
-                    _summaryLoading.value = false
-                }
+            .transformLatest { key ->
+                // Enquanto o jogo carrega (key null) também conta como buscando: a tela não abre com a frase pronta para trocar.
+                _summaryLoading.value = true
+                if (key == null) { emit(null); return@transformLatest }
+                emit(runCatching { info.summary(key.first, key.second) }.getOrNull())
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                _summaryLoading.value = false
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     }
-    private val _summaryLoading = kotlinx.coroutines.flow.MutableStateFlow(false)
+    private val _summaryLoading = kotlinx.coroutines.flow.MutableStateFlow(true)
 
     /** Já tentou completar (jogo + título): cada ficha é buscada uma vez por abertura. */
     private val factsTried = mutableSetOf<Pair<Long, String>>()
@@ -177,7 +176,7 @@ class GameDetailsViewModel @Inject constructor(
             emit(false)
         }
         kotlinx.coroutines.flow.combine(facts, _summaryLoading) { a, b -> a || b }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
     }
 
     /** "Não é esse jogo?": jogos do banco parecidos com [query], no console do jogo. */

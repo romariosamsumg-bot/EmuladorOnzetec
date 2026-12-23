@@ -371,7 +371,8 @@
     <string name="store_none">No games found</string>
     <string name="store_download">Download</string>
     <string name="store_downloading">Downloading %1$d%%</string>
-    <string name="store_verifying">Checking…</string>
+    <string name="store_verifying">Getting the game ready…</string>
+    <string name="store_ready">Done! It’s in your Library</string>
     <string name="store_play">Play</string>
     <string name="store_cancel">Cancel</string>
     <string name="store_size">Size: %1$s</string>

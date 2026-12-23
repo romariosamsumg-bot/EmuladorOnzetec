@@ -380,7 +380,8 @@
     <string name="store_none">No se encontraron juegos</string>
     <string name="store_download">Descargar</string>
     <string name="store_downloading">Descargando %1$d%%</string>
-    <string name="store_verifying">Comprobando…</string>
+    <string name="store_verifying">Preparando el juego…</string>
+    <string name="store_ready">¡Listo! Está en la Biblioteca</string>
     <string name="store_play">Jugar</string>
     <string name="store_cancel">Cancelar</string>
     <string name="store_size">Tamaño: %1$s</string>

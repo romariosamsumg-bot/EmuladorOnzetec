@@ -2,32 +2,28 @@ package com.retroplay.data.info
 
 import com.retroplay.domain.library.GameInfoSource
 import com.retroplay.domain.library.GameSummary
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.OkHttpClient
-import okhttp3.Request
 import java.io.File
 import java.security.MessageDigest
 
 /**
- * Resumo do jogo pela Wikipédia (gratuita, sem chave): procura o artigo do jogo no idioma do app
- * e, se não achar, na Wikipédia em inglês. Só aceita artigos que falam de jogo eletrônico, para
- * não mostrar o resumo de um filme ou de uma pessoa com o mesmo nome.
+ * Resumo do jogo pela Wikipédia (gratuita, sem chave), no idioma do app. Se a busca nesse idioma
+ * não acha o artigo do jogo, procura na Wikipédia em inglês e, por ela, a versão traduzida; só sem
+ * tradução o texto fica em inglês. Quem decide se o artigo é mesmo deste jogo é [WikiArticle.pick].
  *
  * Guarda o resultado em disco: cada jogo é buscado uma vez (sem resultado, tenta de novo em 7 dias).
  * Só o título do jogo e o nome do console são enviados.
  */
 class WikipediaGameInfo(
-    private val client: OkHttpClient,
+    private val gate: WikiGate,
     private val cacheDir: File,
     private val languages: () -> List<String>,
     private val baseUrl: (lang: String) -> String = { "https://$it.wikipedia.org" },
@@ -38,38 +34,44 @@ class WikipediaGameInfo(
         val clean = cleanTitle(title)
         if (clean.isBlank()) return@withContext null
         val langs = languages().distinct()
-        val file = File(cacheDir, key(langs.joinToString(",") + "|" + systemName + "|" + clean) + ".json")
+        val file = File(cacheDir, key(CACHE_VERSION + "|" + langs.joinToString(",") + "|" + systemName + "|" + clean) + ".json")
         readCache(file)?.let { return@withContext it.getOrNull() }
-        var networkFailed = false
+        val found = try {
+            lookup(langs, clean, systemName)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return@withContext null // sem internet: não grava (tenta de novo depois)
+        }
+        writeCache(file, found) // sem artigo: grava "nada" por 7 dias
+        found
+    }
+
+    private suspend fun lookup(langs: List<String>, title: String, systemName: String): GameSummary? {
+        val first = langs.first()
         for (lang in langs) {
-            val found = runCatching { lookup(lang, clean, systemName) }
-            if (found.isFailure) { networkFailed = true; continue }
-            found.getOrNull()?.let { writeCache(file, it); return@withContext it }
+            val url = api(lang).addQueryParameter("generator", "search")
+                .addQueryParameter("gsrsearch", "$title $systemName").addQueryParameter("gsrlimit", "8")
+                .addQueryParameter("exlimit", "8")
+            // Pelo artigo em inglês chega-se ao mesmo jogo no idioma do app.
+            if (lang != first) url.addQueryParameter("lllang", first).addQueryParameter("lllimit", "8")
+            val article = WikiArticle.pick(WikiArticle.parse(gate.get(url.build()) ?: continue), title, systemName) ?: continue
+            val translated = article.otherLanguage?.takeIf { lang != first }?.let { name ->
+                gate.get(api(first).addQueryParameter("titles", name).addQueryParameter("redirects", "1").build())
+                    ?.let(WikiArticle::parse)?.firstOrNull { it.isGame }
+            }
+            return if (translated != null) translated.toSummary(first) else article.toSummary(lang)
         }
-        // Sem internet: não grava (tenta de novo depois). Sem artigo: grava "nada" por 7 dias.
-        if (!networkFailed) writeCache(file, null)
-        null
+        return null
     }
 
-    private fun lookup(lang: String, title: String, systemName: String): GameSummary? {
-        val base = baseUrl(lang).trimEnd('/')
-        val search = "$base/w/api.php".toHttpUrl().newBuilder()
-            .addQueryParameter("action", "query").addQueryParameter("list", "search")
-            .addQueryParameter("srsearch", "$title $systemName").addQueryParameter("srlimit", "5")
-            .addQueryParameter("format", "json").build()
-        val page = pickArticle(get(search) ?: return null, title) ?: return null
-        val summaryUrl = "$base/api/rest_v1/page/summary/".toHttpUrl().newBuilder().addPathSegment(page.replace(' ', '_')).build()
-        return parseSummary(get(summaryUrl) ?: return null, if (lang == "pt") "Wikipédia" else "Wikipedia ($lang)")
-    }
+    private fun WikiArticle.toSummary(lang: String) = GameSummary(text, if (lang == "pt") "Wikipédia" else "Wikipedia ($lang)", url)
 
-    private fun get(url: HttpUrl): String? {
-        val req = Request.Builder().url(url).header("User-Agent", "OnzetecGames/1.0 (Android TV app)").build()
-        client.newCall(req).execute().use { r ->
-            if (r.code == 404) return null
-            if (!r.isSuccessful) throw java.io.IOException("HTTP ${r.code}")
-            return r.body.string()
-        }
-    }
+    /** Começo do artigo, endereço e tradução numa consulta só (o limite é por consulta). */
+    private fun api(lang: String) = "${baseUrl(lang).trimEnd('/')}/w/api.php".toHttpUrl().newBuilder()
+        .addQueryParameter("action", "query").addQueryParameter("format", "json").addQueryParameter("formatversion", "2")
+        .addQueryParameter("prop", "extracts|info|pageprops|langlinks").addQueryParameter("exintro", "1")
+        .addQueryParameter("explaintext", "1").addQueryParameter("inprop", "url").addQueryParameter("ppprop", "disambiguation")
 
     private fun readCache(file: File): Result<GameSummary?>? {
         if (!file.isFile) return null
@@ -101,34 +103,13 @@ class WikipediaGameInfo(
 
     companion object {
         private const val RETRY_MS = 7L * 24 * 60 * 60 * 1000
-        private val GAME_WORDS = listOf("jogo eletrônico", "jogo de vídeo", "videojogo", "video game", "videogame", "videojuego", "jogo de", "game", "arcade")
+        /** Muda quando muda a escolha do artigo: textos trocados de versões antigas não voltam. */
+        private const val CACHE_VERSION = "v2"
 
-        /** "Final Fantasy VII (Disco 2)" → "Final Fantasy VII". */
-        fun cleanTitle(title: String) = title.replace(Regex("\\s*\\((Disco?|Disc|Rev|Beta|Proto)[^)]*\\)", RegexOption.IGNORE_CASE), "").trim()
-
-        /**
-         * Escolhe o artigo na resposta da busca: o primeiro cujo trecho fala de jogo eletrônico e
-         * cujo título contém a primeira palavra do jogo (evita artigos que só citam o jogo).
-         */
-        fun pickArticle(json: String, title: String): String? {
-            val results = Json.parseToJsonElement(json).jsonObject["query"]?.jsonObject?.get("search") as? JsonArray ?: return null
-            val firstWord = title.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).firstOrNull { it.length >= 2 } ?: return null
-            return results.map { it.jsonObject }.firstOrNull { r ->
-                val t = r["title"]?.jsonPrimitive?.contentOrNull.orEmpty()
-                val snippet = r["snippet"]?.jsonPrimitive?.contentOrNull.orEmpty().lowercase()
-                firstWord in t.lowercase() && GAME_WORDS.any { it in snippet || it in t.lowercase() }
-            }?.get("title")?.jsonPrimitive?.contentOrNull
-        }
-
-        /** Resumo da API REST (campo "extract"); ignora páginas de desambiguação. */
-        fun parseSummary(json: String, source: String): GameSummary? {
-            val o = Json.parseToJsonElement(json).jsonObject
-            if (o["type"]?.jsonPrimitive?.contentOrNull == "disambiguation") return null
-            val text = o["extract"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
-            if (text.length < 40) return null
-            val url = o["content_urls"]?.jsonObject?.get("desktop")?.jsonObject?.get("page")?.jsonPrimitive?.contentOrNull
-            return GameSummary(text, source, url)
-        }
+        /** "Final Fantasy VII (Disco 2)" → "Final Fantasy VII"; "Jogo (USA) [!]" → "Jogo". */
+        fun cleanTitle(title: String) = title.replace(TAGS, "").replace(SPACES, " ").trim().ifEmpty { title.trim() }
+        private val TAGS = Regex("\\([^)]*\\)|\\[[^\\]]*]")
+        private val SPACES = Regex("\\s+")
 
         private fun key(s: String) = MessageDigest.getInstance("SHA-1").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }
     }

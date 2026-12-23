@@ -179,7 +179,8 @@ private fun Action(item: StoreItem, vm: StoreViewModel, nav: MobileNav) {
                 TextButton(onClick = { vm.cancel(e) }, modifier = Modifier.testTag(tag)) { Text(stringResource(R.string.store_cancel)) }
             }
         }
-        DownloadState.Verifying, DownloadState.Done -> Caption(stringResource(R.string.store_verifying), Modifier.testTag(tag))
+        DownloadState.Verifying -> Caption(stringResource(R.string.store_verifying), Modifier.testTag(tag))
+        DownloadState.Done -> Caption(stringResource(R.string.store_ready), Modifier.testTag(tag))
         is DownloadState.Failed -> Column {
             Caption(failText(d.reason), Modifier.testTag("store_fail_${e.id}"), color = MaterialTheme.colorScheme.error)
             FilledTonalButton(onClick = { vm.download(e) }, modifier = Modifier.testTag(tag)) { ButtonIcon(R.drawable.ic_ui_download); Text(stringResource(R.string.store_retry)) }

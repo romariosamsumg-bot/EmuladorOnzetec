@@ -208,7 +208,8 @@ private fun StoreAction(item: StoreItem, modifier: Modifier, vm: StoreViewModel,
     val label = when {
         installed != null -> "▶ " + stringResource(R.string.store_play)
         d is DownloadState.Running -> stringResource(R.string.store_downloading, d.percent) + "  ·  " + stringResource(R.string.store_cancel)
-        d == DownloadState.Verifying || d == DownloadState.Done -> stringResource(R.string.store_verifying)
+        d == DownloadState.Verifying -> stringResource(R.string.store_verifying)
+        d == DownloadState.Done -> stringResource(R.string.store_ready)
         d is DownloadState.Failed -> "⬇ " + stringResource(R.string.store_retry)
         else -> "⬇ " + stringResource(R.string.store_download)
     }

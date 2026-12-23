@@ -23,11 +23,13 @@ object InfoModule {
             val lang = context.resources.configuration.locales[0].language
             listOf(if (lang in setOf("pt", "en", "es")) lang else "pt", "en")
         }
+        // As duas dividem o mesmo limite de consultas: uma porta só.
+        val gate = com.retroplay.data.info.WikiGate(client)
         return OfflineGameInfo(
             context,
-            WikipediaGameInfo(client, File(context.cacheDir, "info"), languages = languages),
+            WikipediaGameInfo(gate, File(context.cacheDir, "info"), languages = languages),
             // Ano, desenvolvedora e gênero que faltam no banco do app (fica em files/: não some com a limpeza de cache).
-            com.retroplay.data.info.WikidataGameFacts(client, File(context.filesDir, "fichas"), languages = languages),
+            com.retroplay.data.info.WikidataGameFacts(gate, File(context.filesDir, "fichas"), languages = languages),
         )
     }
 }

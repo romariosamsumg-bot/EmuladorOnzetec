@@ -220,6 +220,45 @@ class DetailsCinemaTest {
     }
 
     @Test
+    fun o_resumo_que_demora_nao_mexe_na_tela() {
+        realTv()
+        com.retroplay.fakes.FakeGameInfo.delayMs = 1_500
+        try {
+            waitFor("hero_play")
+            press(Key.DirectionDown)
+            press(Key.DirectionDown)
+            press(Key.DirectionCenter)
+            waitFor("details_summary")
+            val top = node("details_title").fetchSemanticsNode().positionInRoot.y
+            node("details_summary").assertTextEquals("Buscando informações…")
+            compose.waitUntil(5_000) { runCatching { node("details_summary").assertTextEquals("Sonic the Hedgehog é um jogo de plataforma de 1991 para o Mega Drive.") }.isSuccess }
+            assertEquals(top, node("details_title").fetchSemanticsNode().positionInRoot.y, 0.5f)
+        } finally {
+            com.retroplay.fakes.FakeGameInfo.delayMs = 0
+        }
+    }
+
+    @Test
+    fun sem_artigo_a_ficha_conta_o_que_o_app_ja_sabe() {
+        library.games.value = listOf(
+            game(1, snes, "Super Mario World", lastPlayedAt = 5_000, playCount = 4),
+            game(2, snes, "Um Jogo Sem Artigo 3 - Com um Nome Bem Comprido!", favorite = true, lastPlayedAt = 4_000, playCount = 2).copy(playTimeMs = 3_900_000, genre = "Platform", year = "1996", developer = "Rare", players = 2),
+        )
+        waitFor("hero_play")
+        press(Key.DirectionDown)
+        press(Key.DirectionDown)
+        press(Key.DirectionCenter)
+        waitFor("details_summary")
+        compose.waitUntil(5_000) {
+            runCatching { node("details_summary").assertTextEquals("Jogo de plataforma para Super Nintendo, lançado em 1996 e feito por Rare. Para até 2 jogadores.") }.isSuccess
+        }
+        screenshot("44_ficha_sem_artigo")
+        // Nome comprido, resumo e progresso cabem juntos, com o console inteiro no topo.
+        assertTrue(bounds("details_system").top >= 0f)
+        assertTrue(bounds("details_summary").bottom <= compose.onRoot().fetchSemanticsNode().boundsInRoot.bottom)
+    }
+
+    @Test
     fun ao_voltar_a_inicio_ja_mostra_o_jogo_que_estava_escolhido() {
         waitFor("hero_play")
         press(Key.DirectionDown)

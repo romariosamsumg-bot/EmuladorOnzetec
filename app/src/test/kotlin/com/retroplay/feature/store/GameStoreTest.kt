@@ -119,6 +119,23 @@ class GameStoreTest {
     }
 
     @Test
+    fun pacote_guardado_com_outro_nome_e_lembrado() {
+        val zip = java.io.ByteArrayOutputStream().also { bytes ->
+            java.util.zip.ZipOutputStream(bytes).use { it.putNextEntry(java.util.zip.ZipEntry("Outro nome.nes")); it.write(rom); it.closeEntry() }
+        }.toByteArray()
+        server.enqueue(MockResponse.Builder().body(Buffer().write(zip)).build())
+        val hash = MessageDigest.getInstance("SHA-256").digest(zip).joinToString("") { "%02x".format(it) }
+        val e = entry(hash, zip.size.toLong()).copy(id = "nes/Teste.zip", fileName = "Teste.zip")
+        val store = store()
+        store.download(e)
+        assertEquals(DownloadState.Done, finished(store, e.id))
+        val place = File(store.installed.value.getValue(e.id))
+        assertTrue(place.path, place.isFile)
+        // Depois de reabrir o app a loja ainda sabe onde está.
+        assertEquals(place.path, store().installed.value[e.id])
+    }
+
+    @Test
     fun arquivo_diferente_do_catalogo_e_apagado() {
         server.enqueue(MockResponse.Builder().body(Buffer().write(rom)).build())
         val store = store()
