@@ -4,6 +4,9 @@
 # Use | resumo no fim do cabeçalho para reunir novidades de versões anteriores. [arm64] é exclusivo do celular ARM64.
 # Escreva para o jogador: curto, sem termos técnicos. Até 3 versões e 8 itens aparecem de uma vez.
 
+## 410 | Beta 1.2.97
+- [celular] Sem aviso repetido|Depois de atualizar o app, a última novidade da loja não aparece mais de novo nas notificações. Você só recebe aviso do que for novo.
+
 ## 409 | Beta 1.2.96
 - Sobre o jogo|A tela de cada jogo agora traz um resumo dele, em português quando existe. Sem resumo ou sem internet, o app conta o que já sabe: estilo, ano, quem fez e quantos jogam.
 - Download que não terminava|Alguns jogos baixados ficavam em "Conferindo…" mesmo já guardados. Agora aparece "Preparando o jogo…" e, no fim, o botão Jogar.

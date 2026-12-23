@@ -74,7 +74,11 @@ class UpdateManager @Inject constructor(
         }.getOrNull()
         if (info != null && info.publication > 0 && info.versionCode <= BuildConfig.VERSION_CODE && settings.current().value(AppSettings.UPDATE_NOTIFY)) {
             val prefs = context.getSharedPreferences("catalog_notes", Context.MODE_PRIVATE)
-            if (info.publication > prefs.getInt("last", 0) && UpdateWorker.notify(context, info, catalog = true))
+            // Primeira checagem depois de instalar ou atualizar: o que já estava no painel (até o próprio
+            // lançamento da versão conta como postagem) não é novidade. Só avisa o que vier depois.
+            if (prefs.getInt("version", 0) != BuildConfig.VERSION_CODE)
+                prefs.edit().putInt("version", BuildConfig.VERSION_CODE).putInt("last", info.publication).apply()
+            else if (info.publication > prefs.getInt("last", 0) && UpdateWorker.notify(context, info, catalog = true))
                 prefs.edit().putInt("last", info.publication).apply()
         }
         if (info?.storeNotice != null && info.versionCode == BuildConfig.VERSION_CODE && settings.current().value(AppSettings.UPDATE_NOTIFY)) {
